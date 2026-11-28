@@ -5470,8 +5470,22 @@ function shareOut(c,fname){
   },"image/png");
 }
 var pendingRestore = null, restoreMsg = "";
+/* KFIT-RESCUE: استرجاع يدوي لأيام ضاعت بسبب مشكلة المزامنة */
+var RS={n:9,msg:""};
+function rescueCard(){
+  var opts=[3,5,7,8,9,10,14].map(function(n){ return '<option value="'+n+'"'+(RS.n===n?' selected':'')+'>'+n+' أيام</option>'; }).join("");
+  var fa=faithOn();
+  return '<section class="card"><h2>استرجاع أيام ضاعت</h2><p class="sub">لو أيام ضاعت بسبب مشكلة المزامنة، علّم من هنا اللي كنت عامله فعلًا. بيحسب من النهارده لورا، ومش بيمسح حاجة.</p>'+
+    '<label class="fld"><span>عدد الأيام</span><select id="rs-n">'+opts+'</select></label>'+
+    '<label class="fld" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="rs-p" checked> <span>وصلت لهدف البروتين</span></label>'+
+    '<label class="fld" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="rs-w" checked> <span>الميه</span></label>'+
+    (fa?'<label class="fld" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="rs-s" checked> <span>الصلوات الخمس</span></label>':'<label class="fld" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="rs-z" checked> <span>النوم</span></label>')+
+    '<div class="rowbtns"><button type="button" class="btn" data-act="rsdo">علّم الأيام دي</button></div>'+
+    '<p class="sub">عادتك (زي منع السكر) ممكن نجيبها من السحابة بتاريخ بدايتها:</p><div class="rowbtns"><button type="button" class="btn ghost" data-act="rshb">رجّع عادتي</button></div>'+
+    (RS.msg?'<p class="sub"><b>'+RS.msg+'</b></p>':'')+'</section>';
+}
 function restoreCard(){
-  var h = '<section class="card"><h2>استرجاع من ملف</h2><p class="sub">لو حصلت مشكلة، ارفع ملف البيانات اللي نزّلته قبل كده. الاسترجاع بيستبدل كل اللي في الدفتر دلوقتي.</p>';
+  var h = rescueCard()+'<section class="card"><h2>استرجاع من ملف</h2><p class="sub">لو حصلت مشكلة، ارفع ملف البيانات اللي نزّلته قبل كده. الاسترجاع بيستبدل كل اللي في الدفتر دلوقتي.</p>';
   if(pendingRestore){
     var o = pendingRestore, nt = o.sessions.filter(function(x){ return !(dayOf(x.day) && dayOf(x.day).rest); }).length;
     h += '<div class="banner note warn">الملف فيه '+nt+' تمرين، '+Object.keys(o.weights||{}).length+' وزن، '+(o.meas||[]).length+' قياس. هيتم استبدال كل بياناتك الحالية بيهم.</div>'+
@@ -5840,6 +5854,17 @@ document.addEventListener("click", function(ev){
   else if(a==="dhikr"){ showDhikr(true); }
   else if(a==="dhikrhide"){ $("dhikr").hidden=true; }
   else if(a==="dismiss"){ justSaved=null; renderAll(); }
+  else if(a==="rsdo"){ var n=+(($("rs-n")||{}).value)||RS.n; RS.n=n; var cp=($("rs-p")||{}).checked, cw=($("rs-w")||{}).checked, cs=($("rs-s")||{}).checked, cz=($("rs-z")||{}).checked;
+    for(var i=0;i<n;i++){ var kk=addD(todayKey(),-i), hh=S.habits[kk]=S.habits[kk]||{}; if(cp) hh.protein=true; if(cw) hh.water=true; if(cz) hh.sleep=true; if(cs){ var pp=hh.prayer=hh.prayer||{}; PRAYERS.forEach(function(p){ pp[p[0]]=true; }); } }
+    RS.msg="اتعلّمت "+n+" أيام ✓"; persist(); renderAll(); }
+  else if(a==="rshb"){ var uu=cmUser(); if(!uu||!KS.fs){ RS.msg="مش قادر أوصل للسحابة دلوقتي. جرّب بعد شوية."; renderAll(); return; }
+    KS.fs.collection("push").doc(uu.uid).get().then(function(sn){
+      var d=sn&&sn.exists?sn.data():null, add=[], L=hbList();
+      if(d&&d.hm&&d.hm.s) add.push({n:String(d.hm.n||"عادتي"),e:d.hm.e||"🔥",s:d.hm.s,rm:-1,ck:[]});
+      ((d&&d.hb)||[]).forEach(function(x){ if(x&&x.s){ var ex=add.filter(function(y){ return y.n===x.n; })[0]; if(ex){ ex.rm=(typeof x.h==="number"?x.h:-1); } else add.push({n:String(x.n||"عادتي"),e:x.e||"🔥",s:x.s,rm:(typeof x.h==="number"?x.h:-1),ck:[]}); } });
+      var got=0; add.forEach(function(x){ if(L.length>=12||L.some(function(y){ return y.n===x.n; })) return; L.push({id:"h"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),n:x.n,e:x.e,s:x.s,b:0,ck:x.ck,rm:x.rm,c:todayKey()}); got++; });
+      RS.msg=got?("رجعت "+got+" عادة. شوفها في العادات ✓"):(add.length?"عاداتك موجودة خلاص.":"ملقتش عادة محفوظة في السحابة."); if(got) persist(); renderAll();
+    }).catch(function(){ RS.msg="مقدرتش أقرا من السحابة."; renderAll(); }); }
   else if(a==="editday"){ var dy=DAYS[dayIdx], ss=doneSes(dy); if(ss&&ss.date===todayKey()){ if(dy.rest){ var rd0={}; (ss.done||[]).forEach(function(i){ rd0[i]=true; }); S.draft[dy.id]=rd0; } else { delete S.draft[dy.id]; var dd=draftFor(dy); dy.ex.forEach(function(e){ var sv=ss.sets&&ss.sets[e.id]; if(sv&&sv.length){ var arr=sv.map(function(z){ return {w:z.w?String(z.w):"",r:z.r?String(z.r):"",d:true}; }); while(arr.length<e.s) arr.push({w:"",r:"",d:false}); dd[e.id]=arr; } }); } EDITDAY=dy.id; justSaved=null; persist(); renderAll(); window.scrollTo(0,0); } }
   else if(a==="editcancel"){ if(EDITDAY){ delete S.draft[EDITDAY]; EDITDAY=null; persist(); renderAll(); window.scrollTo(0,0); } }
   else if(a==="tosummary"){ justSaved=null; view="share"; renderAll(); window.scrollTo(0,0); }
@@ -6596,7 +6621,7 @@ function renderSet(){
   h.push(pushCard()); adhCheck(); h.push(adhCard());
   h.push(installCard());
   h.push('<section class="fx-card">'+stHead(SMI.db,"بياناتك")+'<p class="sub">ملف فيه كل تمارينك وأوزانك وقياساتك ووجباتك. بياناتك أصلًا محفوظة على حسابك، والملف للاحتياط بس.</p><button type="button" class="sm-gh wide" data-act="dljson"><span>'+SMI.down+'</span>نزّل ملف البيانات</button></section>');
-  h.push(restoreCard().replace('<section class="card">','<section class="fx-card">'));
+  h.push(restoreCard().replace(/<section class="card">/g,'<section class="fx-card">'));
   var wl=waLink('أهلًا كريم، أنا '+((p.name||'').trim()||'متدرب')+'. أنا على برنامج '+(S.plan||3)+' أيام وعايز أعدّل فيه / محتاج برنامج مخصوص. هدفي: ');
   h.push('<section class="fx-card">'+stHead(SETI.chat,"تواصل")+'<div class="st-soc">'+socialLinks(false)+'</div><a class="hx-mini st-wa" href="'+wl+'" target="_blank" rel="noopener noreferrer"><span class="hx-ico">'+HXI.wa+'</span><div><b>طلب تعديل البرنامج</b><small>ابعت طلبك على واتساب</small></div><span class="hx-arr">'+HXI.chev+'</span></a>'+
     '</section>');
