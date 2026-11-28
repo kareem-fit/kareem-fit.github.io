@@ -5332,7 +5332,7 @@ function drawQuote(txt,logo,sz){
   x.fillStyle=cvGr(x,0,0,0,H,[[0,"#06182A"],[.45,"#0B2C45"],[1,"#051524"]]); x.fillRect(0,0,W,H);
   var bgm=S.share.bg||"default", BI=null;
   BI=qtBI();
-  if(BI){ var g0=qtGeo(BI,W,H); x.drawImage(BI,g0.px,g0.py,g0.iw,g0.ih); }
+  if(BI){ var g0=qtGeo(BI,W,H); x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high"; x.drawImage(BI,g0.px,g0.py,g0.iw,g0.ih); }
   var oa=(bgm==="mine")?[.10,.50,.74]:[.45,.72,.88];
   x.fillStyle=cvGr(x,0,0,0,H,[[0,"rgba(5,20,36,"+oa[0]+")"],[.38,"rgba(6,24,42,"+oa[1]+")"],[.62,"rgba(6,24,42,"+oa[2]+")"],[1,"#051524"]]); x.fillRect(0,0,W,H);
   var gl=x.createRadialGradient(W/2,H*.5,10,W/2,H*.5,Math.max(W,H)*.45); gl.addColorStop(0,"rgba(255,110,40,.20)"); gl.addColorStop(1,"rgba(255,110,40,0)"); x.fillStyle=gl; x.fillRect(0,0,W,H);
@@ -6029,7 +6029,7 @@ function cvScene(x,title,sub){
   var bgm=S.share.bg||"default";
   if(bgm==="mine" && hasStory()){
     var sc2=Math.max(W/STORY.naturalWidth,HH/STORY.naturalHeight), iw2=STORY.naturalWidth*sc2, ih2=STORY.naturalHeight*sc2;
-    x.save(); x.beginPath(); x.rect(0,0,W,HH); x.clip(); x.drawImage(STORY,(W-iw2)/2,-(ih2-HH)*0.22,iw2,ih2); x.restore();
+    x.save(); x.beginPath(); x.rect(0,0,W,HH); x.clip(); x.imageSmoothingQuality="high"; x.drawImage(STORY,(W-iw2)/2,-(ih2-HH)*0.22,iw2,ih2); x.restore();
   } else if(bgm!=="none" && HERO.complete && HERO.naturalWidth){
     var sc=Math.max(W/HERO.naturalWidth,HH/HERO.naturalHeight); x.drawImage(HERO,0,0,HERO.naturalWidth*sc,HERO.naturalHeight*sc);
   } else { var rg=x.createRadialGradient(820,260,20,820,260,620); rg.addColorStop(0,"rgba(255,140,60,.55)"); rg.addColorStop(1,"rgba(255,140,60,0)"); x.fillStyle=rg; x.fillRect(0,0,W,HH); }
@@ -6209,13 +6209,13 @@ function renderToday(){
 var STORY_SRC="kf_story_src", STORY_T="kf_story_t", ME_SRC="kf_me_src", ME_T="kf_me_t";
 function lsGet(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
-function readImg(file,maxW,cb){
+function readImg(file,maxW,cb,q){
   var rd=new FileReader();
   rd.onload=function(){
     var im=new Image();
     im.onload=function(){
       var sc=Math.min(1,maxW/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
-      c.getContext("2d").drawImage(im,0,0,c.width,c.height); cb(c.toDataURL("image/jpeg",0.86));
+      var cx=c.getContext("2d"); cx.imageSmoothingQuality="high"; cx.drawImage(im,0,0,c.width,c.height); cb(c.toDataURL("image/jpeg",q||0.86));
     };
     im.onerror=function(){ toast("الصورة دي مش مدعومة"); };
     im.src=String(rd.result);
@@ -6262,7 +6262,7 @@ function openCrop(src,opts){
       else if(k==="no"){ m.remove(); }
       else if(k==="ok"){
         var o=document.createElement("canvas"); o.width=opts.aw; o.height=opts.ah; draw(o,opts.aw,opts.ah,opts.aw/vw);
-        var url=o.toDataURL("image/jpeg",0.9); m.remove(); opts.onDone(url,{z:z,fx:ox/vw,fy:oy/vh});
+        var url=o.toDataURL("image/jpeg",opts.q||0.9); m.remove(); opts.onDone(url,{z:z,fx:ox/vw,fy:oy/vh});
       }
     });
     var f=m.querySelector('[data-cm="ok"]'); if(f) f.focus();
@@ -6272,17 +6272,17 @@ function openCrop(src,opts){
 }
 /* story background */
 function setStory(file){
-  readImg(file,1600,function(src){
-    openCrop(src,{aw:1080,ah:800,title:"صورة الستوري",onDone:function(url,t){
+  readImg(file,2400,function(src){
+    openCrop(src,{aw:1620,ah:1200,q:0.93,title:"صورة الستوري",onDone:function(url,t){
       lsSet(STORY_SRC,src); lsSet(STORY_T,JSON.stringify(t)); lsSet(STORY_KEY,url);
       S.share.bg="mine"; persist(); STORY.src=url; renderAll(); toast("اتحطّت صورتك في الستوري");
     }});
-  });
+  },0.9);
 }
 function editStory(){
   var src=lsGet(STORY_SRC)||lsGet(STORY_KEY); if(!src){ toast("اختار صورة الأول"); return; }
   var t=null; try{ t=JSON.parse(lsGet(STORY_T)||"null"); }catch(e){}
-  openCrop(src,{aw:1080,ah:800,title:"صورة الستوري",t:t,onDone:function(url,nt){
+  openCrop(src,{aw:1620,ah:1200,q:0.93,title:"صورة الستوري",t:t,onDone:function(url,nt){
     lsSet(STORY_T,JSON.stringify(nt)); lsSet(STORY_KEY,url); if(!lsGet(STORY_SRC)) lsSet(STORY_SRC,src);
     STORY.src=url; renderAll(); toast("اتعدّلت الصورة");
   }});
@@ -6290,7 +6290,7 @@ function editStory(){
 /* profile photo */
 function setMe(file){
   readImg(file,1200,function(src){
-    openCrop(src,{aw:320,ah:320,round:true,title:"صورتك الشخصية",onDone:function(url,t){
+    openCrop(src,{aw:512,ah:512,q:0.92,round:true,title:"صورتك الشخصية",onDone:function(url,t){
       lsSet(ME_SRC,src); lsSet(ME_T,JSON.stringify(t)); lsSet(ME_KEY,url); renderAll(); toast("اتحطّت صورتك");
     }});
   });
@@ -6298,7 +6298,7 @@ function setMe(file){
 function editMe(){
   var src=lsGet(ME_SRC)||lsGet(ME_KEY); if(!src){ toast("اختار صورة الأول"); return; }
   var t=null; try{ t=JSON.parse(lsGet(ME_T)||"null"); }catch(e){}
-  openCrop(src,{aw:320,ah:320,round:true,title:"صورتك الشخصية",t:t,onDone:function(url,nt){
+  openCrop(src,{aw:512,ah:512,q:0.92,round:true,title:"صورتك الشخصية",t:t,onDone:function(url,nt){
     lsSet(ME_T,JSON.stringify(nt)); lsSet(ME_KEY,url); renderAll(); toast("اتعدّلت الصورة");
   }});
 }
