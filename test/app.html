@@ -5479,7 +5479,7 @@ function rescueCard(){
     '<label class="fld"><span>عدد الأيام</span><select id="rs-n">'+opts+'</select></label>'+
     '<label class="fld" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="rs-p" checked> <span>وصلت لهدف البروتين</span></label>'+
     '<label class="fld" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="rs-w" checked> <span>الميه</span></label>'+
-    (fa?'<label class="fld" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="rs-s" checked> <span>الصلوات الخمس</span></label>':'<label class="fld" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="rs-z" checked> <span>النوم</span></label>')+
+    (fa?'<label class="fld" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="rs-f" checked> <span>أذكار وقرآن (النقطة الذهبية وستريك العبادات)</span></label><label class="fld" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="rs-s" checked> <span>الصلوات الخمس</span></label>':'<label class="fld" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="rs-z" checked> <span>النوم</span></label>')+
     '<div class="rowbtns"><button type="button" class="btn" data-act="rsdo">علّم الأيام دي</button></div>'+
     '<p class="sub">عادتك (زي منع السكر) ممكن نجيبها من السحابة بتاريخ بدايتها:</p><div class="rowbtns"><button type="button" class="btn ghost" data-act="rshb">رجّع عادتي</button></div>'+
     (RS.msg?'<p class="sub"><b>'+RS.msg+'</b></p>':'')+'</section>';
@@ -5854,8 +5854,8 @@ document.addEventListener("click", function(ev){
   else if(a==="dhikr"){ showDhikr(true); }
   else if(a==="dhikrhide"){ $("dhikr").hidden=true; }
   else if(a==="dismiss"){ justSaved=null; renderAll(); }
-  else if(a==="rsdo"){ var n=+(($("rs-n")||{}).value)||RS.n; RS.n=n; var cp=($("rs-p")||{}).checked, cw=($("rs-w")||{}).checked, cs=($("rs-s")||{}).checked, cz=($("rs-z")||{}).checked;
-    for(var i=0;i<n;i++){ var kk=addD(todayKey(),-i), hh=S.habits[kk]=S.habits[kk]||{}; if(cp) hh.protein=true; if(cw) hh.water=true; if(cz) hh.sleep=true; if(cs){ var pp=hh.prayer=hh.prayer||{}; PRAYERS.forEach(function(p){ pp[p[0]]=true; }); } }
+  else if(a==="rsdo"){ var n=+(($("rs-n")||{}).value)||RS.n; RS.n=n; var cp=($("rs-p")||{}).checked, cw=($("rs-w")||{}).checked, cs=($("rs-s")||{}).checked, cz=($("rs-z")||{}).checked, cf=($("rs-f")||{}).checked; if(cf&&!S.fdays) S.fdays={};
+    for(var i=0;i<n;i++){ var kk=addD(todayKey(),-i), hh=S.habits[kk]=S.habits[kk]||{}; if(cp) hh.protein=true; if(cw) hh.water=true; if(cz) hh.sleep=true; if(cf) S.fdays[kk]=1; if(cs){ var pp=hh.prayer=hh.prayer||{}; PRAYERS.forEach(function(p){ pp[p[0]]=true; }); } }
     RS.msg="اتعلّمت "+n+" أيام ✓"; persist(); renderAll(); }
   else if(a==="rshb"){ var uu=cmUser(); if(!uu||!KS.fs){ RS.msg="مش قادر أوصل للسحابة دلوقتي. جرّب بعد شوية."; renderAll(); return; }
     KS.fs.collection("push").doc(uu.uid).get().then(function(sn){
