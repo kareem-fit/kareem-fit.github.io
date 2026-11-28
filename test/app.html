@@ -3012,6 +3012,7 @@ var S = {v:1,t:0,sessions:[],draft:{},prefs:{day:0,rest:150,legSafe:false}};
 try{ var raw = localStorage.getItem(LS); if(raw){ var o = JSON.parse(raw); if(o && o.sessions){ S = o; } } }catch(e){}
 S.prefs = S.prefs || {day:0,rest:150,legSafe:false};
 S.draft = S.draft || {};
+var T0 = S.t || 0, cloudReady = false, cloudBusy = false; /* KFIT-SYNCSAFE: T0 = وقت آخر تعديل على الجهاز وقت الفتح، قبل أي لمسة */
 function defaults(){
   S.weights = S.weights || {}; S.meas = S.meas || []; S.habits = S.habits || {};
   S.profile = S.profile || {}; var p = S.profile;
@@ -3082,19 +3083,33 @@ function splitState(){
   return {rest:rest, docs:out};
 }
 function emptyFor(n){ return n.indexOf("sess-")===0 ? "[]" : (n.indexOf("photo-")===0 ? "null" : "{}"); }
+function cloudBackup(){
+  var tk=todayKey(), key=LS+"-bk"; try{ if(localStorage.getItem(key)===tk) return Promise.resolve(); }catch(e){}
+  var base="data/users/"+cloudUid+"/", rf=cloudDb.doc(base+"state");
+  return rf.get().then(function(sn){
+    if(!(sn && sn.exists)) return; var dd=sn.data(); if(!dd || !dd.json) return;
+    var bf=cloudDb.doc(base+"state-bk-"+tk);
+    return bf.get().then(function(b){ if(b && b.exists) return; return bf.set({t:dd.t, json:dd.json, v:3, bk:1}); });
+  }).then(function(){
+    try{ localStorage.setItem(key,tk); }catch(e){}
+    try{ cloudDb.doc(base+"state-bk-"+addD(tk,-8)).delete().catch(function(){}); }catch(e){}
+  }).catch(function(){});
+}
 function cloudPush(force){
-  if(!cloudDb) return;
-  var sp = splitState(), ops = [];
-  Object.keys(written).forEach(function(n){ if(!(n in sp.docs) && written[n]!==emptyFor(n)) sp.docs[n] = emptyFor(n); });
-  Object.keys(sp.docs).forEach(function(n){
-    var j = sp.docs[n];
-    if(force || written[n]!==j){
-      ops.push(cloudDb.doc("data/users/"+cloudUid+"/"+n).set({t:S.t, json:j}).then(function(){ written[n] = j; }));
-    }
-  });
-  Promise.all(ops).then(function(){
-    return cloudDb.doc("data/users/"+cloudUid+"/state").set({t:S.t, json:JSON.stringify(sp.rest), v:3});
-  }).then(function(){ boardPush(); }).catch(function(){});
+  if(!cloudDb || !cloudReady) return;
+  cloudBackup().then(function(){
+    var sp = splitState(), ops = [];
+    Object.keys(written).forEach(function(n){ if(!(n in sp.docs) && written[n]!==emptyFor(n)) sp.docs[n] = emptyFor(n); });
+    Object.keys(sp.docs).forEach(function(n){
+      var j = sp.docs[n];
+      if(force || written[n]!==j){
+        ops.push(cloudDb.doc("data/users/"+cloudUid+"/"+n).set({t:S.t, json:j}).then(function(){ written[n] = j; }));
+      }
+    });
+    return Promise.all(ops).then(function(){
+      return cloudDb.doc("data/users/"+cloudUid+"/state").set({t:S.t, json:JSON.stringify(sp.rest), v:3});
+    }).then(function(){ boardPush(); });
+  }).catch(function(){});
 }
 
 /* KFIT-IMPROVEMENTS-1: two-tap delete */
@@ -3111,7 +3126,7 @@ function persist(){
   try{ if(window.__track) window.__track(S); }catch(e){}
   try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){}
   try{ if(!window.__pst) window.__pst=setTimeout(function(){ window.__pst=0; pushSync(); },3000); }catch(e){}
-  if(cloudDb){
+  if(cloudDb && cloudReady){
     clearTimeout(cloudTimer);
     cloudTimer = setTimeout(function(){ cloudPush(false); }, 25000);
   }
@@ -3122,9 +3137,21 @@ function adopt(o){
   try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){}
   renderAll();
 }
-document.addEventListener("visibilitychange",function(){ if(document.hidden){ try{ if(window.__track) window.__track(S,true); }catch(e){} if(cloudDb){ clearTimeout(cloudTimer); cloudPush(false); } } });
+document.addEventListener("visibilitychange",function(){ if(document.hidden){ try{ if(window.__track) window.__track(S,true); }catch(e){} if(cloudDb && cloudReady){ clearTimeout(cloudTimer); cloudPush(false); } } else if(!cloudReady){ initCloud(); } });
+window.addEventListener("online",function(){ if(!cloudReady) initCloud(); });
+function cloudHasData(){ return !!(S.sessions.length || Object.keys(S.weights||{}).length || Object.keys(S.meals||{}).length || (S.photos||[]).length || (S.hbt||[]).length || Object.keys(S.habits||{}).length || (S.profile&&S.profile.name)); }
+function syncVeil(on){
+  var v=document.getElementById("kf-sv");
+  if(!on){ if(v) v.remove(); return; }
+  if(v) return; v=document.createElement("div"); v.id="kf-sv"; v.setAttribute("role","status");
+  v.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(8,32,47,.92);color:#F2F7FA;display:flex;align-items:center;justify-content:center;font:700 1.1rem Cairo,Tahoma,sans-serif;text-align:center;padding:24px";
+  v.textContent="بنجيب بياناتك من السحابة…"; document.body.appendChild(v);
+  setTimeout(function(){ syncVeil(false); },10000);
+}
 function initCloud(){
-  if(!(window.claude && claude.use)) return;
+  if(!(window.claude && claude.use) || cloudBusy || cloudReady) return;
+  cloudBusy = true;
+  var fresh = !T0 && !cloudHasData(); if(fresh) syncVeil(true);
   Promise.all([claude.use("db"), claude.use("user")]).then(function(r){
     var db = r[0], user = r[1];
     if(!db || !user) return null;
@@ -3133,11 +3160,13 @@ function initCloud(){
       return db.doc("data/users/"+id+"/state").get();
     });
   }).then(function(snap){
-    if(!cloudDb) return;
+    if(!cloudDb) throw 0;
     var d = snap && snap.exists ? snap.data() : null;
-    if(d && d.json && d.t > (S.t||0)){
+    /* السحابة أحدث من النسخة اللي على الجهاز وقت الفتح: ناخد السحابة، ونحفظ نسخة الجهاز احتياطي */
+    if(d && d.json && d.t > T0){
+      try{ if(cloudHasData()) localStorage.setItem(LS+"-prev", JSON.stringify(S)); }catch(e){}
       var o = JSON.parse(d.json);
-      if(o.sessions){ adopt(o); return; }
+      if(o.sessions){ adopt(o); cloudReady = true; return; }
       return cloudDb.collection("data/users/"+cloudUid).get().then(function(q){
         var all = [], meals = {}, photos = [];
         q.docs.forEach(function(x){
@@ -3149,12 +3178,12 @@ function initCloud(){
           }catch(e){}
         });
         all.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:b.id-a.id; });
-        photos.sort(psort); o.sessions = all; o.meals = meals; o.photos = photos; adopt(o);
+        photos.sort(psort); o.sessions = all; o.meals = meals; o.photos = photos; adopt(o); cloudReady = true;
       });
-    } else if((!d || (d.t||0) < (S.t||0)) && (S.sessions.length || Object.keys(S.draft).length || Object.keys(S.weights).length || Object.keys(S.meals).length || S.photos.length || S.profile.name)){
-      cloudPush(false);
     }
-  }).then(function(){ if(cloudDb){ boardPush(); if(view==="share") loadBoard(); } }).catch(function(){});
+    cloudReady = true;
+    if((!d || (d.t||0) < (S.t||0)) && cloudHasData()){ cloudPush(false); }
+  }).then(function(){ cloudBusy = false; syncVeil(false); if(cloudDb && cloudReady){ boardPush(); if(view==="share") loadBoard(); } }).catch(function(){ cloudBusy = false; syncVeil(false); });
 }
 
 /* ---------- helpers ---------- */
@@ -5614,7 +5643,7 @@ document.addEventListener("click", function(ev){
     var o = pendingRestore; pendingRestore = null; restoreMsg = "اتسترجعت البيانات.";
     o.sessions.sort(function(x,y){ return x.date<y.date?1:x.date>y.date?-1:(y.id||0)-(x.id||0); });
     S = o; S.prefs = S.prefs || {day:0,rest:150,legSafe:false}; S.draft = S.draft || {}; defaults(); initDay();
-    persist(); if(cloudDb){ clearTimeout(cloudTimer); cloudPush(true); }
+    cloudReady = true; T0 = S.t; persist(); if(cloudDb){ clearTimeout(cloudTimer); cloudPush(true); }
     renderAll(); toast("اتسترجعت البيانات");
   }
   else if(a==="dljson"){ saveFile("dafter-tamreen-"+todayKey()+".json",JSON.stringify(S,null,1),"اتنزّل الملف"); }
