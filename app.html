@@ -435,6 +435,8 @@ body{background:radial-gradient(900px 380px at 50% -120px,#14496A 0%,rgba(20,73,
 body.v-welcome .foot{display:none}
 .cele{position:relative;overflow:hidden;background:linear-gradient(150deg,#0E4A55,#10324A);border:1px solid var(--ok);border-radius:16px;padding:20px 16px;text-align:center;display:flex;flex-direction:column;gap:12px}
 .cele h2{margin:0;font-size:1.4rem;font-weight:800}
+.cele .cele-ex{list-style:none;margin:0;padding:0;width:100%;text-align:right;display:flex;flex-direction:column;gap:6px}.cele .cele-ex li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:.9rem}.cele .cele-ex span{opacity:.8;direction:ltr;font-variant-numeric:tabular-nums}
+body.tr-done .pgrow{display:none}
 .cele .hype{margin:0;font-size:1.05rem;color:#7FE3D8;font-weight:700}
 .cele .rowbtns{justify-content:center}
 .confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;opacity:0}
@@ -3358,9 +3360,10 @@ function renderHero(day,done,tot,exN){
   var wk = weekProgress(), frac = tot ? done/tot : 0, C = 2*Math.PI*21, off = C*(1-frac);
   var sub = day.rest ? nAr(exN,'مهمة واحدة','مهمتين','مهمة','مهام') : nAr(exN,'تمرين واحد','تمرينين','تمرين','تمارين')+' · '+nAr(tot,'مجموعة واحدة','مجموعتين','مجموعة','مجموعات');
   var chip = day.rest ? (day.act ? (isToday?'نشاط النهاردة':'يوم '+day.wd) : (isToday?'النهاردة · يوم خفيف':'يوم '+day.wd)) : (isToday?'تمرين النهاردة':'يوم '+day.wd);
-  var rc = day.rest ? '' : '<button type="button" class="dh-rest" data-act="restcycle" aria-label="مدة الراحة بين المجموعات: '+mmss(S.prefs.rest)+'. اضغط للتغيير"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>راحة <b>'+mmss(S.prefs.rest)+'</b></span></button>';
+  var dn = !!doneSes(day) && EDITDAY!==day.id; if(dn){ frac=1; off=0; }
+  var rc = (day.rest||dn) ? '' : '<button type="button" class="dh-rest" data-act="restcycle" aria-label="مدة الراحة بين المجموعات: '+mmss(S.prefs.rest)+'. اضغط للتغيير"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>راحة <b>'+mmss(S.prefs.rest)+'</b></span></button>';
   el.innerHTML='<section class="dhero"><div class="dh-txt"><span class="dh-chip">'+chip+'</span><h2>'+day.name+'</h2><p class="dh-sub">'+sub+'</p><p class="dh-wk">الأسبوع ده: <b>'+wk[0]+'</b> من '+wk[1]+(wk[1]===1?' يوم':' أيام')+' تمرين</p>'+rc+'</div>'+
-    '<div class="dh-ring" role="img" aria-label="تم '+done+' من '+tot+'"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" cx="26" cy="26" r="21" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><span><b>'+done+'</b>/'+tot+'</span></div></section>';
+    '<div class="dh-ring" role="img" aria-label="تم '+done+' من '+tot+'"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" cx="26" cy="26" r="21" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><span>'+(dn?'<b>✓</b>':'<b>'+done+'</b>/'+tot)+'</span></div></section>';
 }
 
 /* KFIT-IMPROVEMENTS-2: mid-workout encouragement card */
@@ -3403,8 +3406,11 @@ function grpCls(e){
   return 'grp-pull';
 }
 function renderTrain(){
-  var day = DAYS[dayIdx], d = draftFor(day), h = [];
-  if(justSaved && justSaved===day.id) h.push(doneCard());
+  var day = DAYS[dayIdx], h = [], ses = doneSes(day); /* KFIT-DONEPAGE */
+  document.body.classList.toggle("tr-done", !!ses && EDITDAY!==day.id);
+  if(ses && EDITDAY!==day.id){ $("app").innerHTML = doneCard(ses); return; }
+  var d = draftFor(day);
+  if(ses && EDITDAY===day.id) h.push('<div class="banner">بتعدّل التمرين اللي خلصته. عدّل وادوس «حفظ» لما تخلص. <button type="button" class="sm-gh" data-act="editcancel">رجوع للملخص</button></div>');
   if(!day.rest && faithOn()){
     if(S.prefs.st !== todayKey()+":"+day.id) h.push(intentCard());
     else if(!visibleEx(day).some(function(e){ return d[e.id].some(function(x){ return x.d; }); })) h.push('<div class="banner" id="bism">لا تنسَ التسمية: «بسم الله».</div>');
@@ -3464,18 +3470,21 @@ function perfCard(day){
     (pts.length>=2?'<div class="perf-bars">'+bars+'</div><p class="sub">آخر '+pts.length+' جلسات · أعلى وزن: <span class="nums">'+pts[0]+'kg → '+pts[pts.length-1]+'kg</span></p>':'<p class="sub">سجّل التمرين ده مرتين على الأقل وبعدها الرسم يظهر.</p>')+'</section>';
 }
 
-function doneCard(){
-  var tk=todayKey(), sets=0, vol=0, prs=[], day=DAYS[dayIdx], exn=0, mus=[];
-  S.sessions.forEach(function(x){ if(x.date===tk && x.day===day.id){ Object.keys(x.sets||{}).forEach(function(e){ exn++; ((LIB[e]&&LIB[e].m)||[]).forEach(function(k){ if(mus.indexOf(k)<0) mus.push(k); }); x.sets[e].forEach(function(z){ sets++; vol+=(z.w||0)*(z.r||0); }); }); prs=x.pr||[]; } });
+var EDITDAY=null;
+function doneSes(day){ var tk=todayKey(), ws=weekStartKey(tk), r=null; S.sessions.forEach(function(x){ if(x.day===day.id && x.date>=ws && x.date<=tk && (!r || x.date>r.date)) r=x; }); return r; }
+function doneCard(ses){
+  var tk=todayKey(), sets=0, vol=0, prs=ses.pr||[], day=dayOf(ses.day)||DAYS[dayIdx], exn=0, mus=[], isT=(ses.date===tk), lines="";
+  Object.keys(ses.sets||{}).forEach(function(e){ exn++; ((LIB[e]&&LIB[e].m)||[]).forEach(function(k){ if(mus.indexOf(k)<0) mus.push(k); }); var parts=[]; ses.sets[e].forEach(function(z){ sets++; vol+=(z.w||0)*(z.r||0); parts.push((z.w>0?z.w+"×":"")+(z.r||0)); }); lines+='<li><b>'+esc(exName(e))+'</b><span>'+parts.join(" · ")+'</span></li>'; });
   var nm=(S.profile.name||"").trim(), n=nm?" يا "+esc(nm):"";
   var H=["عاش"+n+"! خلّصت التمرين زي الوحوش.","تمرين جامد"+n+". كده انت أقوى من امبارح.","كمّلت لحد الآخر"+n+". ده اللي بيفرق.","شغل نضيف"+n+". الراحة والأكل دلوقتي والعضل هيرد الجميل.","مفيش تراجع"+n+". خطوة كمان وفي الطريق الصح."];
-  var hype=(qpick(["d"],tk,day.id.length)||H[(pk(tk).getDate()+day.id.length)%H.length]), conf="";
-  for(var i=0;i<16;i++) conf+='<i style="left:'+(4+i*6)+'%;animation-delay:'+((i%5)*.12)+'s;background:'+["#FF5A36","#3DDC97","#5FD3C8","#F2F7FA"][i%4]+'"></i>';
-  return '<section class="cele"><div class="confetti" aria-hidden="true">'+conf+'</div><h2>الحمد لله، خلصت تمرين النهارده</h2><p class="hype">'+hype+'</p>'+
-    (day.rest?'':'<div class="kpis"><div class="kpi"><b>'+sets+'</b><span>مجموعة</span></div><div class="kpi"><b>'+Math.round(vol).toLocaleString("en-US")+'</b><span>كجم حجم تدريب</span></div><div class="kpi"><b>'+prs.length+'</b><span>رقم قياسي</span></div></div>')+
+  var hype=isT?(qpick(["d"],tk,day.id.length)||H[(pk(tk).getDate()+day.id.length)%H.length]):"عاش عليك. التمرين ده اتسجّل وخلصان.", conf="";
+  if(justSaved===day.id) for(var i=0;i<16;i++) conf+='<i style="left:'+(4+i*6)+'%;animation-delay:'+((i%5)*.12)+'s;background:'+["#FF5A36","#3DDC97","#5FD3C8","#F2F7FA"][i%4]+'"></i>';
+  return '<section class="cele"><div class="confetti" aria-hidden="true">'+conf+'</div><h2>'+(isT?'الحمد لله، خلصت تمرين النهارده':'خلصت تمرين '+esc(day.name)+' ('+sd(ses.date)+')')+'</h2><p class="hype">'+hype+'</p>'+
+    (day.rest?'<p class="sub">'+((ses.done||[]).length)+' مهام اتعملت</p>':'<div class="kpis"><div class="kpi"><b>'+sets+'</b><span>مجموعة</span></div><div class="kpi"><b>'+Math.round(vol).toLocaleString("en-US")+'</b><span>كجم حجم تدريب</span></div><div class="kpi"><b>'+prs.length+'</b><span>رقم قياسي</span></div></div>')+
     (prs.length?'<p class="sub">رقم قياسي جديد في: <b>'+prs.map(function(i){ return AR[i]||i; }).join("، ")+'</b></p>':'')+
     (!day.rest&&mus.length?'<p class="sub">'+exn+' تمارين · العضلات اللي اشتغلت: <b>'+mus.map(function(k){ return MN[k]; }).join("، ")+'</b></p>':'')+
-    '<div class="rowbtns"><button type="button" class="btn" data-act="tosummary">شوف ملخصك وشاركه</button><button type="button" class="btn ghost" data-act="dismiss">إغلاق</button></div></section>';
+    (lines?'<ul class="cele-ex">'+lines+'</ul>':'')+
+    '<div class="rowbtns"><button type="button" class="btn" data-act="tosummary">شوف ملخصك وشاركه</button>'+(isT?'<button type="button" class="btn ghost" data-act="editday">تعديل التمرين</button>':'')+'</div></section>';
 }
 function intentCard(){
   var N=['اللهم إني أنوي بهذا التمرين أن أتقوّى على طاعتك وعبادتك.','اللهم إني أنوي أن أحافظ على نعمة الصحة التي أنعمت بها علي.','اللهم إني أنوي أن أبتعد عن الكسل والخمول وأن أكون نشيطًا.','اللهم إني أنوي أن أكون قدوة حسنة لأهلي وأصحابي، وأن أشجّع غيري.'];
@@ -3647,7 +3656,8 @@ if(/[?&]widget=habits/.test(location.search)){ document.documentElement.setAttri
 function renderAll(){
   if(needWelcome()){ renderWelcome(); return; }
   document.body.classList.remove("v-welcome");
-  if(view!=="train") justSaved=null;
+  if(view!=="train") document.body.classList.remove("tr-done");
+  if(view!=="train"){ justSaved=null; if(EDITDAY){ delete S.draft[EDITDAY]; EDITDAY=null; } }
   if(__lv!==view){ if(__lv==="food"){ fxMO=false; fxFav=false; fxAdd=false; fxB=[]; bmAuto=""; } __lv=view; }
   pgApply(); renderTabs();
   ["home","today","train","log","body","food","share","comm","set","lab","qib","feat","hab"].forEach(function(v){ document.body.classList.toggle("v-"+v, v===view); });
@@ -3759,7 +3769,7 @@ function saveSession(){
     S.sessions.unshift({id:Date.now(), date:k2, day:day.id, sets:{}, done:done});
     S.sessions.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:b.id-a.id; });
     delete S.draft[day.id];
-    justSaved = day.id; persist(); stopRest(); toast("اتحفظ اليوم"); renderAll(); window.scrollTo(0,0); return;
+    EDITDAY=null; justSaved = day.id; persist(); stopRest(); toast("اتحفظ اليوم"); renderAll(); window.scrollTo(0,0); return;
   }
   visibleEx(day).forEach(function(e){
     var arr = [];
@@ -3783,7 +3793,7 @@ function saveSession(){
   S.sessions.unshift(ns);
   S.sessions.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:b.id-a.id; });
   delete S.draft[day.id];
-  justSaved = day.id; persist(); stopRest();
+  EDITDAY=null; justSaved = day.id; persist(); stopRest();
   toast(prs.length ? "اتحفظ. رقم قياسي جديد في "+prs.map(function(i){ return AR[i]||i; }).join("، ") : "اتحفظ التمرين ("+n+" مجموعة)");
   renderAll(); window.scrollTo(0,0);
 }
@@ -5799,6 +5809,8 @@ document.addEventListener("click", function(ev){
   else if(a==="dhikr"){ showDhikr(true); }
   else if(a==="dhikrhide"){ $("dhikr").hidden=true; }
   else if(a==="dismiss"){ justSaved=null; renderAll(); }
+  else if(a==="editday"){ var dy=DAYS[dayIdx], ss=doneSes(dy); if(ss&&ss.date===todayKey()){ if(dy.rest){ var rd0={}; (ss.done||[]).forEach(function(i){ rd0[i]=true; }); S.draft[dy.id]=rd0; } else { delete S.draft[dy.id]; var dd=draftFor(dy); dy.ex.forEach(function(e){ var sv=ss.sets&&ss.sets[e.id]; if(sv&&sv.length){ var arr=sv.map(function(z){ return {w:z.w?String(z.w):"",r:z.r?String(z.r):"",d:true}; }); while(arr.length<e.s) arr.push({w:"",r:"",d:false}); dd[e.id]=arr; } }); } EDITDAY=dy.id; justSaved=null; persist(); renderAll(); window.scrollTo(0,0); } }
+  else if(a==="editcancel"){ if(EDITDAY){ delete S.draft[EDITDAY]; EDITDAY=null; persist(); renderAll(); window.scrollTo(0,0); } }
   else if(a==="tosummary"){ justSaved=null; view="share"; renderAll(); window.scrollTo(0,0); }
   else if(a==="ft"){ S.prefs.ft=b.getAttribute("data-v"); persist(); renderAll(); window.scrollTo(0,0); }
   else if(a==="fxadd"){ fxAdd=!fxAdd; editMeal=null; renderAll(); if(fxAdd){ var fa=$("fx-add"); if(fa) fa.scrollIntoView({block:"center"}); } }
