@@ -5778,6 +5778,8 @@ document.addEventListener("click", function(ev){
   else if(a==="wngo"){ var wm2=document.getElementById("wnm"); if(wm2) wm2.remove(); S.prefs.wn="w2"; S.prefs.wn3=1; persist(); view=b.getAttribute("data-v")||"home"; renderAll(); window.scrollTo(0,0); if(view==="set") setTimeout(function(){ var pc=document.querySelector("[data-act=pushon],#push-card"); if(pc) pc.scrollIntoView({block:"center"}); },80); }
   else if(a==="wn3ok"){ var w3=document.getElementById("wnm"); if(w3) w3.remove(); S.prefs.wn3=1; persist(); }
   else if(a==="wn3go"){ var w4=document.getElementById("wnm"); if(w4) w4.remove(); S.prefs.wn3=1; persist(); view=b.getAttribute("data-v")||"home"; renderAll(); window.scrollTo(0,0); }
+  else if(a==="wn4ok"){ var w5=document.getElementById("wnm"); if(w5) w5.remove(); S.prefs.wn4=1; persist(); }
+  else if(a==="wn4go"){ var w6=document.getElementById("wnm"); if(w6) w6.remove(); S.prefs.wn4=1; persist(); view=b.getAttribute("data-v")||"home"; renderAll(); window.scrollTo(0,0); }
   else if(a==="qtgo"){ if(qtCanvas) shareOut(qtCanvas,"رسالة-اليوم-"+todayKey()+".png"); }
   else if(a==="qtdl"){ if(qtCanvas) qtCanvas.toBlob(function(bl){ if(bl) saveFile("رسالة-اليوم-"+todayKey()+".png",bl,"اتنزّلت الصورة"); },"image/png"); }
   else if(a==="qtsz"){ qtSize=b.getAttribute("data-v")||"story"; qtPaint(); }
@@ -6370,6 +6372,7 @@ function popMaybe(){
   if(pnMaybe()) return;
   wnMaybe(); if(document.getElementById("wnm")) return;
   wn3Maybe(); if(document.getElementById("wnm")) return;
+  wn4Maybe(); if(document.getElementById("wnm")) return;
   tipMaybe();
 }
 function pnMaybe(){
@@ -6406,6 +6409,18 @@ function wn3Maybe(){
     it("🌙","مظهر جديد «هادي ليلي»","لون بنفسجي غامق مريح للعين بالليل","set","شوفه")+
     it("🕌","تنبيه الفجر","بقى فيه تنبيه قبل الفجر وعند وقته، زي باقي الصلوات","set","فعّله")+
     '<button type="button" class="btn" data-act="wn3ok">تمام</button></div>';
+  document.body.appendChild(m);
+}
+/* KFIT-WN4: «جديد» للعادات (مرة واحدة) */
+function wn4Maybe(){
+  if(view!=="home"||!S.welcomed||!S.prefs||!S.prefs.wn3||S.prefs.wn4||document.getElementById("wnm")) return;
+  var m=document.createElement("div"); m.id="wnm"; m.className="q-sh"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label","جديد في التطبيق");
+  function it(ic,t,d,v,l){ return '<div class="wn-i"><span class="wn-ic">'+ic+'</span><span class="wn-t"><b>'+t+'</b><small>'+d+'</small></span>'+(v?'<button type="button" class="sm-gh" data-act="wn4go" data-v="'+v+'">'+l+'</button>':'')+'</div>'; }
+  m.innerHTML='<div class="qs-b wn-b"><i class="qs-g"></i><h3>جديد في Kareem-Fit</h3>'+
+    it("🔥","تتبّع عاداتك","إقلاع، سكر، دايت… أي عادة تبنيها. السلسلة بتعدّ أيامك ورقمك القياسي","hab","ابدأ")+
+    it("🗓️","تقويم آخر ٣٠ يوم","شوف التزامك يوم بيوم، والأيام اللي فاتتك","hab","شوفه")+
+    it("💧","تذكير شرب المية","3 مرات في اليوم، وإشعار الصبح يفكرك بسلسلتك. فعّلهم من الإعدادات","set","فعّل")+
+    '<button type="button" class="btn" data-act="wn4ok">تمام</button></div>';
   document.body.appendChild(m);
 }
 function wnMaybe(){
