@@ -5472,7 +5472,10 @@ function shareOut(c,fname){
 var pendingRestore = null, restoreMsg = "";
 /* KFIT-RESCUE: استرجاع يدوي لأيام ضاعت بسبب مشكلة المزامنة */
 var RS={n:9,msg:""};
+try{ if(/[?&]rescue=1/.test(location.search)) localStorage.setItem("kf_rescue","1"); }catch(e){}
+function rsOn(){ try{ return localStorage.getItem("kf_rescue")==="1"; }catch(e){ return false; } }
 function rescueCard(){
+  if(!rsOn()) return "";
   var opts=[3,5,7,8,9,10,14].map(function(n){ return '<option value="'+n+'"'+(RS.n===n?' selected':'')+'>'+n+' أيام</option>'; }).join("");
   var fa=faithOn();
   return '<section class="card"><h2>استرجاع أيام ضاعت</h2><p class="sub">لو أيام ضاعت بسبب مشكلة المزامنة، علّم من هنا اللي كنت عامله فعلًا. بيحسب من النهارده لورا، ومش بيمسح حاجة.</p>'+
