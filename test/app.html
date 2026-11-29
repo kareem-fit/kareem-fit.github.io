@@ -5849,6 +5849,12 @@ document.addEventListener("click", function(ev){
   else if(a==="adhstop"){ adhStop(); }
   else if(a==="adhtog"){ S.prefs.adhan=(S.prefs.adhan===false); persist(); renderAll(); }
   else if(a==="pushoff"){ pushOff(); }
+  else if(a==="psrv"){ var u9=cmUser(); if(!u9||!KS.fs){ PSRV="سجّل دخول الأول."; renderAll(); return; } PSRV="بقرا من السيرفر…"; renderAll();
+    var ref9=KS.fs.collection("push").doc(u9.uid); ref9.set({dbg:1},{merge:true}).catch(function(){});
+    ref9.get().then(function(sn){ var d=sn&&sn.exists?sn.data():null; if(!d){ PSRV="مفيش بيانات عند السيرفر."; renderAll(); return; }
+      var z=function(n){ return (n<10?"0":"")+n; }, hm=function(m){ return typeof m==="number"?z(Math.floor(m/60))+":"+z(m%60):"؟"; }, tm=function(ts){ return ts?pdiagFmt(ts):"؟"; }, pt=d.pt||{}, tk=todayKey(), sn2=[]; Object.keys(d.sent||{}).forEach(function(k){ if(d.sent[k]===tk) sn2.push(k); });
+      PSRV="الأوقات عند السيرفر: فجر "+hm(pt.fajr)+" · ظهر "+hm(pt.dhuhr)+" · عصر "+hm(pt.asr)+" · مغرب "+hm(pt.maghrib)+" · عشا "+hm(pt.isha)+"\nفرق التوقيت: "+(d.off/60)+" · آخر تحديث من التطبيق: "+tm(d.upd)+"\nآخر تشغيل للسيرفر: "+(d.dbgRun?tm(d.dbgRun.t):"لسه (بيتسجّل من دلوقتي)")+"\nاتبعت النهارده: "+(sn2.join(" ")||"لسه")+"\nتنبيه الصلاة: "+(d.s===false?"مقفول":"شغّال"); renderAll();
+    }).catch(function(){ PSRV="مقدرتش أقرا من السيرفر."; renderAll(); }); }
   else if(a==="pkt"){ PKOPEN=!PKOPEN; renderAll(); }
   else if(a==="pushk"){ var pk2=pushPrefs(), kk=b.getAttribute("data-k"); pk2[kk]=PUSHOPT[kk]?(pk2[kk]!==true):(pk2[kk]===false); persist(); pushSync(); renderAll(); }
   else if(a==="hfc"){ S.prefs.hfc=(S.prefs.hfc===false); persist(); renderAll(); }
@@ -6525,7 +6531,7 @@ function renderTrn(){
 /* ===== الإشعارات ===== */
 function pushPrefs(){ if(!S.prefs.push) S.prefs.push={on:false,m:true,e:true,w:true,q:true}; return S.prefs.push; }
 function pushLoad(){ return new Promise(function(res,rej){ if(window.firebase&&firebase.messaging) return res(); var sc=document.createElement("script"); sc.src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"; sc.onload=function(){res();}; sc.onerror=function(){rej(new Error("load"));}; document.head.appendChild(sc); }); }
-var PKOPEN=false;
+var PKOPEN=false, PSRV="";
 var PUSHK=[["m","أذكار الصباح"],["e","أذكار المساء"],["w","تمرين بعد العصر"],["r","تذكير تاني بالليل"],["c","تهنئة بعد التمرين"],["q","رسالة اليوم"],["a","لو غبت 3 أيام"],["p","رقم قياسي جديد"],["s","تنبيه الصلاة (قبلها وعند وقتها)"],["f","نصايح وتشجيع"],["g","اشتراك الجيم"],["z","ستريك العادات الصبحي"],["d","تذكير شرب المية"]];
 var PUSHOPT={d:1};
 function hbSrv(){ var tk=todayKey(); return hbList().filter(function(h){ return typeof h.rm==="number"&&h.rm>=0; }).slice(0,12).map(function(h){ return {i:h.id,n:String(h.n).slice(0,30),e:h.e||"🔥",s:h.s,h:h.rm,ck:hbDone(h)?tk:""}; }); }
@@ -6571,7 +6577,7 @@ function pushCard(){
    '<p><b>لو فيه سبب برتقالي فوق:</b> اتأكد إن النت شغّال وما فيش حاجب إعلانات أو DNS خاص بيمنع جوجل، وبعدين جرّب تاني.</p></details>';
   if(!p.on) return css+'<section class="fx-card">'+stHead(SETI.palette,"الإشعارات")+'<p class="sub">تذكير بالأذكار والتمرين، وتشجيع، وتنبيه بالرقم القياسي واشتراك الجيم. تقدر تقفل أي نوع.</p><button type="button" class="btn" data-act="pushon">فعّل الإشعارات</button>'+sol+'</section>';
   var n=PUSHK.filter(function(k){ return PUSHOPT[k[0]]?p[k[0]]===true:p[k[0]]!==false; }).length;
-  return css+'<section class="fx-card" id="push-card">'+stHead(SETI.palette,"الإشعارات")+'<p class="sub">شغّالة ✓ ('+n+' من '+PUSHK.length+')</p>'+'<p class="sub" id="pdiag" style="font-size:12px;opacity:.8">'+pdiagTxt()+'</p><button type="button" class="sm-gh wide" data-act="pkt" aria-expanded="'+PKOPEN+'">أنواع الإشعارات '+(PKOPEN?'▴':'▾')+'</button>'+(PKOPEN?'<p class="sub">دوس على النوع علشان تقفله أو تفتحه</p><div class="pch">':'<div class="pch" hidden>')+PUSHK.map(function(k){ var on=PUSHOPT[k[0]]?(p[k[0]]===true):(p[k[0]]!==false); return '<button type="button" data-act="pushk" data-k="'+k[0]+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+k[1]+'</button>'; }).join("")+'</div>'+sol+'<button type="button" class="sm-gh wide dng" data-act="pushoff">إيقاف كل الإشعارات</button></section>';
+  return css+'<section class="fx-card" id="push-card">'+stHead(SETI.palette,"الإشعارات")+'<p class="sub">شغّالة ✓ ('+n+' من '+PUSHK.length+')</p>'+'<p class="sub" id="pdiag" style="font-size:12px;opacity:.8">'+pdiagTxt()+'</p><p class="sub" id="psrv" style="font-size:12px;opacity:.85;white-space:pre-line">'+PSRV+'</p><button type="button" class="sm-gh wide" data-act="psrv">تشخيص: اللي السيرفر عارفه</button><button type="button" class="sm-gh wide" data-act="pkt" aria-expanded=""'+PKOPEN+'">أنواع الإشعارات '+(PKOPEN?'▴':'▾')+'</button>'+(PKOPEN?'<p class="sub">دوس على النوع علشان تقفله أو تفتحه</p><div class="pch">':'<div class="pch" hidden>')+PUSHK.map(function(k){ var on=PUSHOPT[k[0]]?(p[k[0]]===true):(p[k[0]]!==false); return '<button type="button" data-act="pushk" data-k="'+k[0]+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+k[1]+'</button>'; }).join("")+'</div>'+sol+'<button type="button" class="sm-gh wide dng" data-act="pushoff">إيقاف كل الإشعارات</button></section>';
 }
 /* ===== الأذان داخل التطبيق (لما التطبيق يكون مفتوح) ===== */
 var ADH_URL="adhan.mp3", ADH_OK=null, ADH=null, ADH_PL={};

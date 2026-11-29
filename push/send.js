@@ -53,7 +53,7 @@ function decide(d,nowMs){
       const t=d.pt[id]; if(typeof t!=="number") continue;
       const left=Math.round(t-mins);
       if(left>=2&&left<=14){ const k="s_"+id; if(sent[k]!==date) pr.push({k,date,ttl:Math.max(60,left*60),title:"🕌 اقترب أذان "+nm,body:"جهّز نفسك للصلاة."}); }
-      else if(left>=-1&&left<=1){ const k="t_"+id; if(sent[k]!==date) pr.push({k,date,ttl:120,title:"🕌 حان وقت صلاة "+nm,body:"حان الآن موعد صلاة "+nm+". الصلاة في وقتها أحسن 🤍"}); }
+      else if(left>=-10&&left<=1){ const k="t_"+id; if(sent[k]!==date) pr.push({k,date,ttl:120,title:"🕌 حان وقت صلاة "+nm,body:"حان الآن موعد صلاة "+nm+". الصلاة في وقتها أحسن 🤍"}); }
     }
   }
   // إشعار واحد بس في كل فحص لكل مستخدم: الصلاة الأول، وبعدها بالأولوية. الباقي بيستنى الفحص اللي بعده (لو شباكه لسه مفتوح).
@@ -69,6 +69,7 @@ if(require.main===module){
     const snap=await db.collection("push").get(); let sentN=0;
     for(const doc of snap.docs){
       const d=doc.data(), list=decide(d,Date.now());
+      if(d.dbg===1){ try{ await doc.ref.set({dbgRun:{t:Date.now(),pick:list.map(x=>x.k)}},{merge:true}); }catch(e){} } // تشخيص اختياري: بيتفعّل من التطبيق
       for(const m of list){
         try{
           await admin.messaging().send({token:d.tok,data:{title:m.title,body:m.body,url:(m.k==="z"||String(m.k).startsWith("hb_"))?"./app.html?go=hab":"./app.html",tag:m.k,sticky:m.sticky?"1":"",sent:String(Date.now())},webpush:{headers:{Urgency:"high",TTL:String(m.ttl||7200)}}});
