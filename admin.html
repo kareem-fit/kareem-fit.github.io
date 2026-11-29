@@ -51,6 +51,7 @@ textarea{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var
 </div>
 <div id="dash" hidden>
 <div class="kp card" id="kp"></div>
+<div class="card"><h2>الإشعارات</h2><div id="pnl"><p class="mu">بيتحمّل…</p></div></div>
 <div class="card" id="chc"><h2>التسجيلات والنشاط آخر 30 يوم</h2><div id="ch"></div></div><!-- KFIT-CHART -->
 <div class="card"><h2>الفيديوهات والروابط</h2><p class="mu">الزيارات والضغط على "ابدأ" والتسجيلات لكل مصدر (?src=اسم).</p><div class="tw"><table id="st"></table></div></div>
 <div class="card"><h2>المسجلين</h2>
@@ -72,7 +73,7 @@ if(typeof KS==="undefined" || !KS.auth){
   document.getElementById("gb").disabled=true;
   return;
 }
-var $=function(i){return document.getElementById(i)}, users=[], stats={};
+var $=function(i){return document.getElementById(i)}, users=[], stats={}, statsF={};
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
 function ts(v){ return v&&v.toDate?v.toDate():null; }
 function day(d){ return d?d.toLocaleDateString("ar-EG",{day:"numeric",month:"short"}):"-"; }
@@ -175,7 +176,7 @@ $("md-add").onclick=function(){
 function load(){
   Promise.all([KS.fs.collection("profiles").orderBy("createdAt","desc").limit(3000).get(), KS.fs.collection("stats").get()]).then(function(r){
     users=r[0].docs.map(function(d){ var x=d.data(); x._id=d.id; return x; });
-    stats={}; r[1].docs.forEach(function(d){ stats[d.id]=(d.data()||{}).n||0; });
+    stats={}; statsF={}; r[1].docs.forEach(function(d){ stats[d.id]=(d.data()||{}).n||0; statsF[d.id]=d.data()||{}; });
     paint();
   }).catch(function(e){ $("gm").textContent="مقدرتش أحمّل البيانات: "+(e&&e.code||""); $("gate").hidden=false; });
 }
@@ -185,14 +186,27 @@ function paint(){
   var V=0,C=0; Object.keys(stats).forEach(function(k){ if(k[0]==="v") V+=stats[k]; if(k[0]==="c") C+=stats[k]; });
   $("kp").innerHTML=[[users.length,"مسجّل"],[nw,"جداد آخر ٧ أيام"],[act,"نشطين آخر ٧ أيام"],[trn,"سجّلوا تمرين"],[V,"زيارات الصفحة"],[C,"ضغطوا ابدأ"]].map(function(x){ return '<div class="k"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'; }).join("");
   var by={}; users.forEach(function(u){ var s=u.src||"direct"; by[s]=by[s]||{s:0,t:0}; by[s].s++; if((u.workouts||0)>0) by[s].t++; });
-  var keys={}; Object.keys(stats).forEach(function(k){ keys[k.slice(2)]=1; }); Object.keys(by).forEach(function(k){ keys[k]=1; });
+  var keys={}; Object.keys(stats).forEach(function(k){ if(k[0]==="v"||k[0]==="c") keys[k.slice(2)]=1; }); Object.keys(by).forEach(function(k){ keys[k]=1; });
   var rows=Object.keys(keys).map(function(k){ return {k:k,v:stats["v_"+k]||0,c:stats["c_"+k]||0,s:(by[k]||{}).s||0,t:(by[k]||{}).t||0}; }).sort(function(a,b){ return b.s-a.s||b.v-a.v; });
   var mx=Math.max(1,Math.max.apply(null,rows.map(function(r){ return r.s; })));
   $("st").innerHTML='<tr><th>المصدر</th><th>زيارات</th><th>ضغطوا ابدأ</th><th>سجّلوا</th><th>تمرنوا</th><th>تحويل</th><th></th></tr>'+rows.map(function(r){
     return '<tr><td dir="ltr">'+esc(r.k)+'</td><td class="n">'+r.v+'</td><td class="n">'+r.c+'</td><td class="n">'+r.s+'</td><td class="n">'+r.t+'</td><td class="n">'+(r.v?Math.round(r.s/r.v*100)+"%":"-")+'</td><td><div class="bar"><i style="width:'+Math.round(r.s/mx*100)+'%"></i></div></td></tr>';
   }).join("");
   try{ chart(); }catch(e){}
+  try{ pushPanel(); }catch(e){}
   draw();
+}
+function pushPanel(){
+  var on=users.filter(function(u){ return u.pushOn; }).length, now=Date.now(), run=statsF.r_last||{}, K={};
+  var days={}, kinds={}, today=new Date(now+2*3600000).toISOString().slice(0,10);
+  Object.keys(stats).forEach(function(k){ if(k.indexOf("p_")!==0) return; var p=k.slice(2).split("__"), d=p[0], kd=p[1]; days[d]=(days[d]||0)+stats[k]; if(d===today) kinds[kd]=(kinds[kd]||0)+stats[k]; });
+  var ds=Object.keys(days).sort().slice(-7).reverse();
+  var ago=run.n?Math.round((now-run.n)/60000):null;
+  var h='<p><b>'+on+'</b> من '+users.length+' مسجّل مفعّلين الإشعارات.</p>'+
+    '<p class="mu">آخر تشغيل للسيرفر: '+(ago===null?"لسه ماسجّلش":(ago<1?"دلوقتي":"من "+ago+" دقيقة"))+(run.n?' · مشتركين: '+(run.u||0)+' · اتبعت في التشغيلة: '+(run.s||0):'')+'</p>'+
+    '<div class="tw"><table style="min-width:0"><tr><th>اليوم</th><th>إشعارات اتبعتت</th></tr>'+(ds.length?ds.map(function(d){ return '<tr><td dir="ltr">'+d+'</td><td class="n">'+days[d]+'</td></tr>'; }).join(""):'<tr><td colspan="2">لسه مفيش</td></tr>')+'</table></div>'+
+    '<p class="mu">اتبعت النهارده حسب النوع: '+(Object.keys(kinds).map(function(k){ return '<span dir="ltr">'+esc(k)+'</span>: '+kinds[k]; }).join(" · ")||"لسه")+'</p>';
+  var el=document.getElementById("pnl"); if(el) el.innerHTML=h;
 }
 function chart(){
   var D=86400000, N=30, now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()-(N-1)*D, A=[],B=[],i;
@@ -206,15 +220,15 @@ function chart(){
 function filt(){ var q=($("q").value||"").trim().toLowerCase(); return users.filter(function(u){ return !q||[u.name,u.email,u.sid,u.phone].join(" ").toLowerCase().indexOf(q)>-1; }); }
 function draw(){
   var l=filt(); $("cnt").textContent=l.length+" من "+users.length;
-  $("ut").innerHTML='<tr><th>الاسم</th><th>الإيميل</th><th>رقم التعريف</th><th>الخطة</th><th>تمارين</th><th>آخر ظهور</th><th>سجّل</th><th>المصدر</th><th>واتساب</th></tr>'+l.slice(0,500).map(function(u){
+  $("ut").innerHTML='<tr><th>الاسم</th><th>الإيميل</th><th>رقم التعريف</th><th>الخطة</th><th>تمارين</th><th>آخر ظهور</th><th>سجّل</th><th>المصدر</th><th>إشعارات</th><th>آخر إشعار</th><th>واتساب</th></tr>'+l.slice(0,500).map(function(u){
     var msg="أهلًا "+(u.name||"يا بطل")+"! أنا كريم سامي. شفتك سجّلت في دفتر التمرين، لو محتاج أي مساعدة في برنامجك قولي.";
     var wa=u.phone?'<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+esc(u.phone)+'?text='+encodeURIComponent(msg)+'">رسالة ترحيب</a>':"-";
-    return '<tr><td>'+esc(u.name)+'</td><td dir="ltr">'+esc(u.email)+'</td><td dir="ltr">'+esc(u.sid)+'</td><td class="n">'+esc(u.plan||"-")+'</td><td class="n">'+(u.workouts||0)+'</td><td>'+day(ts(u.lastSeen))+'</td><td>'+day(ts(u.createdAt))+'</td><td dir="ltr">'+esc(u.src||"direct")+'</td><td>'+wa+'</td></tr>';
+    return '<tr><td>'+esc(u.name)+'</td><td dir="ltr">'+esc(u.email)+'</td><td dir="ltr">'+esc(u.sid)+'</td><td class="n">'+esc(u.plan||"-")+'</td><td class="n">'+(u.workouts||0)+'</td><td>'+day(ts(u.lastSeen))+'</td><td>'+day(ts(u.createdAt))+'</td><td dir="ltr">'+esc(u.src||"direct")+'</td><td>'+(u.pushOn?'✓ ('+(Object.keys(u.pushK||{}).filter(function(k){ return u.pushK[k]===false; }).length?'فيه أنواع مقفولة':'كلها')+')':'—')+'</td><td dir="ltr">'+(u.pushLast?esc(u.pushLast.k)+' · '+new Date(u.pushLast.t).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):'-')+'</td><td>'+wa+'</td></tr>';
   }).join("");
 }
 $("q").oninput=draw;
 $("ex").onclick=function(){
-  var h=["name","email","sid","phone","plan","workouts","lastSeen","createdAt","src"];
+  var h=["name","email","sid","phone","plan","workouts","lastSeen","createdAt","src","pushOn"];
   function c(v){ v=String(v==null?"":v).replace(/"/g,'""'); return '"'+v+'"'; }
   var rows=[h.join(",")].concat(users.map(function(u){ return h.map(function(k){ var v=u[k]; if(v&&v.toDate) v=v.toDate().toISOString(); return c(v); }).join(","); }));
   var bl=new Blob(["﻿"+rows.join("\n")],{type:"text/csv;charset=utf-8"}), a=document.createElement("a");

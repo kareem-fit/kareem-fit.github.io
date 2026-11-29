@@ -74,12 +74,18 @@ if(require.main===module){
         try{
           await admin.messaging().send({token:d.tok,data:{title:m.title,body:m.body,url:(m.k==="z"||String(m.k).startsWith("hb_"))?"./app.html?go=hab":"./app.html",tag:m.k,sticky:m.sticky?"1":"",sent:String(Date.now())},webpush:{headers:{Urgency:"high",TTL:String(m.ttl||7200)}}});
           await doc.ref.set({sent:{[m.k]:m.date}},{merge:true}); sentN++;
+          try{ // سجل للوحة الأدمن: آخر إشعار لكل مستخدم، وعدّاد يومي لكل نوع
+            const inc=admin.firestore.FieldValue.increment(1), dd=String(m.date||"").slice(0,10);
+            await db.collection("profiles").doc(doc.id).set({pushLast:{k:m.k,t:Date.now()}},{merge:true});
+            await db.collection("stats").doc("p_"+dd+"__"+m.k).set({n:inc},{merge:true});
+          }catch(e){}
         }catch(e){
           console.log("fail",doc.id,m.k,e.code||e.message);
           if(e.code==="messaging/registration-token-not-registered"||e.code==="messaging/invalid-registration-token") await doc.ref.set({tok:""},{merge:true});
         }
       }
     }
+    try{ await db.collection("stats").doc("r_last").set({n:Date.now(),u:snap.size,s:sentN}); }catch(e){}
     console.log("done, sent:",sentN,"users:",snap.size);
   })().catch(e=>{ console.error(e); process.exit(1); });
 }

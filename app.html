@@ -6543,6 +6543,7 @@ function pushSync(){
   var o={pt:pt,tok:p.tok,off:-new Date().getTimezoneOffset(),rest:rest,trained:tr?tk:null,last:last||null,pr:pr,streak:st,hb:hbSrv(),hm:hbTop(),gym:(S.gym&&S.gym.end)||null,name:(S.profile.name||"").slice(0,20),upd:Date.now()};
   PUSHK.forEach(function(k){ o[k[0]]=PUSHOPT[k[0]]?(p[k[0]]===true):(p[k[0]]!==false); });
   KS.fs.collection("push").doc(u.uid).set(o,{merge:true}).catch(function(){});
+  try{ if(window.__track) window.__track(S,false); }catch(e){}
 }
 var PUSHERR="";
 var PDIAG=null;
@@ -8512,7 +8513,7 @@ function run(u){
   window.__track=function(S,force){
     var n=Date.now(); if(!force && n-lastT<300000) return; lastT=n;
     var w=0, lt=""; (S.sessions||[]).forEach(function(x){ if(x.sets && Object.keys(x.sets).length){ w++; if(x.date>lt) lt=x.date; } });
-    var d=base(); d.name=((S.profile&&S.profile.name)||u.displayName||"").slice(0,60); d.phone=((S.profile&&S.profile.phone)||"").slice(0,16); d.plan=S.plan||0; d.workouts=w; d.lastTrain=lt;
+    var d=base(); d.name=((S.profile&&S.profile.name)||u.displayName||"").slice(0,60); d.phone=((S.profile&&S.profile.phone)||"").slice(0,16); d.plan=S.plan||0; d.workouts=w; d.lastTrain=lt; try{ var pp=(S.prefs&&S.prefs.push)||{}, pk={}; Object.keys(pp).forEach(function(k){ if(k!=="tok"&&k!=="on"&&typeof pp[k]==="boolean") pk[k]=pp[k]; }); d.pushOn=!!(pp.on&&pp.tok); d.pushK=pk; }catch(e){}
     pref.set(d,{merge:true}).catch(function(){});
   };
   window.__logout=function(){ auth.signOut().then(function(){ location.reload(); }); };
