@@ -4746,17 +4746,19 @@ function qFitLines(){ var box=document.getElementById("qml"); if(!box) return;
 var QVM=null;
 /* KFIT-QRANGE: تكرار نطاق آيات */
 var QRG={f:1,t:10,g:0,e:1};
-function qRgOpen(){ var s=(view==="qsura"&&QS.n)||QA.n||1; if(!QD.idx) return; var N=QD.idx[s-1][2], nm=QD.idx[s-1][1];
-  if(QRG.s!==s){ QRG.s=s; QRG.f=1; QRG.t=Math.min(10,N); }
+function qRgOpen(sA){ if(!QD.idx) return; var s=sA, dl=null;
+  if(!s){ if(view==="qpage"&&QP.p){ var sg=qSegs(QS.pg||1)[0]; s=sg[0]; dl=sg; } else s=(view==="qsura"&&QS.n)||QA.n||1; }
+  var N=QD.idx[s-1][2], nm=QD.idx[s-1][1];
+  if(dl){ QRG.s=s; QRG.f=dl[1]; QRG.t=dl[2]; } else if(QRG.s!==s||sA){ QRG.s=s; QRG.f=1; QRG.t=Math.min(10,N); }
   var o0=document.getElementById("qrgm"); if(o0) o0.remove();
   function opts(max,sel){ var h=""; for(var i=1;i<=max;i++) h+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+i.toLocaleString("ar-EG")+'</option>'; return h; }
   function cnt(sel){ var h=""; [1,2,3,5,7,10,0].forEach(function(c){ h+='<option value="'+c+'"'+(c===sel?' selected':'')+'>'+(c?c.toLocaleString("ar-EG"):"∞ بلا نهاية")+'</option>'; }); return h; }
   var o=document.createElement("div"); o.id="qrgm"; o.className="q-sh"; o.setAttribute("role","dialog"); o.setAttribute("aria-label","تكرار مجموعة آيات");
-  o.innerHTML='<div class="qs-b"><i class="qs-g"></i><h3>🔁 تكرار مجموعة آيات</h3><p class="qv-t" style="text-align:center">سورة '+esc(nm)+' · '+N.toLocaleString("ar-EG")+' آية</p>'+
-   '<div class="q-rg"><label>من آية<select id="qrg-f">'+opts(N,QRG.f)+'</select></label><label>إلى آية<select id="qrg-t">'+opts(N,QRG.t)+'</select></label>'+
+  o.innerHTML='<div class="qs-b"><i class="qs-g"></i><h3>🔁 تكرار مجموعة آيات</h3><div class="q-rg"><label style="grid-column:1/-1">السورة<select id="qrg-s">'+QD.idx.map(function(r,i){ return '<option value="'+(i+1)+'"'+(i+1===s?' selected':'')+'>'+(i+1).toLocaleString("ar-EG")+' · '+esc(r[1])+' ('+r[2].toLocaleString("ar-EG")+' آية)</option>'; }).join("")+'</select></label><label>من آية<select id="qrg-f">'+opts(N,QRG.f)+'</select></label><label>إلى آية<select id="qrg-t">'+opts(N,QRG.t)+'</select></label>'+
    '<label>تكرار المجموعة<select id="qrg-g">'+cnt(QRG.g)+'</select></label><label>تكرار كل آية<select id="qrg-e">'+cnt(QRG.e)+'</select></label></div>'+
    '<button type="button" class="btn" data-act="qrgs">▶ ابدأ</button><button type="button" class="sm-gh" data-act="qrgx">إغلاق</button></div>';
-  document.body.appendChild(o); o.addEventListener("click",function(e){ if(e.target===o) o.remove(); }); }
+  document.body.appendChild(o); o.addEventListener("click",function(e){ if(e.target===o) o.remove(); });
+  document.getElementById("qrg-s").addEventListener("change",function(){ QRG.g=+document.getElementById("qrg-g").value; QRG.e=+document.getElementById("qrg-e").value; qRgOpen(+this.value); }); }
 function qRgStart(){ var s=QRG.s, N=QD.idx[s-1][2];
   var f=+document.getElementById("qrg-f").value, t=+document.getElementById("qrg-t").value, g=+document.getElementById("qrg-g").value, e=+document.getElementById("qrg-e").value;
   if(t<f){ var x=f; f=t; t=x; }
@@ -4801,6 +4803,7 @@ function renderQpage(){
     body+='<div class="q-fn"><span>'+pg.toLocaleString("ar-EG")+'</span></div></div><div class="q-pn"><button type="button" class="sm-gh" data-act="qpg" data-p="'+(pg+1)+'"'+(pg>=604?' disabled':'')+'>الصفحة اللي بعدها ›</button><span>'+pg.toLocaleString("ar-EG")+' / '+(604).toLocaleString("ar-EG")+'</span><button type="button" class="sm-gh" data-act="qpg" data-p="'+(pg-1)+'"'+(pg<=1?' disabled':'')+'>‹ الصفحة اللي قبلها</button></div>'+
       '<div class="q-go"><input type="number" id="qpgi" min="1" max="604" inputmode="numeric" placeholder="روح لصفحة…" aria-label="رقم الصفحة"><button type="button" class="btn" data-act="qpgo">اذهب</button></div>'+
       '<p class="disc">اسحب يمين أو شمال لتقليب الصفحات. دوس على أي آية عشان تعلّم مكانك أو تنسخها أو تشاركها. ترقيم الصفحات حسب مصحف المدينة (١٥ سطر).</p>';
+    body='<button type="button" class="btn ghost" data-act="qrg" style="margin:6px 0">🔁 تكرار مجموعة آيات</button>'+body;
     $("app").innerHTML=shell(body,ttl,sub); if(ml) qFitLines(); qAyHi();
   });
 }
