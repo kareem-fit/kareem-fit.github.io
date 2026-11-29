@@ -3687,6 +3687,7 @@ if(/[?&]widget=habits/.test(location.search)){ document.documentElement.setAttri
 function renderAll(){
   if(needWelcome()){ renderWelcome(); return; }
   document.body.classList.remove("v-welcome");
+  if(view!=="set") PKOPEN=false;
   if(view!=="train") document.body.classList.remove("tr-done");
   if(view!=="train"){ justSaved=null; if(EDITDAY){ delete S.draft[EDITDAY]; EDITDAY=null; } }
   if(__lv!==view){ if(__lv==="food"){ fxMO=false; fxFav=false; fxAdd=false; fxB=[]; bmAuto=""; } __lv=view; }
@@ -5848,6 +5849,7 @@ document.addEventListener("click", function(ev){
   else if(a==="adhstop"){ adhStop(); }
   else if(a==="adhtog"){ S.prefs.adhan=(S.prefs.adhan===false); persist(); renderAll(); }
   else if(a==="pushoff"){ pushOff(); }
+  else if(a==="pkt"){ PKOPEN=!PKOPEN; renderAll(); }
   else if(a==="pushk"){ var pk2=pushPrefs(), kk=b.getAttribute("data-k"); pk2[kk]=PUSHOPT[kk]?(pk2[kk]!==true):(pk2[kk]===false); persist(); pushSync(); renderAll(); }
   else if(a==="hfc"){ S.prefs.hfc=(S.prefs.hfc===false); persist(); renderAll(); }
   else if(a==="faith"){ S.prefs.faith=!faithOn(); persist(); renderAll(); }
@@ -6523,6 +6525,7 @@ function renderTrn(){
 /* ===== الإشعارات ===== */
 function pushPrefs(){ if(!S.prefs.push) S.prefs.push={on:false,m:true,e:true,w:true,q:true}; return S.prefs.push; }
 function pushLoad(){ return new Promise(function(res,rej){ if(window.firebase&&firebase.messaging) return res(); var sc=document.createElement("script"); sc.src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"; sc.onload=function(){res();}; sc.onerror=function(){rej(new Error("load"));}; document.head.appendChild(sc); }); }
+var PKOPEN=false;
 var PUSHK=[["m","أذكار الصباح"],["e","أذكار المساء"],["w","تمرين بعد العصر"],["r","تذكير تاني بالليل"],["c","تهنئة بعد التمرين"],["q","رسالة اليوم"],["a","لو غبت 3 أيام"],["p","رقم قياسي جديد"],["s","تنبيه الصلاة (قبلها وعند وقتها)"],["f","نصايح وتشجيع"],["g","اشتراك الجيم"],["z","ستريك العادات الصبحي"],["d","تذكير شرب المية"]];
 var PUSHOPT={d:1};
 function hbSrv(){ var tk=todayKey(); return hbList().filter(function(h){ return typeof h.rm==="number"&&h.rm>=0; }).slice(0,12).map(function(h){ return {i:h.id,n:String(h.n).slice(0,30),e:h.e||"🔥",s:h.s,h:h.rm,ck:hbDone(h)?tk:""}; }); }
@@ -6568,7 +6571,7 @@ function pushCard(){
    '<p><b>لو فيه سبب برتقالي فوق:</b> اتأكد إن النت شغّال وما فيش حاجب إعلانات أو DNS خاص بيمنع جوجل، وبعدين جرّب تاني.</p></details>';
   if(!p.on) return css+'<section class="fx-card">'+stHead(SETI.palette,"الإشعارات")+'<p class="sub">تذكير بالأذكار والتمرين، وتشجيع، وتنبيه بالرقم القياسي واشتراك الجيم. تقدر تقفل أي نوع.</p><button type="button" class="btn" data-act="pushon">فعّل الإشعارات</button>'+sol+'</section>';
   var n=PUSHK.filter(function(k){ return PUSHOPT[k[0]]?p[k[0]]===true:p[k[0]]!==false; }).length;
-  return css+'<section class="fx-card" id="push-card">'+stHead(SETI.palette,"الإشعارات")+'<p class="sub">شغّالة ✓ ('+n+' من '+PUSHK.length+') · دوس على النوع علشان تقفله أو تفتحه</p>'+'<p class="sub" id="pdiag" style="font-size:12px;opacity:.8">'+pdiagTxt()+'</p><div class="pch">'+PUSHK.map(function(k){ var on=PUSHOPT[k[0]]?(p[k[0]]===true):(p[k[0]]!==false); return '<button type="button" data-act="pushk" data-k="'+k[0]+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+k[1]+'</button>'; }).join("")+'</div>'+sol+'<button type="button" class="sm-gh wide dng" data-act="pushoff">إيقاف كل الإشعارات</button></section>';
+  return css+'<section class="fx-card" id="push-card">'+stHead(SETI.palette,"الإشعارات")+'<p class="sub">شغّالة ✓ ('+n+' من '+PUSHK.length+')</p>'+'<p class="sub" id="pdiag" style="font-size:12px;opacity:.8">'+pdiagTxt()+'</p><button type="button" class="sm-gh wide" data-act="pkt" aria-expanded="'+PKOPEN+'">أنواع الإشعارات '+(PKOPEN?'▴':'▾')+'</button>'+(PKOPEN?'<p class="sub">دوس على النوع علشان تقفله أو تفتحه</p><div class="pch">':'<div class="pch" hidden>')+PUSHK.map(function(k){ var on=PUSHOPT[k[0]]?(p[k[0]]===true):(p[k[0]]!==false); return '<button type="button" data-act="pushk" data-k="'+k[0]+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+k[1]+'</button>'; }).join("")+'</div>'+sol+'<button type="button" class="sm-gh wide dng" data-act="pushoff">إيقاف كل الإشعارات</button></section>';
 }
 /* ===== الأذان داخل التطبيق (لما التطبيق يكون مفتوح) ===== */
 var ADH_URL="adhan.mp3", ADH_OK=null, ADH=null, ADH_PL={};
