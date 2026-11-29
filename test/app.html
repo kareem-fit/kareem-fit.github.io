@@ -613,7 +613,7 @@ body:has(#rest:not([hidden])) #qau{bottom:calc(var(--v3-nav-h,70px) + env(safe-a
 .q-pn{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 10px;color:var(--muted);font-size:.9rem}
 .ad-t{font-size:1.14rem!important;line-height:1.95!important;text-wrap:pretty;word-spacing:0;letter-spacing:0}
 #qrb{position:fixed;left:10px;right:10px;bottom:calc(var(--v3-nav-h,70px) + env(safe-area-inset-bottom,0px) + 10px);z-index:899;display:flex;gap:8px;align-items:center;padding:8px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.4)}
-body.qrb-on #qau{display:none}#qrb.act{flex-wrap:wrap}#qrb .qrb-t{flex:1 1 100%;font-size:.8rem;color:var(--muted);padding:0 4px 2px}#qrb.act .qrb-s{padding:12px 10px}
+#qrb.act{flex-wrap:wrap}#qrb .qrb-t{flex:1 1 100%;font-size:.8rem;color:var(--muted);padding:0 4px 2px}#qrb.act .qrb-s{padding:12px 10px}
 #qrb .qrb-p{flex:1;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:800;background:var(--accent);color:#1a1208}#qrb .qrb-s{border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:.85rem;background:transparent;color:var(--text);white-space:nowrap}
 .q-rd2,.q-pgv{padding-bottom:90px}
 #qfsh{position:fixed;inset:0;z-index:1002;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
@@ -3691,7 +3691,7 @@ document.addEventListener("input",function(e){ var t=e.target; if(t&&t.closest&&
 document.addEventListener("click",function(e){ if(!document.documentElement.hasAttribute("data-widget")) return; var c=e.target.closest&&e.target.closest(".hb-card"); if(!c||e.target.closest("button,input,label,a")) return; location.href=location.pathname.replace(/[^\/]*$/,"app.html"); });
 if(/[?&]go=hab(&|$)/.test(location.search)) view="hab";
 if(/[?&]widget=habits/.test(location.search)){ document.documentElement.setAttribute("data-widget","habits"); view="hab"; }
-function renderAll(){ if(view!=="qsura"&&view!=="qpage"){ var qo=document.getElementById("qrb"); if(qo) qo.remove(); document.body.classList.remove("qrb-on"); }
+function renderAll(){ if(view!=="qsura"&&view!=="qpage"){ var qo=document.getElementById("qrb"); if(qo) qo.remove(); }
   if(needWelcome()){ renderWelcome(); return; }
   document.body.classList.remove("v-welcome");
   if(view!=="set") PKOPEN=false;
@@ -4775,7 +4775,7 @@ function qRgStart(){ var s=QRG.s, N=QD.idx[s-1][2];
   if(t<f){ var x=f; f=t; t=x; }
   QRG.f=f; QRG.t=t; QRG.g=g; QRG.e=e;
   var o=document.getElementById("qrgm"); if(o) o.remove();
-  rcInit(); QA.open=true; QA.done=0; QA.rg={s:s,from:f,to:t,grp:g,each:e,gc:0,ec:0}; qPlayAy(s,f,view==="qpage"); }
+  rcInit(); QA.open=false; QA.done=0; QA.rg={s:s,from:f,to:t,grp:g,each:e,gc:0,ec:0}; qPlayAy(s,f,view==="qpage"); }
 function qVClose(){ var o=document.getElementById("qvm"); if(o) o.remove(); }
 function qCopy(t){ function fb(){ var ta=document.createElement("textarea"); ta.value=t; ta.style.cssText="position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} ta.remove(); toast("اتنسخت الآية"); }
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ toast("اتنسخت الآية"); },fb); else fb(); }
@@ -4921,14 +4921,10 @@ function qPlay(n,force,rep){
     else kvGet("a:"+rc.id+":"+n).then(function(b){ setSrc(b?URL.createObjectURL(b):rc.u(n)); }).catch(function(){ setSrc(rc.u(n)); });
   } else go();
 }
-function qRb(){ var o=document.getElementById("qrb"), qv=(view==="qsura"||view==="qpage"), on=qv&&QD.idx;
-  document.body.classList.toggle("qrb-on",!!on);
+function qRb(){ var o=document.getElementById("qrb"), on=(view==="qsura"||view==="qpage")&&QD.idx&&!QA.n;
   if(!on){ if(o) o.remove(); return; }
-  if(!o){ o=document.createElement("div"); o.id="qrb"; document.body.appendChild(o); }
-  if(!QA.n||!AU){ o.className=""; o.innerHTML='<button type="button" class="qrb-p" data-act="qrbplay">▶ استمع</button><button type="button" class="qrb-s" data-act="qrg">🔁 كرّر</button><button type="button" class="qrb-s" data-act="qrcs">🎙 '+esc(RECITER.name.split(" ").slice(-1)[0])+'</button>'; return; }
-  var pl=!AU.paused, nm=QD.idx?QD.idx[QA.n-1][1]:QA.n, R=QA.rg&&QA.rg.s===QA.n?QA.rg:null, ar=function(x){ return x.toLocaleString("ar-EG"); };
-  var st="سورة "+nm+(QA.av?" · آية "+ar(QA.av):"")+(R?" · 🔁 "+ar(R.from)+"–"+ar(R.to)+" · دورة "+ar(R.gc+1)+(R.grp?"/"+ar(R.grp):""):"");
-  o.className="act"; o.innerHTML='<div class="qrb-t">'+esc(st)+'</div><button type="button" class="qrb-p" data-act="qrbtog">'+(pl?"⏸ إيقاف":"▶ كمّل")+'</button><button type="button" class="qrb-s" data-act="qsp">⏱ ×'+ar(qSpd())+'</button><button type="button" class="qrb-s" data-act="qrg">🔁 كرّر</button><button type="button" class="qrb-s" data-act="qstop" aria-label="إغلاق المشغّل">✕</button>'; }
+  if(!o){ o=document.createElement("div"); o.id="qrb"; o.innerHTML='<button type="button" class="qrb-p" data-act="qrbplay">▶ استمع</button><button type="button" class="qrb-s" data-act="qrg">🔁 كرّر</button><button type="button" class="qrb-s" data-act="qrcs" id="qrb-r"></button>'; document.body.appendChild(o); }
+  var r=document.getElementById("qrb-r"); if(r) r.textContent="🎙 "+RECITER.name.split(" ").slice(-1)[0]; }
 function qBar(){ qRb();
   var b=document.getElementById("qau");
   if(!AU||!QA.n){ if(b) b.remove(); return; }
@@ -4943,7 +4939,7 @@ function qBar(){ qRb();
       '<button type="button" data-act="qplay" data-n="'+QA.n+'" aria-label="'+(pl?"إيقاف مؤقت":"تشغيل")+'">'+(pl?"⏸":"▶")+'</button>'+
       '<button type="button" data-act="qnext" aria-label="السورة اللي بعدها"'+(QA.n>=114?' disabled':'')+'>⏮</button>'+
       '<button type="button" data-act="qaopen" aria-label="تصغير">▾</button>'+
-      '<button type="button" data-act="qstop" aria-label="إغلاق المشغّل">✕</button></div><div class="qa-ex"><button type="button" data-act="qsp" aria-label="سرعة التلاوة">⏱ ×'+qSpd().toLocaleString("ar-EG")+'</button><button type="button" data-act="qrp" aria-label="التكرار">🔁 '+QREP[qRepMode()]+'</button></div>'+((QDL.loaded&&!QDL.keys["a:"+RECITER.id+":"+QA.n])?'<button type="button" class="qa-dl" data-act="qdls" data-n="'+QA.n+'"'+(QDL.busy?' disabled':'')+'>'+((QDL.busy&&QDL.cur===QA.n)?'بينزّل…':'📥 حمّل السورة عشان تشتغل من غير نت وتبقى أخف')+'</button>':'')+'</div>';
+      '<button type="button" data-act="qstop" aria-label="إغلاق المشغّل">✕</button></div><div class="qa-ex"><button type="button" data-act="qsp" aria-label="سرعة التلاوة">⏱ ×'+qSpd().toLocaleString("ar-EG")+'</button><button type="button" data-act="qrp" aria-label="التكرار">🔁 '+QREP[qRepMode()]+'</button><button type="button" data-act="qrg" aria-label="تكرار مجموعة آيات">🔁 كرّر آيات</button></div>'+((QDL.loaded&&!QDL.keys["a:"+RECITER.id+":"+QA.n])?'<button type="button" class="qa-dl" data-act="qdls" data-n="'+QA.n+'"'+(QDL.busy?' disabled':'')+'>'+((QDL.busy&&QDL.cur===QA.n)?'بينزّل…':'📥 حمّل السورة عشان تشتغل من غير نت وتبقى أخف')+'</button>':'')+'</div>';
   }
   try{ if("mediaSession" in navigator) navigator.mediaSession.playbackState=pl?"playing":"paused"; }catch(e){}
   if(view==="qlist") qRows();
@@ -7234,7 +7230,7 @@ document.addEventListener("click", function(ev){
   else if(a==="qrg"){ qRgOpen(); }
   else if(a==="qrbtog"){ if(QA.n){ qPlay(QA.n); setTimeout(qBar,120); } }
   else if(a==="qmode2"){ var om=document.getElementById("qfsh"); if(om) om.remove(); if((b.getAttribute("data-m")==="p")!==(view==="qpage")){ var fk=document.createElement("button"); fk.setAttribute("data-act","qmode"); fk.style.display="none"; document.body.appendChild(fk); fk.click(); fk.remove(); } }
-  else if(a==="qrbplay"){ var rn, rv=0; if(view==="qpage"&&QP.p){ var sg0=qSegs(QS.pg||1)[0]; rn=sg0[0]; rv=sg0[1]; } else rn=QS.n||1; QA.open=true; if(rv) qPlayAy(rn,rv,true); else qPlay(rn,true); qBar(); }
+  else if(a==="qrbplay"){ var rn, rv=0; if(view==="qpage"&&QP.p){ var sg0=qSegs(QS.pg||1)[0]; rn=sg0[0]; rv=sg0[1]; } else rn=QS.n||1; QA.open=false; if(rv) qPlayAy(rn,rv,true); else qPlay(rn,true); qBar(); }
   else if(a==="qrgx"){ var o9=document.getElementById("qrgm"); if(o9) o9.remove(); }
   else if(a==="qrgs"){ qRgStart(); }
   else if(a==="qvcp"&&QVM){ qVClose(); qCopy(QVM.x); }
