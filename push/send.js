@@ -81,7 +81,7 @@ if(require.main===module){
           }catch(e){}
         }catch(e){
           console.log("fail",doc.id,m.k,e.code||e.message);
-          if(e.code==="messaging/registration-token-not-registered"||e.code==="messaging/invalid-registration-token") await doc.ref.set({tok:""},{merge:true});
+          if(e.code==="messaging/registration-token-not-registered"||e.code==="messaging/invalid-registration-token") await doc.ref.set({tok:"",bad:Date.now()},{merge:true});
         }
       }
     }

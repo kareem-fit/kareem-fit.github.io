@@ -6598,6 +6598,12 @@ function pushSync(){
   KS.fs.collection("push").doc(u.uid).set(o,{merge:true}).catch(function(){});
   try{ if(window.__track) window.__track(S,false); }catch(e){}
 }
+/* KFIT-HEAL: لو السيرفر قال إن التوكن بتاع الموبايل مبقاش شغال، نسجّل توكن جديد لوحدنا */
+function pushHeal(){ var p=pushPrefs(), u=cmUser(); if(!p.on||!u||!KS.fs||!("Notification" in window)||Notification.permission!=="granted") return;
+  if(Date.now()-(p.healed||0)<3600000||window.__ph) return; window.__ph=1; setTimeout(function(){ window.__ph=0; },600000);
+  KS.fs.collection("push").doc(u.uid).get().then(function(sn){ var d=sn.exists&&sn.data(); if(!d||!d.bad) return;
+    return pushLoad().then(function(){ return navigator.serviceWorker.ready; }).then(function(reg){ var m=firebase.messaging(); return m.deleteToken().catch(function(){}).then(function(){ return m.getToken({serviceWorkerRegistration:reg}); }); }).then(function(tok){
+      if(!tok) return; p.tok=tok; p.healed=Date.now(); persist(); KS.fs.collection("push").doc(u.uid).set({tok:tok,bad:null,upd:Date.now()},{merge:true}).catch(function(){}); pushSync(); }); }).catch(function(){}); }
 var PUSHERR="";
 var PDIAG=null;
 function pdiagFmt(ts){ if(!ts) return "؟"; var d=new Date(ts),z=function(x){ return (x<10?"0":"")+x; }; return z(d.getHours())+":"+z(d.getMinutes()); }
@@ -6664,7 +6670,7 @@ function adhCard(){
   return '<section class="fx-card">'+stHead(SETI.palette,"الأذان")+'<p class="sub">بيأذّن من التطبيق وقت كل صلاة لو كان مفتوح. (لما يكون مقفول بيوصلك إشعار بس.)</p><div class="pch"><button type="button" data-act="adhtog" aria-pressed="'+on+'">'+(on?'✓ ':'')+'الأذان شغّال</button><button type="button" data-act="adhplay" aria-pressed="false">جرّب الصوت</button></div></section>';
 }
 function pushOff(){ var p=pushPrefs(), u=cmUser(); p.on=false; p.tok=""; persist(); if(u&&KS.fs) KS.fs.collection("push").doc(u.uid).set({tok:"",upd:Date.now()},{merge:true}).catch(function(){}); renderAll(); }
-setInterval(pushSync,60000); document.addEventListener("visibilitychange",function(){ pushSync(); });
+setInterval(pushSync,60000); document.addEventListener("visibilitychange",function(){ pushSync(); if(!document.hidden) pushHeal(); }); setTimeout(pushHeal,8000);
 function renderSet(){
   var p=S.profile, u=cmUser(), h=['<div class="fx st">'];
   var ph=myPhoto(), gp=(!ph && !cmAdmin() && u && u.photoURL && /^https:\/\//.test(u.photoURL))?u.photoURL:"";
