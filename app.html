@@ -6595,6 +6595,9 @@ function pushSync(){
   var pt=null; try{ var L0=lbLoc(), tm0=lbPray(new Date(),L0.lat,L0.lng); pt={}; ["fajr","dhuhr","asr","maghrib","isha"].forEach(function(k){ if(!isNaN(tm0[k])) pt[k]=Math.round(tm0[k]*60); }); }catch(e){}
   var o={pt:pt,tok:p.tok,off:-new Date().getTimezoneOffset(),rest:rest,trained:tr?tk:null,last:last||null,pr:pr,streak:st,hb:hbSrv(),hm:hbTop(),gym:(S.gym&&S.gym.end)||null,name:(S.profile.name||"").slice(0,20),upd:Date.now()};
   PUSHK.forEach(function(k){ o[k[0]]=PUSHOPT[k[0]]?(p[k[0]]===true):(p[k[0]]!==false); });
+  var ky=JSON.stringify(Object.assign({},o,{upd:0})), nw=Date.now(); // KFIT-NX: ما نكتبش لو مفيش جديد، ولو فيه جديد نخلّي السيرفر يقراه فورًا
+  if(ky===window.__psk&&nw-(window.__psw||0)<1200000) return;
+  if(ky!==window.__psk) o.nx=0; window.__psk=ky; window.__psw=nw;
   KS.fs.collection("push").doc(u.uid).set(o,{merge:true}).catch(function(){});
   try{ if(window.__track) window.__track(S,false); }catch(e){}
 }

@@ -60,20 +60,31 @@ function decide(d,nowMs){
   out.sort((x,y)=>PRIO.indexOf(x.k)-PRIO.indexOf(y.k));
   return pr.concat(out).slice(0,1);
 }
-module.exports={decide};
+module.exports={decide,nextDue};
+// KFIT-NX: أقرب وقت ممكن يحتاج فيه المستخدم ده إشعار (بنقرا بس اللي وقته جه، بدل ما نقرا الكل كل ٥ دقايق)
+function nextDue(d,nowMs){
+  if(!d||!d.tok) return nowMs+12*3600000;
+  for(let m=1;m<=2160;m++){ const t=nowMs+m*60000; if(decide(d,t).length) return Math.max(nowMs+1,t-6*60000); }
+  return nowMs+36*3600000;
+}
 if(require.main===module){
   const admin=require("firebase-admin");
   admin.initializeApp({credential:admin.credential.cert(JSON.parse(process.env.FCM_KEY))});
   const db=admin.firestore();
   (async()=>{
-    const snap=await db.collection("push").get(); let sentN=0;
+    const now0=Date.now(), today0=new Date(now0).toISOString().slice(0,10);
+    let fullDoc=null; try{ fullDoc=await db.collection("stats").doc("r_full").get(); }catch(e){}
+    const full=process.env.FULL==="1"||!fullDoc||!fullDoc.exists||(fullDoc.data()||{}).d!==today0; // مرة كل يوم بنقرا الكل (وأول مرة بعد التحديث)
+    const snap=full?await db.collection("push").get():await db.collection("push").where("nx","<=",now0).get();
+    let sentN=0;
     for(const doc of snap.docs){
       const d=doc.data(), list=decide(d,Date.now());
       if(d.dbg===1){ try{ await doc.ref.set({dbgRun:{t:Date.now(),pick:list.map(x=>x.k)}},{merge:true}); }catch(e){} } // تشخيص اختياري: بيتفعّل من التطبيق
+      const sentNow={};
       for(const m of list){
         try{
           await admin.messaging().send({token:d.tok,data:{title:m.title,body:m.body,url:(m.k==="z"||String(m.k).startsWith("hb_"))?"./app.html?go=hab":"./app.html",tag:m.k,sticky:m.sticky?"1":"",sent:String(Date.now())},webpush:{headers:{Urgency:"high",TTL:String(m.ttl||7200)}}});
-          await doc.ref.set({sent:{[m.k]:m.date}},{merge:true}); sentN++;
+          await doc.ref.set({sent:{[m.k]:m.date}},{merge:true}); sentN++; sentNow[m.k]=m.date;
           try{ // سجل للوحة الأدمن: آخر إشعار لكل مستخدم، وعدّاد يومي لكل نوع
             const inc=admin.firestore.FieldValue.increment(1), dd=String(m.date||"").slice(0,10);
             await db.collection("profiles").doc(doc.id).set({pushLast:{k:m.k,t:Date.now()}},{merge:true});
@@ -81,11 +92,14 @@ if(require.main===module){
           }catch(e){}
         }catch(e){
           console.log("fail",doc.id,m.k,e.code||e.message);
-          if(e.code==="messaging/registration-token-not-registered"||e.code==="messaging/invalid-registration-token") await doc.ref.set({tok:"",bad:Date.now()},{merge:true});
+          if(e.code==="messaging/registration-token-not-registered"||e.code==="messaging/invalid-registration-token"){ d.tok=""; await doc.ref.set({tok:"",bad:Date.now()},{merge:true}); }
         }
       }
+      try{ const nx=nextDue(Object.assign({},d,{sent:Object.assign({},d.sent||{},sentNow)}),Date.now()); if(d.nx==null||Math.abs(nx-d.nx)>60000||Object.keys(sentNow).length||d.nx<=now0) await doc.ref.set({nx},{merge:true}); }catch(e){}
     }
-    try{ await db.collection("stats").doc("r_last").set({n:Date.now(),u:snap.size,s:sentN}); }catch(e){}
-    console.log("done, sent:",sentN,"users:",snap.size);
+    let total=snap.size; try{ const ct=await db.collection("push").count().get(); total=ct.data().count; }catch(e){}
+    if(full){ try{ await db.collection("stats").doc("r_full").set({d:today0,n:snap.size}); }catch(e){} }
+    try{ await db.collection("stats").doc("r_last").set({n:Date.now(),u:total,s:sentN,due:snap.size,full:full}); }catch(e){}
+    console.log("done, sent:",sentN,"users:",total,"read:",snap.size,full?"(full)":"");
   })().catch(e=>{ console.error(e); process.exit(1); });
 }
