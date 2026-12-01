@@ -4952,9 +4952,14 @@ function qBar(){ qRb();
   try{ if("mediaSession" in navigator) navigator.mediaSession.playbackState=pl?"playing":"paused"; }catch(e){}
   if(view==="qlist") qRows();
 }
+/* KFIT-FW: كارت أول تمرين للمستخدم الجديد (لسه ماسجّلش أي تمرين) */
+function fwCard(){
+  if(S.sessions.length||(S.mine&&S.mine.days)||(S.prefs&&S.prefs.fwx)) return "";
+  return '<section class="card fw-c" style="border:1.5px solid var(--accent);background:linear-gradient(180deg,rgba(255,122,63,.10),transparent)"><h2>🌱 ابدأ أول تمرين النهارده</h2><p class="sub">20 دقيقة في البيت، من غير أدوات ولا جيم. يومين في الأسبوع بس، وانت تزوّد براحتك.</p><div class="rowbtns"><button type="button" class="btn" data-act="fwgo">ابدأ دلوقتي</button><button type="button" class="btn ghost" data-act="fwx">مش دلوقتي</button></div></section>';
+}
 function renderHome(){
   var tk=todayKey(), pi=planIdx(tk), info=dayInfo(tk), nm=(S.profile.name||"").trim();
-  $("app").innerHTML='<div class="hx">'+hxTop(tk,pi,nm)+(faithOn()?lbPrayStrip():'')+lbGymStrip()+hxMsg(tk)+hxMood(tk)+hxFaith(tk)+hbHome()+hxRemind(tk)+hxWeek(tk)+(faithOn()?hxHadith():'')+hxTip()+hxPair()+lbHomeCard()+hxSettings()+featLink()+'<p class="disc">برنامج عام للتوعية والتمرين وليس بديلًا عن استشارة الطبيب المختص.</p></div>';
+  $("app").innerHTML='<div class="hx">'+hxTop(tk,pi,nm)+fwCard()+(faithOn()?lbPrayStrip():'')+lbGymStrip()+hxMsg(tk)+hxMood(tk)+hxFaith(tk)+hbHome()+hxRemind(tk)+hxWeek(tk)+(faithOn()?hxHadith():'')+hxTip()+hxPair()+lbHomeCard()+hxSettings()+featLink()+'<p class="disc">برنامج عام للتوعية والتمرين وليس بديلًا عن استشارة الطبيب المختص.</p></div>';
 }
 var ME_KEY="kf_my_photo";
 function myPhoto(){ try{ return localStorage.getItem(ME_KEY)||""; }catch(e){ return ""; } }
@@ -5680,7 +5685,9 @@ function saveWeight(v,k){
 document.addEventListener("click", function(ev){
   var b=ev.target.closest("[data-act]"); if(!b) return;
   var a=b.getAttribute("data-act");
-  if(a==="gotrain"){ dayIdx=+b.getAttribute("data-i"); S.prefs.day=dayIdx; persist(); view="train"; renderAll(); window.scrollTo(0,0); }
+  if(a==="fwgo"){ var fd=new Date().getDay(); LB.pick="home2"; LB.sel=[fd,(fd+3)%7]; lbStart(); }
+  else if(a==="fwx"){ S.prefs.fwx=1; persist(); renderAll(); }
+  else if(a==="gotrain"){ dayIdx=+b.getAttribute("data-i"); S.prefs.day=dayIdx; persist(); view="train"; renderAll(); window.scrollTo(0,0); }
   else if(a==="habit"){ var k=todayKey(), id=b.getAttribute("data-h"); S.habits[k]=S.habits[k]||{};
     if(id==="water"){ waterAdd(k,250); return; } /* KFIT-WATER */
     S.habits[k][id]=!S.habits[k][id]; persist(); renderAll(); }
@@ -8068,6 +8075,9 @@ document.addEventListener("keydown",function(ev){ if(ev.key==="Escape"){ if($("p
 
 /* ================= KFIT-LAB: برامج جاهزة + أدوات (1RM، مواقيت، قبلة) + تطور العضلات + تقرير ================= */
 var PROGS=[
+ {id:"home2",ic:"🌱",n:"ابدأ من البيت – يومين",lv:"مبتدئ",pl:"منزلي",d:"يومين بس في الأسبوع، حوالي 20 دقيقة، من غير أي أدوات. أسهل طريقة تبدأ بيها وتبني عادة.",days:[
+  ["كامل الجسم 1",[["xpush",2],["xbsq",2],["xbridge",2],["xsuper",2],["xplank",2]]],
+  ["كامل الجسم 2",[["xpushw",2],["xlunge",2],["xsbridge",2],["xrcrunch",2],["xplank",2]]]]},
  {id:"home",ic:"🏠",n:"تمرين البيت – وزن الجسم",lv:"مبتدئ",pl:"منزلي",d:"من غير أي أدوات تقريبًا. مناسب لو مش لاقي جيم أو لسه بتبدأ.",days:[
   ["كامل الجسم أ",[["xpush",3],["xirow",3],["xsuper",3],["xjsq",3],["xbridge",3],["xcrunch",3],["xplank",3]]],
   ["كامل الجسم ب",[["xbdip",3],["xpushw",3],["xlunge",3],["xmc",3],["xrcrunch",3],["xsplank",3]]],
