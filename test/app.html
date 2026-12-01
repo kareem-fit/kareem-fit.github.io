@@ -3200,7 +3200,30 @@ function initCloud(){
 function $(id){ return document.getElementById(id); }
 function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
 function fmtDate(k){ var p=k.split("-"); var d=new Date(+p[0],+p[1]-1,+p[2]); return d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}); }
-function dayOf(id){ return DAYMAP[id] || null; }
+var QKL=["xbsq","xpush","xbridge","xrcrunch","xplank"];
+function qkDay(k){ return {id:"q-"+k,name:"تمرين 10 دقايق",wd:"سريع",dow:-1,quick:true,ex:QKL.map(function(id){ var e=Object.assign({},LIB[id],{s:2,rest:30}); delete e.tag; return e; })}; }
+function dayOf(id){ return DAYMAP[id] || (typeof id==="string"&&id.indexOf("q-")===0?qkDay(id.slice(2)):null); }
+function qkStart(){ var d=qkDay(todayKey()); DAYS=DAYS.filter(function(x){ return !x.quick; }); DAYS.push(d); dayIdx=DAYS.length-1; view="train"; renderAll(); window.scrollTo(0,0); }
+function bwUp(e,last){ return !!(last&&last.sets&&last.sets.length&&e.hi&&/^x/.test(e.id)&&last.sets.every(function(x){ return !(x.w>0)&&x.r>=e.hi; })); }
+function bwHint(e){
+  if(e.id==="xpush"||e.id==="xpushw"||e.id==="xpushc") return "جاهز للأصعب: جرّب «ضغط برجلين مرفوعة» (رجليك على كرسي).";
+  if(e.id==="xbsq") return "جاهز للأصعب: جرّب «سكوات بالنطّ»، أو انزل في 3 ثواني وقوم عادي.";
+  if(e.id==="xbridge") return "جاهز للأصعب: جرّب «جسر برجل واحدة».";
+  if(e.rp) return "جاهز للأصعب: زوّد 5 ثواني عن المرة اللي فاتت.";
+  return "جاهز للأصعب: زوّد التكرارات أو انزل ببطء في 3 ثواني قبل ما تغيّر التمرين.";
+}
+function lastTrainDate(){ var m=""; S.sessions.forEach(function(x){ var d=dayOf(x.day); if(d&&!d.rest&&x.date>m) m=x.date; }); return m; }
+function qkCard(){
+  if(!S.welcomed||!S.sessions.length) return "";
+  var tk=todayKey(); if(trainSessionOn(tk)) return "";
+  var ld=lastTrainDate(), gap=ld?Math.round((pk(tk)-pk(ld))/864e5):0;
+  if(gap>=3&&S.prefs.cbx!==tk) return '<section class="card" style="border:1.5px solid var(--accent)"><h2>رجعت؟ حلو إنك هنا</h2><p class="sub">عدّى '+gap+' أيام من آخر تمرين، وده بيحصل مع الكل. ابدأ النهارده بتمرين 10 دقايق بس، وارجع للبرنامج براحتك.</p><div class="rowbtns"><button type="button" class="btn" data-act="qk">ابدأ 10 دقايق</button><button type="button" class="btn ghost" data-act="cbx">مش دلوقتي</button></div></section>';
+  return '<section class="card"><h2>مش قادر النهارده؟ 10 دقايق بس</h2><p class="sub">5 تمارين من غير أدوات، وبتتحسب تمرين في أسبوعك.</p><div class="rowbtns"><button type="button" class="btn ghost" data-act="qk">ابدأ 10 دقايق</button></div></section>';
+}
+function wkBanner(){
+  if(!(S.prefs&&S.prefs.lvl==="new"&&S.prefs.joinAt&&Date.now()-S.prefs.joinAt<14*864e5)) return "";
+  return '<div class="banner">🌱 أول أسبوعين: وقّف كل مجموعة وانت لسه قادر تعمل تكرار أو اتنين زيادة. مش لازم توصل للتعب الكامل، المهم تيجي تاني.</div>';
+}
 function draftFor(day){
   var d = S.draft[day.id] = S.draft[day.id] || {};
   if(day.rest) return d;
@@ -3458,7 +3481,7 @@ function renderTrain(){
   }
   if(restToday && dayIdx===startIdx) h.push('<div class="banner">النهارده يوم راحة. التمرين الجاي: <b>'+day.name+'</b> يوم '+day.wd+'.</div>');
   if(day.rest){ renderRestDay(day, d, h); $("app").innerHTML = h.join(""); return; }
-  h.push(lbWarm(day));
+  h.push(wkBanner()); h.push(lbWarm(day));
   if((d3on()||d3fz()) && S.prefs.d3m!=="list"){ $("app").innerHTML = h.join("")+d3focus(day,d); return; } /* KFIT-DESIGN-3 */
   var exn = 0;
   visibleEx(day).forEach(function(e){
@@ -3468,6 +3491,7 @@ function renderTrain(){
     if(last){
       up = last.sets.every(function(x){ return x.w>0 && x.r>=e.hi; });
       lastHtml = '<div class="last"><span class="lb">آخر مرة</span><span class="nums">'+last.sets.map(function(x){ return (x.w||0)+'×'+(x.r||0); }).join(' · ')+'</span>'+(best?'<span>الأعلى: <span class="nums">'+best+' kg</span></span>':'')+(up?'<span class="up">زوّد الوزن إلى '+nextW(e,last)+' kg</span>':'')+'</div>';
+      if(bwUp(e,last)) lastHtml += '<div class="last"><span class="up">'+bwHint(e)+'</span></div>';
     } else {
       lastHtml = '<div class="last"><span>أول مرة للتمرين ده. ابدأ بوزن تقدر تعمل بيه أعلى تكرارات المدى وتساوي ساب تكرار أو اتنين.</span></div>';
     }
@@ -4959,7 +4983,7 @@ function fwCard(){
 }
 function renderHome(){
   var tk=todayKey(), pi=planIdx(tk), info=dayInfo(tk), nm=(S.profile.name||"").trim();
-  $("app").innerHTML='<div class="hx">'+hxTop(tk,pi,nm)+fwCard()+(faithOn()?lbPrayStrip():'')+lbGymStrip()+hxMsg(tk)+hxMood(tk)+hxFaith(tk)+hbHome()+hxRemind(tk)+hxWeek(tk)+(faithOn()?hxHadith():'')+hxTip()+hxPair()+lbHomeCard()+hxSettings()+featLink()+'<p class="disc">برنامج عام للتوعية والتمرين وليس بديلًا عن استشارة الطبيب المختص.</p></div>';
+  $("app").innerHTML='<div class="hx">'+hxTop(tk,pi,nm)+fwCard()+qkCard()+(faithOn()?lbPrayStrip():'')+lbGymStrip()+hxMsg(tk)+hxMood(tk)+hxFaith(tk)+hbHome()+hxRemind(tk)+hxWeek(tk)+(faithOn()?hxHadith():'')+hxTip()+hxPair()+lbHomeCard()+hxSettings()+featLink()+'<p class="disc">برنامج عام للتوعية والتمرين وليس بديلًا عن استشارة الطبيب المختص.</p></div>';
 }
 var ME_KEY="kf_my_photo";
 function myPhoto(){ try{ return localStorage.getItem(ME_KEY)||""; }catch(e){ return ""; } }
@@ -5685,7 +5709,7 @@ function saveWeight(v,k){
 document.addEventListener("click", function(ev){
   var b=ev.target.closest("[data-act]"); if(!b) return;
   var a=b.getAttribute("data-act");
-  if(a==="fwgo"){ var fd=new Date().getDay(); LB.pick="home2"; LB.sel=[fd,(fd+3)%7]; lbStart(); }
+  if(a==="qk"){ qkStart(); } else if(a==="cbx"){ S.prefs.cbx=todayKey(); persist(); renderAll(); } else if(a==="fwgo"){ var fd=new Date().getDay(); LB.pick="home2"; LB.sel=[fd,(fd+3)%7]; lbStart(); }
   else if(a==="fwx"){ S.prefs.fwx=1; persist(); renderAll(); }
   else if(a==="gotrain"){ dayIdx=+b.getAttribute("data-i"); S.prefs.day=dayIdx; persist(); view="train"; renderAll(); window.scrollTo(0,0); }
   else if(a==="habit"){ var k=todayKey(), id=b.getAttribute("data-h"); S.habits[k]=S.habits[k]||{};
@@ -5870,7 +5894,7 @@ document.addEventListener("click", function(ev){
   var b=ev.target.closest("[data-act]"); if(!b) return;
   var a=b.getAttribute("data-act"), k=todayKey();
   if(a==="enter"){ wzGrab(); S.profile.name=(selName||"").trim(); S.plan=selPlan; S.weekStart=selStart; initDay(); S.welcomed=true;
-    S.prefs=S.prefs||{}; S.prefs.where=selWhere; S.prefs.lvl=selLvl; S.prefs.wn="w2"; S.prefs.wn3=1; S.prefs.wn4=1; S.prefs.pnAt=Date.now(); S.prefs.fwx=1;
+    S.prefs=S.prefs||{}; S.prefs.where=selWhere; S.prefs.lvl=selLvl; S.prefs.joinAt=Date.now(); S.prefs.wn="w2"; S.prefs.wn3=1; S.prefs.wn4=1; S.prefs.pnAt=Date.now(); S.prefs.fwx=1;
     var hp=wzHomeProg(), hpp=hp&&lbProg(hp);
     if(hpp){ var n0=hpp.days.length; LB.pick=hp; LB.sel=(n0===2?[selStart,(selStart+3)%7]:(n0===3?[selStart,(selStart+2)%7,(selStart+4)%7]:[selStart,(selStart+1)%7,(selStart+3)%7,(selStart+4)%7])); lbStart(); }
     persist(); view="home"; renderAll(); window.scrollTo(0,0); }
@@ -7540,7 +7564,7 @@ function d3focus(day,d){
     '<p class="tg"><b>'+e.s+' × '+(e.rp||(e.lo+"–"+e.hi))+'</b>'+(e.u?(e.us||" لكل دراع"):"")+' · '+(e.rt?"راحة "+e.rt:"قريب من الفشل")+'</p>'+
     '<ul class="chips">'+(e.tag?'<li>'+e.tag+'</li>':"")+e.m.map(function(k){ return '<li>'+MN[k]+'</li>'; }).join("")+'</ul></div>'+comboFig(e)+'</div>'+
     pairHtml(e)+howHtml(e.id)+
-    (up?'<div class="d3-up">↑ جاهز تزوّد الوزن: جرّب '+nextW(e,last)+' kg</div>':"")+lastH+'<p class="cue">'+e.cue+'</p>'+cnoteHtml(e)+(e.warn?'<div class="banner">'+e.warn+'</div>':"")+'<a class="d3-yt" href="'+ytHref(e)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#EA4A25"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>شاهد على يوتيوب</span></a></article>');
+    (up?'<div class="d3-up">↑ جاهز تزوّد الوزن: جرّب '+nextW(e,last)+' kg</div>':"")+(bwUp(e,last)?'<div class="d3-up">↑ '+bwHint(e)+'</div>':"")+lastH+'<p class="cue">'+e.cue+'</p>'+cnoteHtml(e)+(e.warn?'<div class="banner">'+e.warn+'</div>':"")+'<a class="d3-yt" href="'+ytHref(e)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#EA4A25"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>شاهد على يوتيوب</span></a></article>');
   h.push('<div class="d3-dots" role="group" aria-label="مجموعات التمرين">'+dots+'</div>');
   if(si>=0){
     h.push('<div class="d3-st"><div><div class="d3-stl"><span>الوزن (kg)</span><span><button type="button" class="d3-stepbtn" data-d3="step" aria-label="حجم خطوة الوزن">± '+d3f(step)+'</button></span></div>'+
@@ -7962,7 +7986,7 @@ function peReport(){
   ws.forEach(function(k){ W[k]=S.weights[k]; });
   var ss=(S.sessions||[]).slice().sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); }).slice(0,15), N={};
   var out=ss.map(function(s){ var sets={}; Object.keys(s.sets||{}).forEach(function(k){ sets[k]=(s.sets[k]||[]).map(function(x){ return {w:x.w||0,r:x.r||0}; }); N[k]=peName(k); });
-    var o={date:s.date,day:(DAYMAP[s.day]&&DAYMAP[s.day].name)||s.day,sets:sets}; if(s.pr&&s.pr.length) o.pr=s.pr.slice(); if(s.note) o.note=String(s.note).slice(0,200); return o; });
+    var o={date:s.date,day:(dayOf(s.day)&&dayOf(s.day).name)||s.day,sets:sets}; if(s.pr&&s.pr.length) o.pr=s.pr.slice(); if(s.note) o.note=String(s.note).slice(0,200); return o; });
   var fd=calcFood(), t0=todayKey(), days=[];
   for(var i=0;i<14;i++){ var k=addD(t0,-i), inf=dayInfo(k), mt=mealTot(k);
     days.push({date:k,w:S.weights[k]==null?null:S.weights[k],trained:S.sessions.some(function(s){ return s.date===k; }),
