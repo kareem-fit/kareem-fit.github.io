@@ -4952,7 +4952,7 @@ function qBar(){ qRb();
 }
 /* KFIT-FW: كارت أول تمرين للمستخدم الجديد (لسه ماسجّلش أي تمرين) */
 function fwCard(){
-  if(S.sessions.length||(S.mine&&S.mine.days)||(S.prefs&&S.prefs.fwx)) return "";
+  if(S.sessions.length||(S.mine&&S.mine.days)||(S.prefs&&(S.prefs.fwx||S.prefs.where==="gym"))) return "";
   return '<section class="card fw-c" style="border:1.5px solid var(--accent);background:linear-gradient(180deg,rgba(255,122,63,.10),transparent)"><h2>🌱 ابدأ أول تمرين النهارده</h2><p class="sub">20 دقيقة في البيت، من غير أدوات ولا جيم. يومين في الأسبوع بس، وانت تزوّد براحتك.</p><div class="rowbtns"><button type="button" class="btn" data-act="fwgo">ابدأ دلوقتي</button><button type="button" class="btn ghost" data-act="fwx">مش دلوقتي</button></div></section>';
 }
 function renderHome(){
@@ -5803,29 +5803,56 @@ function planPicker(sel,act){
   return '<div class="plans">'+[2,3,4,5].map(function(n){ return '<button type="button" data-act="'+act+'" data-n="'+n+'" aria-pressed="'+(sel===n)+'"><b>'+n+'</b><small>أيام</small></button>'; }).join("")+'</div><p class="sub" id="plandesc">'+PLANDESC[sel]+'</p>';
 }
 /* KFIT-IMPROVEMENTS-3: welcome in 3 steps */
-var selName=null, wStep=1; /* KFIT-IMPROVEMENTS-3 */
+var selName=null, wStep=1, selWhere=null, selLvl=null, selTouched=false; /* KFIT-IMPROVEMENTS-3 */
 var WPLAN={2:["يومين","جسم كامل A وB","للمبتدئ أو وقتك ضيق"],3:["3 أيام","جسم كامل 3 مرات في الأسبوع","الأنسب للبداية"],4:["4 أيام","صدر وضهر، دراع وكتف، أمامي، خلفي","نظام كريم، لو بقالك فترة بتتمرن"],5:["5 أيام","نظام كريم + Push وPull وLegs","لو عايز حجم تمرين أكبر"]};
 function wzSteps(){
-  var L=["الاسم","الأيام","البداية"];
+  var L=["الاسم","مستواك","الأيام","البداية","التطبيق","التنبيهات"];
   return '<ol class="wz-steps" aria-label="خطوات الإعداد">'+L.map(function(t,i){ var n=i+1; return '<li'+(n===wStep?' aria-current="step"':'')+(n<wStep?' class="done"':'')+'><i>'+(n<wStep?'✓':n)+'</i><span>'+t+'</span></li>'; }).join("")+'</ol>';
 }
+function wzOpt(act,v,ic,t,d,on){ return '<button type="button" class="wz-plan" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+on+'"><b>'+ic+'</b><span class="wz-pt"><strong>'+t+'</strong><small>'+d+'</small></span></button>'; }
+function wzDefPlan(){ if(selWhere==="home") return selLvl==="new"?2:3; return selLvl==="new"?3:4; }
+function wzHomeProg(){ if(selWhere!=="home") return null; if(selPlan===2&&selLvl==="new") return "home2"; if(selPlan===3) return "home"; return null; }
 function wzBody(){
+  var nm=(selName||"").trim();
   if(wStep===1){
     return '<h2 class="wz-q">إيه اسمك؟</h2><p class="wz-h">هيرحّب بيك بيه الدفتر، وهيظهر في ملخصك اللي بتشاركه.</p>'+
       '<input type="text" id="w-name" placeholder="اكتب اسمك" aria-label="اسمك" autocomplete="given-name" value="'+esc(selName||"")+'">'+
       '<button type="button" class="btn xl" data-act="wnext">التالي</button>';
   }
   if(wStep===2){
+    return '<h2 class="wz-q">بتتمرن فين؟</h2><p class="wz-h">عشان نختار لك البرنامج المناسب.</p><div class="wz-plans">'+
+      wzOpt("wwhere","home","🏠","في البيت","من غير أجهزة",selWhere==="home")+wzOpt("wwhere","gym","🏋️","في الجيم","بأجهزة وأوزان",selWhere==="gym")+'</div>'+
+      '<h2 class="wz-q" style="margin-top:6px">مستواك إيه؟</h2><div class="wz-plans">'+
+      wzOpt("wlvl","new","🌱","لسه ببدأ","مبتدئ أو بعد انقطاع",selLvl==="new")+wzOpt("wlvl","exp","💪","بتمرن","بقالك فترة",selLvl==="exp")+'</div>'+
+      '<div class="wz-nav"><button type="button" class="btn ghost" data-act="wback">رجوع</button><button type="button" class="btn" data-act="wnext">التالي</button></div>';
+  }
+  if(wStep===3){
     var cards=[2,3,4,5].map(function(n){ var w=WPLAN[n];
-      return '<button type="button" class="wz-plan" data-act="selplan" data-n="'+n+'" aria-pressed="'+(selPlan===n)+'"><b>'+n+'</b><span class="wz-pt"><strong>'+w[0]+'</strong><small>'+w[1]+'</small><em>'+w[2]+'</em></span>'+(n===3?'<u>الأنسب</u>':'')+'</button>'; }).join("");
+      return '<button type="button" class="wz-plan" data-act="selplan" data-n="'+n+'" aria-pressed="'+(selPlan===n)+'"><b>'+n+'</b><span class="wz-pt"><strong>'+w[0]+'</strong><small>'+w[1]+'</small><em>'+w[2]+'</em></span>'+(n===wzDefPlan()?'<u>الأنسب ليك</u>':'')+'</button>'; }).join("");
     return '<h2 class="wz-q">كام يوم هتتمرن في الأسبوع؟</h2><p class="wz-h">تقدر تغيّره في أي وقت من الإعدادات، وسجلاتك بتفضل محفوظة.</p><div class="wz-plans">'+cards+'</div>'+
       '<div class="wz-nav"><button type="button" class="btn ghost" data-act="wback">رجوع</button><button type="button" class="btn" data-act="wnext">التالي</button></div>';
   }
-  var days=[5,6,0,1,2,3,4].map(function(d){ return '<button type="button" class="wz-day" data-act="wday" data-d="'+d+'" aria-pressed="'+(selStart===d)+'">'+WNAMES[d]+'</button>'; }).join("");
-  var nm=(selName||"").trim();
-  return '<h2 class="wz-q">أسبوعك بيبدأ يوم إيه؟</h2><p class="wz-h">ده اليوم اللي بيتحسب منه تحدي الأسبوع.</p><div class="wz-days">'+days+'</div>'+
-    '<div class="wz-sum"><b>'+(nm?'جاهز يا '+esc(nm):'جاهز')+'</b><span>'+WPLAN[selPlan][0]+' في الأسبوع · بيبدأ '+WNAMES[selStart]+'</span></div>'+
-    '<div class="wz-nav"><button type="button" class="btn ghost" data-act="wback">رجوع</button><button type="button" class="btn" data-act="enter">ادخل دفتر التمرين</button></div>'+
+  if(wStep===4){
+    var days=[5,6,0,1,2,3,4].map(function(d){ return '<button type="button" class="wz-day" data-act="wday" data-d="'+d+'" aria-pressed="'+(selStart===d)+'">'+WNAMES[d]+'</button>'; }).join("");
+    var hp=wzHomeProg(), hpn=hp?lbProg(hp):null;
+    return '<h2 class="wz-q">أسبوعك بيبدأ يوم إيه؟</h2><p class="wz-h">ده اليوم اللي بيتحسب منه تحدي الأسبوع.</p><div class="wz-days">'+days+'</div>'+
+      '<div class="wz-sum"><b>'+(nm?'جاهز يا '+esc(nm):'جاهز')+'</b><span>'+WPLAN[selPlan][0]+' في الأسبوع · بيبدأ '+WNAMES[selStart]+(hpn?' · هنثبتلك برنامج «'+esc(hpn.n)+'»':'')+'</span></div>'+
+      '<div class="wz-nav"><button type="button" class="btn ghost" data-act="wback">رجوع</button><button type="button" class="btn" data-act="wnext">التالي</button></div>';
+  }
+  if(wStep===5){
+    function r(ic,t,d){ return '<div class="wn-i"><span class="wn-ic">'+ic+'</span><span class="wn-t"><b>'+t+'</b><small>'+d+'</small></span></div>'; }
+    return '<h2 class="wz-q">التطبيق هيديك إيه؟</h2><p class="wz-h">كل ده مجاني، وبياناتك محفوظة على حسابك.</p>'+
+      r("🏋️","تمرينك","برنامج جاهز لكل يوم، وسجّل أوزانك وشوف تقدمك.")+
+      r("🍽️","الأكل","تابع أكلك وسعراتك في اليوم.")+
+      r("📖","القرآن والأذكار","المصحف كامل بالتلاوة وبدون نت، وأذكار الصباح والمساء ومواقيت الصلاة.")+
+      r("🔥","العادات","ابني عادة وتابع سلسلة أيامك.")+
+      r("👥","المجتمع والملخص","شارك إنجازك وشوف ترتيب الأصحاب.")+
+      '<div class="wz-nav"><button type="button" class="btn ghost" data-act="wback">رجوع</button><button type="button" class="btn" data-act="wnext">التالي</button></div>';
+  }
+  var on=false; try{ on=!!pushPrefs().on; }catch(e){}
+  return '<h2 class="wz-q">🔔 فعّل التنبيهات</h2><p class="wz-h" style="line-height:1.9">علشان نفكّرك بالأذكار وتمرينك، ونشجّعك، وننبّهك قبل الصلاة. تقدر تقفل أي نوع منها أو كلها من الإعدادات في أي وقت.</p>'+
+    (on?'<p class="wz-sum"><b>✓ التنبيهات شغّالة</b></p>':'<button type="button" class="btn xl" data-act="wzpush">فعّل الإشعارات</button>')+
+    '<div class="wz-nav"><button type="button" class="btn ghost" data-act="wback">رجوع</button><button type="button" class="btn'+(on?'':' ghost')+'" data-act="enter">ادخل دفتر التمرين</button></div>'+
     '<div class="soc2">'+socialLinks(true)+'</div>';
 }
 function renderWelcome(){
@@ -5840,7 +5867,14 @@ document.addEventListener("keydown", function(ev){ if(ev.key==="Enter" && ev.tar
 document.addEventListener("click", function(ev){
   var b=ev.target.closest("[data-act]"); if(!b) return;
   var a=b.getAttribute("data-act"), k=todayKey();
-  if(a==="enter"){ wzGrab(); S.profile.name=(selName||"").trim(); S.plan=selPlan; S.weekStart=selStart; initDay(); S.welcomed=true; persist(); view="home"; renderAll(); window.scrollTo(0,0); }
+  if(a==="enter"){ wzGrab(); S.profile.name=(selName||"").trim(); S.plan=selPlan; S.weekStart=selStart; initDay(); S.welcomed=true;
+    S.prefs=S.prefs||{}; S.prefs.where=selWhere; S.prefs.lvl=selLvl; S.prefs.wn="w2"; S.prefs.wn3=1; S.prefs.wn4=1; S.prefs.pnAt=Date.now(); S.prefs.fwx=1;
+    var hp=wzHomeProg(), hpp=hp&&lbProg(hp);
+    if(hpp){ var n0=hpp.days.length; LB.pick=hp; LB.sel=(n0===2?[selStart,(selStart+3)%7]:[selStart,(selStart+2)%7,(selStart+4)%7]); lbStart(); }
+    persist(); view="home"; renderAll(); window.scrollTo(0,0); }
+  else if(a==="wwhere"){ wzGrab(); selWhere=b.getAttribute("data-v"); renderWelcome(); }
+  else if(a==="wlvl"){ wzGrab(); selLvl=b.getAttribute("data-v"); renderWelcome(); }
+  else if(a==="wzpush"){ pushEnable(); }
   else if(a==="wkq"){ WQ.open=!WQ.open; WQ.lvl=0; WQ.days=0; renderAll(); }
   else if(a==="wkl"){ WQ.lvl=+b.getAttribute("data-k"); renderAll(); }
   else if(a==="wkd"){ WQ.days=+b.getAttribute("data-k"); renderAll(); }
@@ -5848,8 +5882,8 @@ document.addEventListener("click", function(ev){
   else if(a==="wkreset"){ S.uweek=null; initDay(); persist(); renderAll(); toast("رجع الترتيب الأساسي"); }
   else if(a==="setplan"){ var np=+b.getAttribute("data-n"); if(np!==S.plan){ S.plan=np; initDay(); persist(); renderAll(); toast("اتغيّر النظام لـ "+WPLAN[np][0]+" في الأسبوع"); } }
   else if(a==="setstart"){ var nd=+b.getAttribute("data-d"); if(nd!==S.weekStart){ S.weekStart=nd; initDay(); persist(); renderAll(); toast("أسبوعك بقى بيبدأ يوم "+WNAMES[nd]); } }
-  else if(a==="selplan"){ selPlan=+b.getAttribute("data-n"); wzGrab(); renderWelcome(); }
-  else if(a==="wnext"){ wzGrab(); if(wStep===1 && !(selName||"").trim()){ var ni=$("w-name"); if(ni){ ni.focus(); ni.classList.add("wz-bad"); } return; } wStep=Math.min(3,wStep+1); renderWelcome(); window.scrollTo(0,0); }
+  else if(a==="selplan"){ selPlan=+b.getAttribute("data-n"); selTouched=true; wzGrab(); renderWelcome(); }
+  else if(a==="wnext"){ wzGrab(); if(wStep===1 && !(selName||"").trim()){ var ni=$("w-name"); if(ni){ ni.focus(); ni.classList.add("wz-bad"); } return; } if(wStep===2 && !(selWhere&&selLvl)){ toast("اختار مكان التمرين ومستواك"); return; } if(wStep===2 && !selTouched) selPlan=wzDefPlan(); wStep=Math.min(6,wStep+1); renderWelcome(); window.scrollTo(0,0); }
   else if(a==="wback"){ wzGrab(); wStep=Math.max(1,wStep-1); renderWelcome(); window.scrollTo(0,0); }
   else if(a==="wday"){ selStart=+b.getAttribute("data-d"); renderWelcome(); }
   else if(a==="mood"){ S.mood=S.mood||{}; S.mood[todayKey()]=b.getAttribute("data-m"); persist(); renderAll(); }
