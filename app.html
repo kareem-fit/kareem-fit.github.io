@@ -3210,14 +3210,7 @@ function bwHint(e){
   if(e.rp) return "جاهز للأصعب: زوّد 5 ثواني عن المرة اللي فاتت.";
   return "جاهز للأصعب: زوّد التكرارات أو انزل ببطء في 3 ثواني قبل ما تغيّر التمرين.";
 }
-function lastTrainDate(){ var m=""; S.sessions.forEach(function(x){ var d=dayOf(x.day); if(d&&!d.rest&&x.date>m) m=x.date; }); return m; }
-function qkCard(){
-  if(!S.welcomed||!S.sessions.length) return "";
-  var tk=todayKey(); if(trainSessionOn(tk)) return "";
-  var ld=lastTrainDate(), gap=ld?Math.round((pk(tk)-pk(ld))/864e5):0;
-  if(gap>=3&&S.prefs.cbx!==tk) return '<section class="card" style="border:1.5px solid var(--accent)"><h2>رجعت؟ حلو إنك هنا</h2><p class="sub">عدّى '+gap+' أيام من آخر تمرين، وده بيحصل مع الكل. ابدأ النهارده بتمرين 10 دقايق بس، وارجع للبرنامج براحتك.</p><div class="rowbtns"><button type="button" class="btn" data-act="qk">ابدأ 10 دقايق</button><button type="button" class="btn ghost" data-act="cbx">مش دلوقتي</button></div></section>';
-  return '<section class="card"><h2>مش قادر النهارده؟ 10 دقايق بس</h2><p class="sub">5 تمارين من غير أدوات، وبتتحسب تمرين في أسبوعك.</p><div class="rowbtns"><button type="button" class="btn ghost" data-act="qk">ابدأ 10 دقايق</button></div></section>';
-}
+function qkBtn(tk,cls){ return trainSessionOn(tk)?"":'<button type="button" class="'+cls+'" data-act="qk">ابدأ تمرين 10 دقايق</button>'; }
 function wkBanner(){
   if(!(S.prefs&&S.prefs.lvl==="new"&&S.prefs.joinAt&&Date.now()-S.prefs.joinAt<14*864e5)) return "";
   return '<div class="banner">🌱 أول أسبوعين: وقّف كل مجموعة وانت لسه قادر تعمل تكرار أو اتنين زيادة. مش لازم توصل للتعب الكامل، المهم تيجي تاني.</div>';
@@ -4306,12 +4299,12 @@ function homeExtras(tk){
   if(!S.firstSeen && !S.sessions.length){
     h+='<section class="card qcard gold"><h2>قبل ما تبدأ</h2><p class="q">'+FIRSTMSG[Math.abs(dnum(tk))%FIRSTMSG.length]+'</p><div class="rowbtns"><button type="button" class="btn" data-act="firstok">يلا نبدأ</button></div></section>';
   } else if(ls && gap>=4){
-    h+='<section class="card qcard"><h2>حمدلله على السلامة</h2><p class="q">'+qpick(["b"],tk,0)+'</p><p class="sub">من غير لوم. ابدأ النهارده بتمرين خفيف وارجع لإيقاعك.</p></section>';
+    h+='<section class="card qcard"><h2>حمدلله على السلامة</h2><p class="q">'+qpick(["b"],tk,0)+'</p><p class="sub">من غير لوم. ابدأ النهارده بتمرين خفيف وارجع لإيقاعك.</p>'+qkBtn(tk,"btn")+'</section>';
   }
   var tags=planDoneOn(tk)?["d"]:m==="t"?["h"]:(m==="n"?["c","g","r"]:["s","c","g","p","r","f"]);
   h+='<section class="card qcard"><h2>رسالة النهارده</h2><p class="q">'+qpick(tags,tk,m?7:0)+'</p></section>';
   h+='<section class="card"><h2>إنت عامل إيه النهارده؟</h2><div class="moods">'+["r","n","t"].map(function(x){ return '<button type="button" class="btn ghost" data-act="mood" data-m="'+x+'" aria-pressed="'+(m===x)+'">'+MOODS[x]+'</button>'; }).join("")+'</div>'+
-    (m==="t"?'<p class="sub">'+LIGHTTIP+'</p>':(m==="r"?'<p class="sub">جامد! التزامك النهارده يخليك أقوى بكرة.</p>':(m==="n"?'<p class="sub">ممتاز، كمّل بنفس الإيقاع.</p>':'')))+'</section>';
+    (m==="t"?'<p class="sub">'+LIGHTTIP+'</p><p class="sub">ولو مفيش طاقة خالص: 5 تمارين من غير أدوات في 10 دقايق، وبتتحسب تمرين في أسبوعك.</p>'+qkBtn(tk,"btn"):(m==="r"?'<p class="sub">جامد! التزامك النهارده يخليك أقوى بكرة.</p>':(m==="n"?'<p class="sub">ممتاز، كمّل بنفس الإيقاع.</p>':'')))+'</section>';
   h+=hadithCard();
   var ws=weekStartKey(tk), wk=weekTrainCount(ws), full=wk>=TARGET;
   h+='<section class="card'+(full?' gold':'')+'"><h2>تحدي الأسبوع</h2><p class="sub">'+(full?'كملت تحدي الأسبوع! 💪 إنت فعلًا وحش.':'خلّص '+TARGET+' تمارين الأسبوع ده. عملت '+wk+' لحد دلوقتي.')+'</p><div class="prog"><i style="width:'+Math.min(100,Math.round(wk/TARGET*100))+'%"></i></div></section>';
@@ -4398,7 +4391,7 @@ function hxMsg(tk){
   if(!S.firstSeen && !S.sessions.length){
     h+='<section class="hx-msg gold fst"><div class="hx-mh"><h2>قبل ما تبدأ</h2><span class="hx-mi">'+HXI.flame2+'</span></div><p class="q">'+FIRSTMSG[Math.abs(dnum(tk))%FIRSTMSG.length]+'</p><button type="button" class="hx-go small" data-act="firstok">يلا نبدأ</button></section>';
   } else if(ls && gap>=4){
-    h+='<section class="hx-msg bk"><div class="hx-mh"><h2>حمدلله على السلامة</h2><span class="hx-mi">'+HXI.heart2+'</span></div><p class="q">'+qpick(["b"],tk,0)+'</p><p class="sub">من غير لوم. ابدأ النهارده بتمرين خفيف وارجع لإيقاعك.</p></section>';
+    h+='<section class="hx-msg bk"><div class="hx-mh"><h2>حمدلله على السلامة</h2><span class="hx-mi">'+HXI.heart2+'</span></div><p class="q">'+qpick(["b"],tk,0)+'</p><p class="sub">من غير لوم. ابدأ النهارده بتمرين خفيف وارجع لإيقاعك.</p>'+qkBtn(tk,"hx-go small")+'</section>';
   }
   var tags=planDoneOn(tk)?["d"]:m==="t"?["h"]:(m==="n"?["c","g","r"]:["s","c","g","p","r","f"]);
   h+='<section class="hx-msg gold'+(m==="r"?' mr':m==="n"?' mn':m==="t"?' mt':'')+'"><div class="hx-mh"><h2><span class="hx-qm" aria-hidden="true">“</span>رسالة اليوم</h2><span class="hx-mi">'+HXI.bulb+'</span></div><p class="q">'+qpick(tags,tk,m?7:0)+'</p><button type="button" class="qt-sh" data-act="shareqt"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>شارك الرسالة</span></button></section>';
@@ -4408,7 +4401,7 @@ function hxMood(tk){
   var m=(S.mood||{})[tk], E={r:"😄",n:"😐",t:"😞"}, T={r:"يلا نبدأ",n:"ممكن نكمل",t:"هنشتغل بخفة"};
   return '<section class="hx-card"><h2>إنت عامل إيه النهارده؟</h2><p class="sub">اختار حالتك علشان نستخدم رسالة مناسبة.</p><div class="hx-moods">'+
     ["r","n","t"].map(function(x){ return '<button type="button" class="hx-mood" data-act="mood" data-m="'+x+'" aria-pressed="'+(m===x)+'"><span class="e">'+E[x]+'</span><b>'+MOODS[x]+'</b><small>'+T[x]+'</small></button>'; }).join("")+'</div>'+
-    (m==="t"?'<p class="sub">'+LIGHTTIP+'</p>':(m==="r"?'<p class="sub">جامد! التزامك النهارده يخليك أقوى بكرة.</p>':(m==="n"?'<p class="sub">ممتاز، كمّل بنفس الإيقاع.</p>':'')))+'</section>';
+    (m==="t"?'<p class="sub">'+LIGHTTIP+'</p><p class="sub">ولو مفيش طاقة خالص: 5 تمارين من غير أدوات في 10 دقايق، وبتتحسب تمرين في أسبوعك.</p>'+qkBtn(tk,"hx-go small"):(m==="r"?'<p class="sub">جامد! التزامك النهارده يخليك أقوى بكرة.</p>':(m==="n"?'<p class="sub">ممتاز، كمّل بنفس الإيقاع.</p>':'')))+'</section>';
 }
 var WDN=["أحد","اتنين","تلات","أربع","خميس","جمعة","سبت"];
 function hxDays(tk){ var ws=weekStartKey(tk), fo=faithOn(), h='<div class="hx-days" role="list" aria-label="أيام الأسبوع">';
@@ -4981,7 +4974,7 @@ function fwCard(){
 }
 function renderHome(){
   var tk=todayKey(), pi=planIdx(tk), info=dayInfo(tk), nm=(S.profile.name||"").trim();
-  $("app").innerHTML='<div class="hx">'+hxTop(tk,pi,nm)+fwCard()+qkCard()+(faithOn()?lbPrayStrip():'')+lbGymStrip()+hxMsg(tk)+hxMood(tk)+hxFaith(tk)+hbHome()+hxRemind(tk)+hxWeek(tk)+(faithOn()?hxHadith():'')+hxTip()+hxPair()+lbHomeCard()+hxSettings()+featLink()+'<p class="disc">برنامج عام للتوعية والتمرين وليس بديلًا عن استشارة الطبيب المختص.</p></div>';
+  $("app").innerHTML='<div class="hx">'+hxTop(tk,pi,nm)+fwCard()+(faithOn()?lbPrayStrip():'')+lbGymStrip()+hxMsg(tk)+hxMood(tk)+hxFaith(tk)+hbHome()+hxRemind(tk)+hxWeek(tk)+(faithOn()?hxHadith():'')+hxTip()+hxPair()+lbHomeCard()+hxSettings()+featLink()+'<p class="disc">برنامج عام للتوعية والتمرين وليس بديلًا عن استشارة الطبيب المختص.</p></div>';
 }
 var ME_KEY="kf_my_photo";
 function myPhoto(){ try{ return localStorage.getItem(ME_KEY)||""; }catch(e){ return ""; } }
