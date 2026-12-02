@@ -5446,10 +5446,11 @@ function cvPromoAt(x,px,py,w,k){
   cvText(x,"kareem-fit.github.io",34+150,34+104,"600 26px "+CV.DS,"#FFB070","center","ltr");
   x.restore();
 }
-function drawQuote(txt,logo,sz){
+function drawQuote(txt,logo,sz,ss){
+  ss=ss||1;
   var Z=QSZ[sz]||QSZ.story, W=Z.w, H=Z.h, hs=Z.hs, k=Z.k, GOLD="#F0BE3C", tk=todayKey();
-  var c=document.createElement("canvas"); c.width=W; c.height=H;
-  var x=c.getContext("2d");
+  var c=document.createElement("canvas"); c.width=Math.round(W*ss); c.height=Math.round(H*ss);
+  var x=c.getContext("2d"); if(ss!==1) x.scale(ss,ss);
   x.fillStyle=cvGr(x,0,0,0,H,[[0,"#06182A"],[.45,"#0B2C45"],[1,"#051524"]]); x.fillRect(0,0,W,H);
   var bgm=S.share.bg||"default", BI=null;
   BI=qtBI();
@@ -5485,6 +5486,18 @@ function drawQuote(txt,logo,sz){
   return c;
 }
 var qtCanvas=null, qtTxt="", qtLg=null;
+/* تصدير بجودة عالية: ضعف الدقة (2160 عرض للستوري) وJPEG جودة 95 */
+function qtOut(share){
+  var c; try{ c=drawQuote(qtTxt,qtLg,qtSize,2); }catch(e){ try{ c=drawQuote(qtTxt,qtLg,qtSize,1); }catch(e2){ toast("حصلت مشكلة في الصورة"); return; } }
+  var fname="رسالة-اليوم-"+todayKey()+".jpg";
+  c.toBlob(function(bl){
+    if(!bl){ toast("حصلت مشكلة في الصورة"); return; }
+    var f=null; try{ f=new File([bl],fname,{type:"image/jpeg"}); }catch(e){}
+    if(share && f && navigator.share && navigator.canShare && navigator.canShare({files:[f]})){
+      navigator.share({files:[f]}).catch(function(e){ if(!(e && e.name==="AbortError")) saveFile(fname,bl,"اتنزّلت الصورة"); });
+    } else saveFile(fname,bl,"اتنزّلت الصورة");
+  },"image/jpeg",0.95);
+}
 function qtPaint(fast){
   try{ qtCanvas=drawQuote(qtTxt,qtLg,qtSize); }catch(e){ toast("حصلت مشكلة في الصورة"); return; }
   var im=document.getElementById("qtimg"); if(im) im.src=fast===true?qtCanvas.toDataURL("image/jpeg",.6):qtCanvas.toDataURL("image/png");
@@ -5954,8 +5967,8 @@ document.addEventListener("click", function(ev){
   else if(a==="wn3go"){ var w4=document.getElementById("wnm"); if(w4) w4.remove(); S.prefs.wn3=1; persist(); view=b.getAttribute("data-v")||"home"; renderAll(); window.scrollTo(0,0); }
   else if(a==="wn4ok"){ var w5=document.getElementById("wnm"); if(w5) w5.remove(); S.prefs.wn4=1; persist(); }
   else if(a==="wn4go"){ var w6=document.getElementById("wnm"); if(w6) w6.remove(); S.prefs.wn4=1; persist(); view=b.getAttribute("data-v")||"home"; renderAll(); window.scrollTo(0,0); }
-  else if(a==="qtgo"){ if(qtCanvas) shareOut(qtCanvas,"رسالة-اليوم-"+todayKey()+".png"); }
-  else if(a==="qtdl"){ if(qtCanvas) qtCanvas.toBlob(function(bl){ if(bl) saveFile("رسالة-اليوم-"+todayKey()+".png",bl,"اتنزّلت الصورة"); },"image/png"); }
+  else if(a==="qtgo"){ qtOut(true); }
+  else if(a==="qtdl"){ qtOut(false); }
   else if(a==="qtsz"){ qtSize=b.getAttribute("data-v")||"story"; qtPaint(); }
   else if(a==="qtx"){ var qm=document.getElementById("qtm"); if(qm) qm.remove(); }
   else if(a==="cardiotog"){ var ck=todayKey()+"|"+DAYS[dayIdx].id; S.cardio=S.cardio||{}; if(S.cardio[ck]) delete S.cardio[ck]; else S.cardio[ck]=1; persist(); renderAll(); }
@@ -6469,7 +6482,9 @@ function openCrop(src,opts){
 function setStory(file){
   readImg(file,2400,function(src){
     openCrop(src,{aw:1620,ah:1200,q:0.93,title:"صورة الستوري",onDone:function(url,t){
-      lsSet(STORY_SRC,src); lsSet(STORY_T,JSON.stringify(t)); lsSet(STORY_KEY,url);
+      try{ localStorage.removeItem(STORY_SRC); }catch(e){}
+      if(!lsSet(STORY_SRC,src)){ try{ localStorage.removeItem(STORY_T); }catch(e){} if(!lsSet(STORY_SRC,src)){ var im2=new Image(); im2.onload=function(){ var k2=Math.min(1,1600/Math.max(im2.width,im2.height)), c2=document.createElement("canvas"); c2.width=Math.round(im2.width*k2); c2.height=Math.round(im2.height*k2); var x2=c2.getContext("2d"); x2.imageSmoothingQuality="high"; x2.drawImage(im2,0,0,c2.width,c2.height); lsSet(STORY_SRC,c2.toDataURL("image/jpeg",0.9)); if(document.getElementById("qtimg")) qtPaint(); }; im2.src=src; } }
+      lsSet(STORY_T,JSON.stringify(t)); lsSet(STORY_KEY,url);
       S.share.bg="mine"; persist(); STORY.src=url; renderAll(); toast("اتحطّت صورتك في الستوري");
     }});
   },0.9);
