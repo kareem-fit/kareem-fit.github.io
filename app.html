@@ -479,6 +479,7 @@ body.tr-done .pgrow{display:none}
 #gate{position:fixed;inset:0;z-index:999;background:#08202F;color:#F2F7FA;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:24px;font-family:Cairo,Tahoma,sans-serif;text-align:center}
 #gate .gb{max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px;align-items:center;margin:auto;padding-bottom:24px}
 #gate .gfit{color:#F96A12}
+#gate .gins{width:100%;display:flex;flex-direction:column;gap:8px;text-align:center;background:#0E2C3F;border:1px solid #2A5878;border-radius:14px;padding:14px}#gate .gins[hidden]{display:none}#gate .gins b{font-size:1.05rem}#gate .gins p{font-size:.92rem;line-height:1.7}#gate .gins ol{list-style:decimal;margin:0;padding:0 22px 0 0;text-align:start;display:flex;flex-direction:column;gap:6px;color:#D5E3EB;font-size:.92rem;line-height:1.7}#gate .gins .gim{color:#2CC1B8;font-weight:800;min-height:1.2em}
 #gate .gk{width:104px;height:92px;filter:drop-shadow(0 8px 22px rgba(249,106,18,.28))}
 #gate img{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #2CC1B8}
 #gate h1{margin:0;font-family:"Barlow Condensed",Cairo,sans-serif;font-size:2.6rem;letter-spacing:.03em;text-transform:uppercase;line-height:1}
@@ -2039,6 +2040,7 @@ html[data-design="3"] #d3orb:not([hidden]){bottom:calc(84px + env(safe-area-inse
 <p>دفتر التمرين المجاني</p>
 <ul class="gv"><li>تمارين بصور بداية ونهاية وشرح بسيط</li><li>سجّل أوزانك وأكلك وشوف تقدمك</li><li>بياناتك محفوظة على حسابك</li></ul>
 <div class="warn" id="gwarn" hidden><b>افتح الرابط في المتصفح.</b> الدخول بجوجل مش بيشتغل من داخل إنستجرام أو التطبيقات. اضغط النقط الثلاثة واختار "فتح في المتصفح"، أو انسخ الرابط وافتحه في كروم أو سفاري.<br><button type="button" class="g2" id="gcp" style="margin-top:8px">انسخ الرابط</button> <a class="g2" id="gwa" href="https://wa.me/" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;text-decoration:none">ابعت الرابط لنفسك على واتساب</a></div>
+<div class="gins" id="gins" hidden><b>ثبّت التطبيق على موبايلك</b><div id="ginsb"></div><p class="gim" id="ginsm" role="status" aria-live="polite"></p></div>
 <button type="button" id="gbtn">ادخل بحساب جوجل</button>
 <!-- KFIT-EMAIL -->
 <button type="button" class="g2" id="emtog" aria-expanded="false" aria-controls="emf">أو ادخل بالإيميل</button>
@@ -2056,6 +2058,31 @@ html[data-design="3"] #d3orb:not([hidden]){bottom:calc(84px + env(safe-area-inse
 <p class="err" id="gerr" role="alert"></p>
 <p style="font-size:.85rem">بالدخول بتوافق على <a href="privacy.html">سياسة الخصوصية</a>. المحتوى للإرشاد العام وليس بديلًا عن الطبيب.</p>
 </div></div>
+<script>/* KFIT-GATE-INSTALL: زرار تثبيت قبل تسجيل الدخول. من غير ما نلمس كود الدخول بجوجل */
+try{(function(){
+  var box=document.getElementById("gins"), body=document.getElementById("ginsb"), msg=document.getElementById("ginsm"); if(!box||!body) return;
+  var UA=navigator.userAgent||"", ios=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/i.test(UA)&&navigator.maxTouchPoints>1);
+  var iab=/FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Bytedance|Snapchat|Line\/|Twitter|; wv\)/i.test(UA);
+  var safari=ios&&/Safari/i.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//i.test(UA), dp=null;
+  try{ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true) return; }catch(e){}
+  try{ if(localStorage.getItem("kf-inst-done")) return; }catch(e){}
+  if(iab) return;
+  function render(){
+    var h="";
+    if(ios){
+      h=safari?'<p>على الآيفون التثبيت من Safari بالخطوات دي:</p><ol><li>اضغط زرار المشاركة (المربع اللي فيه سهم لفوق). لو مش لاقيه اضغط ⋯ الأول.</li><li>اختار «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة».</li><li>افتح التطبيق من الأيقونة وسجّل دخول.</li></ol>'
+        :'<p>على الآيفون لازم تفتح الرابط من Safari عشان تثبّت.</p><button type="button" class="g2" id="gicp">انسخ الرابط</button>';
+    } else if(dp){ h='<p>أيقونة على شاشتك وتفتحه بضغطة. بعد التثبيت افتحه وسجّل دخول.</p><button type="button" id="gigo">ثبّت التطبيق</button>'; }
+    else { h='<p>من قايمة المتصفح (النقط الثلاثة ⋮) اختار «تثبيت التطبيق»، وبعدها افتحه وسجّل دخول.</p>'; }
+    body.innerHTML=h; box.hidden=false;
+    var g=document.getElementById("gigo"); if(g) g.onclick=function(){ try{ dp.prompt(); dp.userChoice.then(function(r){ if(r&&r.outcome==="accepted"){ try{ localStorage.setItem("kf-inst-done","1"); }catch(e){} msg.textContent="اتثبّت ✓ افتحه من الشاشة الرئيسية وسجّل دخول."; g.hidden=true; } dp=null; }); }catch(e){ msg.textContent="استخدم قايمة المتصفح ⋮ ← تثبيت التطبيق."; } };
+    var c=document.getElementById("gicp"); if(c) c.onclick=function(){ var u=location.href.split("#")[0]; try{ navigator.clipboard.writeText(u).then(function(){ msg.textContent="اتنسخ ✓ الصقه في Safari."; },function(){ msg.textContent="انسخ الرابط من شريط العنوان."; }); }catch(e){ msg.textContent="انسخ الرابط من شريط العنوان."; } };
+  }
+  window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); dp=e; if(!ios) render(); });
+  window.addEventListener("appinstalled",function(){ try{ localStorage.setItem("kf-inst-done","1"); }catch(e){} body.innerHTML=""; msg.textContent="اتثبّت ✓ افتحه من الشاشة الرئيسية وسجّل دخول."; box.hidden=false; });
+  render();
+})();}catch(e){}
+</script>
 
 
 <div class="wrap">
