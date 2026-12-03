@@ -2066,19 +2066,21 @@ try{(function(){
   var safari=ios&&/Safari/i.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//i.test(UA), dp=null;
   try{ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true) return; }catch(e){}
   try{ if(localStorage.getItem("kf-inst-done")) return; }catch(e){}
-  if(iab) return;
   function render(){
     var h="";
-    if(ios){
+    if(iab){
+      var t=box.querySelector("b"); if(t) t.textContent="افتح الدفتر في المتصفح الأول";
+      h='<p>إنت فاتح من جوه تطبيق تاني، والدخول بجوجل والتثبيت مش بيشتغلوا من هنا. اعمل كده:</p><ol><li>اضغط النقط الثلاثة ⋯ (فوق أو تحت).</li><li>اختار «فتح في '+(ios?'Safari':'Chrome')+'» أو «فتح في المتصفح».</li><li>هتلاقي هنا زرار تثبيت التطبيق، وبعده سجّل دخول.</li></ol><p>لو مش لاقي الخيار، انسخ الرابط وافتحه في '+(ios?'Safari':'Chrome')+':</p><button type="button" class="g2" id="gicp">انسخ الرابط</button>';
+    } else if(ios){
       h=safari?'<p>على الآيفون التثبيت من Safari بالخطوات دي:</p><ol><li>اضغط زرار المشاركة (المربع اللي فيه سهم لفوق). لو مش لاقيه اضغط ⋯ الأول.</li><li>اختار «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة».</li><li>افتح التطبيق من الأيقونة وسجّل دخول.</li></ol>'
         :'<p>على الآيفون لازم تفتح الرابط من Safari عشان تثبّت.</p><button type="button" class="g2" id="gicp">انسخ الرابط</button>';
     } else if(dp){ h='<p>أيقونة على شاشتك وتفتحه بضغطة. بعد التثبيت افتحه وسجّل دخول.</p><button type="button" id="gigo">ثبّت التطبيق</button>'; }
     else { h='<p>من قايمة المتصفح (النقط الثلاثة ⋮) اختار «تثبيت التطبيق»، وبعدها افتحه وسجّل دخول.</p>'; }
     body.innerHTML=h; box.hidden=false;
     var g=document.getElementById("gigo"); if(g) g.onclick=function(){ try{ dp.prompt(); dp.userChoice.then(function(r){ if(r&&r.outcome==="accepted"){ try{ localStorage.setItem("kf-inst-done","1"); }catch(e){} msg.textContent="اتثبّت ✓ افتحه من الشاشة الرئيسية وسجّل دخول."; g.hidden=true; } dp=null; }); }catch(e){ msg.textContent="استخدم قايمة المتصفح ⋮ ← تثبيت التطبيق."; } };
-    var c=document.getElementById("gicp"); if(c) c.onclick=function(){ var u=location.href.split("#")[0]; try{ navigator.clipboard.writeText(u).then(function(){ msg.textContent="اتنسخ ✓ الصقه في Safari."; },function(){ msg.textContent="انسخ الرابط من شريط العنوان."; }); }catch(e){ msg.textContent="انسخ الرابط من شريط العنوان."; } };
+    var c=document.getElementById("gicp"); if(c) c.onclick=function(){ var u=location.href.split("#")[0]; try{ navigator.clipboard.writeText(u).then(function(){ msg.textContent="اتنسخ ✓ الصقه في "+(ios?"Safari":"Chrome")+"."; },function(){ msg.textContent="انسخ الرابط من شريط العنوان."; }); }catch(e){ msg.textContent="انسخ الرابط من شريط العنوان."; } };
   }
-  window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); dp=e; if(!ios) render(); });
+  window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); dp=e; if(!ios&&!iab) render(); });
   window.addEventListener("appinstalled",function(){ try{ localStorage.setItem("kf-inst-done","1"); }catch(e){} body.innerHTML=""; msg.textContent="اتثبّت ✓ افتحه من الشاشة الرئيسية وسجّل دخول."; box.hidden=false; });
   render();
 })();}catch(e){}
