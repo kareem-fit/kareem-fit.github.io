@@ -2031,6 +2031,7 @@ html[data-design="3"] #d3bg[data-b]:not([data-b="body"]){position:fixed;top:var(
 html[data-design="3"] #d3bg[data-b="body"]{top:var(--d3top,76px)}
 html[data-design="3"] #d3orb:not([hidden]){bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </style>
+<style>/* KFIT-SM-NAV */.sm-nv{display:flex;gap:8px;justify-content:space-between}.sm-nv button{flex:1;font:inherit;font-weight:800;font-size:.9rem;padding:10px 8px;border-radius:12px;border:1px solid rgba(127,160,180,.4);background:transparent;color:inherit;cursor:pointer}.sm-nv button:disabled{opacity:.35;cursor:default}</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="kfk" viewBox="0 0 1199 1059"><defs><linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="422.5" y1="210.2" x2="143.3" y2="617.9"><stop offset="0.0" stop-color="rgb(249,148,38)"/><stop offset="0.5" stop-color="rgb(252,126,16)"/><stop offset="1.0" stop-color="rgb(249,82,5)"/></linearGradient><linearGradient id="gF" gradientUnits="userSpaceOnUse" x1="576.6" y1="604.2" x2="189.9" y2="941.7"><stop offset="0.0" stop-color="rgb(131,36,10)"/><stop offset="0.5" stop-color="rgb(232,60,8)"/><stop offset="1.0" stop-color="rgb(230,51,8)"/></linearGradient><linearGradient id="gS" gradientUnits="userSpaceOnUse" x1="961.9" y1="98.0" x2="130.6" y2="851.9"><stop offset="0.0" stop-color="rgb(250,153,50)"/><stop offset="0.5" stop-color="rgb(252,114,11)"/><stop offset="1.0" stop-color="rgb(242,67,8)"/></linearGradient><linearGradient id="gA" gradientUnits="userSpaceOnUse" x1="611.3" y1="679.9" x2="998.9" y2="992.0"><stop offset="0.0" stop-color="rgb(222,74,9)"/><stop offset="0.5" stop-color="rgb(251,74,11)"/><stop offset="1.0" stop-color="rgb(229,45,14)"/></linearGradient></defs><polygon points="467.4,110.4 157.4,342.4 97.4,747.4 455.4,396.4" fill="url(#gB)"/><polygon points="44.4,1010.4 358.4,879.4 674.4,517.4 551.4,576.4 507.4,539.4 157.4,799.4" fill="url(#gF)"/><polygon points="1154.4,44.4 793.4,106.4 96.4,811.4 44.4,1010.4" fill="url(#gS)"/><polygon points="503.4,743.4 729.4,1014.4 1146.4,1011.4 711.4,529.4" fill="url(#gA)"/></symbol></svg>
 <!-- KFIT-SPLASH: شاشة تحميل بدل ما شاشة الدخول تظهر لحد ما فايربيز يرد -->
@@ -5652,41 +5653,48 @@ function smRing(n,total,big,sub){
 }
 function smTile(ico,l,v,c){ return '<div class="sm-k" style="--c:'+c+'"><span class="sm-ki">'+ico+'</span><b dir="ltr">'+v+'</b><small>'+l+'</small></div>'; }
 function smHead(ico,t,s){ return '<div class="bd-h"><span class="fx-ti" style="color:#FF7A3F;background:rgba(255,122,63,.14)">'+ico+'</span><div><h2>'+t+'</h2><p>'+s+'</p></div></div>'; }
+var SMW=0, SMMO=0; /* KFIT-SM-NAV: كام أسبوع/شهر ورا (0 = الحالي) */
+function smMaxW(){ var fs=firstSessionDate(); if(!fs) return 0; return Math.max(0,Math.floor(diffD(weekStartKey(todayKey()),weekStartKey(fs))/7)); }
+function smMaxM(){ var fs=firstSessionDate(); if(!fs) return 0; var a=pk(todayKey()), b=pk(fs); return Math.max(0,(a.getFullYear()-b.getFullYear())*12+a.getMonth()-b.getMonth()); }
+function smYM(){ var d=pk(todayKey()); d=new Date(d.getFullYear(),d.getMonth()-SMMO,1); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2); }
+function wkGood(ws){ var tk=todayKey(), n=0; for(var i=0;i<7;i++){ var k=addD(ws,i); if(k<=tk && goodDay(k)) n++; } return n; }
+function smNav(kind){ var off=kind==="m"?SMMO:SMW, mx=kind==="m"?smMaxM():smMaxW(); if(mx<=0) return ""; var w=kind==="m"?"الشهر":"الأسبوع";
+  return '<div class="sm-nv"><button type="button" data-act="smn" data-d="1"'+(off>=mx?' disabled':'')+'>▶ '+w+' اللي فات</button><button type="button" data-act="smn" data-d="-1"'+(off<=0?' disabled':'')+'>'+w+' الجاي ◀</button></div>'; }
 function smWeek(){
-  var tk=todayKey(), ws=weekStartKey(tk), wd=weekTrainCount(ws), sets=weekSets(ws), vol=smWeekVol(ws), prs=weekPRs(ws);
+  var tk=todayKey(), cur=SMW===0, ws=addD(weekStartKey(tk),-7*SMW), wd=weekTrainCount(ws), sets=weekSets(ws), vol=smWeekVol(ws), prs=weekPRs(ws);
   var pct=Math.min(100,Math.round(wd/TARGET*100)), full=wd>=TARGET;
   var rng=pk(ws).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})+" – "+pk(addD(ws,6)).toLocaleDateString("ar-EG",{day:"numeric",month:"long"});
-  var h='<div class="fx">'+smHead(BDI.chart,"ملخص الأسبوع",rng);
+  var h='<div class="fx">'+smHead(BDI.chart,cur?"ملخص الأسبوع":"ملخص أسبوع فات",rng)+smNav("w");
   h+='<div class="sm-ks">'+smTile(SMI.dumb,"التمارين",wd,"#FF9A3C")+smTile(SMI.layers,"المجموعات",sets,"#4FA8FF")+smTile(SMI.bars,"حجم التدريب (طن)",r1(vol/1000),"#A78BFA")+
-    smTile(SMI.target,"الالتزام",pct+"%","#3DDC97")+smTile(SMI.trophy,"أرقام قياسية",prs,"#F0BE3C")+smTile(FXI.flame,"أيام متتالية",curStreak(),"#FF6B4A")+'</div>';
-  h+='<section class="fx-card sm-ch'+(full?' gold':'')+'">'+smRing(wd,TARGET,wd+'/'+TARGET,'تمارين')+'<div><h2>تحدي الأسبوع</h2><p class="sub">'+(full?'كملت تحدي الأسبوع! إنت فعلًا وحش.':'خلّص '+TARGET+' تمارين الأسبوع ده. فاضل '+(TARGET-wd)+'.')+'</p></div></section>';
+    smTile(SMI.target,"الالتزام",pct+"%","#3DDC97")+smTile(SMI.trophy,"أرقام قياسية",prs,"#F0BE3C")+(cur?smTile(FXI.flame,"أيام متتالية",curStreak(),"#FF6B4A"):smTile(FXI.flame,"أيام جيدة",wkGood(ws),"#FF6B4A"))+'</div>';
+  h+='<section class="fx-card sm-ch'+(full?' gold':'')+'">'+smRing(wd,TARGET,wd+'/'+TARGET,'تمارين')+'<div><h2>تحدي الأسبوع</h2><p class="sub">'+(full?'كملت تحدي الأسبوع! إنت فعلًا وحش.':(cur?'خلّص '+TARGET+' تمارين الأسبوع ده. فاضل '+(TARGET-wd)+'.':'خلّصت '+wd+' من '+TARGET+' تمارين في الأسبوع ده.'))+'</p></div></section>';
   h+='<section class="fx-card"><div class="fx-lh"><h2>أيام التمرين خلال الأسبوع</h2><span class="bd-ico">'+SMI.calc+'</span></div>'+weekGrid(ws)+'</section>';
   var ks=wKeys().filter(function(k){ return k>=addD(tk,-28); });
-  if(ks.length>=2) h+='<section class="fx-card"><div class="fx-lh"><h2>تطور الوزن</h2><span class="bd-ico">'+BDI.chart+'</span></div>'+weightChart()+'<button type="button" class="sm-lnk" data-act="view" data-v="body">تفاصيل الوزن'+FXI.chev+'</button></section>';
+  if(cur&&ks.length>=2) h+='<section class="fx-card"><div class="fx-lh"><h2>تطور الوزن</h2><span class="bd-ico">'+BDI.chart+'</span></div>'+weightChart()+'<button type="button" class="sm-lnk" data-act="view" data-v="body">تفاصيل الوزن'+FXI.chev+'</button></section>';
   var cnt={weigh:0,protein:0,water:0,prayer:0,sleep:0}, days=0;
   for(var i=0;i<7;i++){ var k=addD(ws,i); if(k>tk) break; days++; dayInfo(k).tasks.forEach(function(t){ if(t.done && cnt[t.id]!==undefined) cnt[t.id]++; }); }
   var hb=[[SMI.drop,"ميه","water","#4FA8FF"],[FXI.fork,"بروتين","protein","#F0BE3C"],[FXI.moon,"الصلاة","prayer","#A78BFA"],[BDI.scale,"وزن الصبح","weigh","#4FD1C5"]].filter(function(x){ return x[2]!=="prayer" || faithOn(); });
-  h+='<section class="fx-card"><div class="fx-lh"><h2>عاداتك هذا الأسبوع</h2><span class="bd-sd">'+(days===1?"أول يوم":days+" أيام")+'</span></div><div class="sm-hb">'+hb.map(function(x){ return '<button type="button" class="sm-h" data-act="view" data-v="home" style="--c:'+x[3]+'"><span>'+x[0]+'</span><b dir="ltr">'+cnt[x[2]]+'/'+days+'</b><small>'+x[1]+'</small></button>'; }).join("")+'</div></section>';
+  h+='<section class="fx-card"><div class="fx-lh"><h2>'+(cur?"عاداتك هذا الأسبوع":"عاداتك في الأسبوع ده")+'</h2><span class="bd-sd">'+(days===1?"أول يوم":days+" أيام")+'</span></div><div class="sm-hb">'+hb.map(function(x){ return '<button type="button" class="sm-h" data-act="view" data-v="home" style="--c:'+x[3]+'"><span>'+x[0]+'</span><b dir="ltr">'+cnt[x[2]]+'/'+days+'</b><small>'+x[1]+'</small></button>'; }).join("")+'</div></section>';
   h+='<section class="fx-card"><div class="fx-lh"><h2>ملخص أسبوعك كصورة</h2><span class="bd-ico">'+BDI.imgs+'</span></div><p class="sub">مقاس ستوري (1080×1920). الصورة بتحمل اسم الدفتر وحسابك @'+CONTACT.ig+'.</p>'+
     smBg()+'<img class="shareimg" id="shareimg" alt="معاينة ملخص الأسبوع" width="300" height="533">'+
     '<label class="chk2"><input type="checkbox" id="s-n"'+(S.share.showName!==false?' checked':'')+'> أظهر اسمي في الصورة</label>'+
     '<label class="chk2"><input type="checkbox" id="s-w"'+(S.share.weight?' checked':'')+'> أظهر وزني في الصورة</label>'+
     '<div class="sm-btns"><button type="button" class="fx-addb" data-act="dlimg"><span>'+SMI.down+'</span>نزّل الصورة</button><button type="button" class="sm-gh" data-act="shareimg"><span>'+SMI.share+'</span>مشاركة</button></div>'+
-    '<button type="button" class="sm-gh wide" data-act="cmshare" data-k="week"><span>'+SMI.users+'</span>شارك في مجتمع الأبطال</button>'+
+    (cur?'<button type="button" class="sm-gh wide" data-act="cmshare" data-k="week"><span>'+SMI.users+'</span>شارك في مجتمع الأبطال</button>':'')+
     '<p class="sub">لو التنزيل مش متاح في المتصفح بتاعك، اضغط على الصورة مطوّلًا واحفظها.</p></section></div>';
   return h;
 }
 function smMonth(){
-  var tk=todayKey(), ym=tk.slice(0,7), m=monthStats(ym), d=pk(tk), good=0;
+  var tk=todayKey(), ym=smYM(), cur=SMMO===0, m=monthStats(ym), d=cur?pk(tk):new Date(+ym.slice(0,4),+ym.slice(5,7),0), good=0;
   for(var i=1;i<=d.getDate();i++){ if(goodDay(ym+"-"+(i<10?"0":"")+i)) good++; }
-  var h='<div class="fx">'+smHead(SMI.calc,"تقرير الشهر",d.toLocaleDateString("ar-EG",{month:"long",year:"numeric"}));
-  h+='<section class="fx-card sm-ch">'+smRing(m.sessions,TARGET*Math.ceil(d.getDate()/7),String(m.sessions),'تمرين')+'<div><h2>أنجزت '+m.sessions+' تمرين</h2><p class="sub">'+(m.sessions?'التزامك لحد دلوقتي '+m.pct+'%. كمّل بنفس الثبات.':'ابدأ أول تمرين في الشهر ده وهتتحرك الأرقام.')+'</p></div></section>';
+  var h='<div class="fx">'+smHead(SMI.calc,cur?"تقرير الشهر":"تقرير شهر فات",d.toLocaleDateString("ar-EG",{month:"long",year:"numeric"}))+smNav("m");
+  h+='<section class="fx-card sm-ch">'+smRing(m.sessions,TARGET*Math.ceil(d.getDate()/7),String(m.sessions),'تمرين')+'<div><h2>أنجزت '+m.sessions+' تمرين</h2><p class="sub">'+(m.sessions?(cur?'التزامك لحد دلوقتي '+m.pct+'%. كمّل بنفس الثبات.':'التزامك في الشهر ده '+m.pct+'%.'):'ابدأ أول تمرين في الشهر ده وهتتحرك الأرقام.')+'</p></div></section>';
   h+='<div class="sm-ks">'+smTile(SMI.dumb,"تمارين",m.sessions,"#FF9A3C")+smTile(SMI.layers,"مجموعات",m.sets,"#4FA8FF")+smTile(SMI.bars,"حجم التدريب (طن)",r1(m.vol/1000),"#A78BFA")+
     smTile(SMI.target,"الالتزام",m.pct+"%","#3DDC97")+smTile(SMI.trophy,"أرقام قياسية",m.prs,"#F0BE3C")+smTile(FXI.flame,"أيام جيدة",good,"#FF6B4A")+'</div>';
-  h+='<section class="fx-card"><div class="fx-lh"><h2>ملخص الشهر كصورة</h2><span class="bd-ico">'+BDI.imgs+'</span></div><p class="sub">أرقام الشهر لحد النهارده بمقاس ستوري.</p>'+
+  h+='<section class="fx-card"><div class="fx-lh"><h2>ملخص الشهر كصورة</h2><span class="bd-ico">'+BDI.imgs+'</span></div><p class="sub">'+(cur?'أرقام الشهر لحد النهارده':'أرقام الشهر ده')+' بمقاس ستوري.</p>'+
     smBg()+'<img class="shareimg" id="monthimg" alt="معاينة ملخص الشهر" width="300" height="533">'+
     '<div class="sm-btns"><button type="button" class="fx-addb" data-act="dlmonth"><span>'+SMI.down+'</span>نزّل الصورة</button><button type="button" class="sm-gh" data-act="sharemonth"><span>'+SMI.share+'</span>مشاركة</button></div>'+
-    '<button type="button" class="sm-gh wide" data-act="cmshare" data-k="month"><span>'+SMI.users+'</span>شارك في مجتمع الأبطال</button></section></div>';
+    (cur?'<button type="button" class="sm-gh wide" data-act="cmshare" data-k="month"><span>'+SMI.users+'</span>شارك في مجتمع الأبطال</button>':'')+'</section></div>';
   return h;
 }
 function smAch(){
@@ -5772,7 +5780,7 @@ document.addEventListener("click", function(ev){
   else if(a==="castoff"){ S.prefs.legSafe=false; persist(); renderAll(); toast("اتقفل وضع الجبس"); }
   else if(a==="dlimg"){
     if(!shareCanvas){ toast("استنى الصورة تجهز"); return; }
-    shareCanvas.toBlob(function(bl){ if(!bl){ toast("حصلت مشكلة في الصورة"); return; } saveFile("ملخص-الأسبوع-"+weekStartKey(todayKey())+".png",bl,"اتنزّلت الصورة"); },"image/png");
+    shareCanvas.toBlob(function(bl){ if(!bl){ toast("حصلت مشكلة في الصورة"); return; } saveFile("ملخص-الأسبوع-"+addD(weekStartKey(todayKey()),-7*SMW)+".png",bl,"اتنزّلت الصورة"); },"image/png");
   }
   else if(a==="restoretext"){ var rt = $("rtext"); tryRestore(rt ? rt.value : ""); }
   else if(a==="restorecancel"){ pendingRestore = null; restoreMsg = ""; renderAll(); }
@@ -6042,7 +6050,8 @@ document.addEventListener("click", function(ev){
   else if(a==="bt"){ S.prefs.bt=b.getAttribute("data-v"); bdConf=null; persist(); renderAll(); window.scrollTo(0,0); }
   else if(a==="bdall"){ bdAll=!bdAll; renderAll(); }
   else if(a==="phdel1"){ var pd=b.getAttribute("data-d"); if(bdConf===pd){ S.photos=S.photos.filter(function(x){ return pid(x)!==pd; }); bdConf=null; persist(); toast("اتحذفت الصورة"); } else { bdConf=pd; } renderAll(); }
-  else if(a==="sm"){ S.prefs.sm=b.getAttribute("data-v"); persist(); renderAll(); window.scrollTo(0,0); }
+  else if(a==="sm"){ SMW=0; SMMO=0; S.prefs.sm=b.getAttribute("data-v"); persist(); renderAll(); window.scrollTo(0,0); }
+  else if(a==="smn"){ var __sd=+b.getAttribute("data-d")||0; if(S.prefs.sm==="m") SMMO=Math.max(0,Math.min(smMaxM(),SMMO+__sd)); else SMW=Math.max(0,Math.min(smMaxW(),SMW+__sd)); renderAll(); }
   else if(a==="sbg"){ S.share.bg=b.getAttribute("data-v"); persist(); renderAll(); if(document.getElementById("qtm")) qtPaint(); }
   else if(a==="lgopen"){ var li=+b.getAttribute("data-id"); lgOpen[li]=!lgOpen[li]; if(!lgOpen[li] && pendingDel===li) pendingDel=null; renderAll(); }
   else if(a==="lf"){ S.prefs.lf=b.getAttribute("data-v"); persist(); renderAll(); }
@@ -6076,7 +6085,7 @@ document.addEventListener("click", function(ev){
     if(!S.meals[dk1].length) delete S.meals[dk1];
     persist(); renderAll(); }
   }
-  else if(a==="shareimg"){ if(shareCanvas) shareOut(shareCanvas,"ملخص-الأسبوع-"+weekStartKey(k)+".png"); else toast("استنى الصورة تجهز"); }
+  else if(a==="shareimg"){ if(shareCanvas) shareOut(shareCanvas,"ملخص-الأسبوع-"+addD(weekStartKey(todayKey()),-7*SMW)+".png"); else toast("استنى الصورة تجهز"); }
   else if(a==="sharebadge"){ var bl=badgesList()[+b.getAttribute("data-i")]; if(bl) withFonts(function(){ shareOut(drawBadge(bl),"إنجاز-"+k+".png"); }); }
   else if(a==="check"){ var bs=$("bism"); if(bs) bs.remove(); }
 });
@@ -6184,21 +6193,21 @@ function monthStats(ym){
     o.sessions++; o.days[s.date]=1; if(s.pr) o.prs+=s.pr.length;
     Object.keys(s.sets||{}).forEach(function(e){ s.sets[e].forEach(function(z){ o.sets++; o.vol+=(z.w||0)*(z.r||0); }); });
   });
-  var t=pk(todayKey()), elapsed=Math.ceil(t.getDate()/7);
+  var t=pk(todayKey()), cm=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2), elapsed=ym===cm?Math.ceil(t.getDate()/7):Math.ceil(new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate()/7);
   o.pct=Math.min(100,Math.round(o.sessions/(TARGET*elapsed)*100));
   return o;
 }
 function drawMonth(){
   var W=1080,H=1920,c=document.createElement("canvas"); c.width=W; c.height=H;
-  var x=c.getContext("2d"), tk=todayKey(), ym=tk.slice(0,7), m=monthStats(ym), PAD=80, R=W-PAD;
+  var x=c.getContext("2d"), tk=todayKey(), ym=smYM(), m=monthStats(ym), PAD=80, R=W-PAD;
   x.fillStyle=CV.BG; x.fillRect(0,0,W,H);
   cvText(x,"إنجاز الشهر",R,150,"800 56px "+CV.AR,CV.AC);
-  cvText(x,pk(tk).toLocaleDateString("ar-EG",{month:"long",year:"numeric"}),R,218,"600 42px "+CV.AR,CV.MU);
+  cvText(x,new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1).toLocaleDateString("ar-EG",{month:"long",year:"numeric"}),R,218,"600 42px "+CV.AR,CV.MU);
   cvText(x,String(m.sessions),R,640,"700 380px "+CV.DS,CV.INK,"right","ltr");
   cvText(x,"تمرين الشهر ده",R,720,"600 52px "+CV.AR,CV.MU);
   var w2=(W-2*PAD-24)/2;
   var stats=[["مجموعات",String(m.sets)],["حجم التدريب (طن)",String(r1(m.vol/1000))],["أرقام قياسية",String(m.prs)],["التزام",m.pct+"%"]];
-  var la=latestAvg(); if(S.share.weight && la!==null) stats[3]=["متوسط الوزن",String(r1(la))];
+  var la=latestAvg(); if(S.share.weight && la!==null && !SMMO) stats[3]=["متوسط الوزن",String(r1(la))];
   stats.forEach(function(s,i){
     var col=i%2,row=Math.floor(i/2),px=R-(col+1)*w2-col*24,py=830+row*324;
     cvRR(x,px,py,w2,300,24,CV.SF,null);
@@ -6312,9 +6321,9 @@ function cvQuote(x,y,txt){
 }
 function drawShare(){
   var W=1080,H=1920, c=document.createElement("canvas"); c.width=W; c.height=H;
-  var x=c.getContext("2d"), tk=todayKey(), ws=weekStartKey(tk), nm=cvName();
+  var x=c.getContext("2d"), tk=todayKey(), ws=addD(weekStartKey(tk),-7*SMW), nm=cvName();
   var rng=pk(ws).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})+" – "+pk(addD(ws,6)).toLocaleDateString("ar-EG",{day:"numeric",month:"long"});
-  cvScene(x,"إنجازك هذا الأسبوع",(nm?nm+" · ":"")+rng);
+  cvScene(x,SMW?"إنجازك في الأسبوع ده":"إنجازك هذا الأسبوع",(nm?nm+" · ":"")+rng);
   var done=weekTrainCount(ws);
   cvRing(x,540,985,165,TARGET?done/TARGET:0,done+"/"+TARGET,150,"تمارين الأسبوع");
   var fs=firstSessionDate(), tw=(W-2*70-6*12)/7;
@@ -6328,8 +6337,8 @@ function drawShare(){
   var la=latestAvg(), ks=wKeys(), delta=null;
   if(la!==null && ks.length){ var pv=avg7(addD(ks[ks.length-1],-7)); if(pv!==null) delta=la-pv; }
   var cw=(W-2*70-24)/2, ch=160, y1=1326;
-  var cards=[["layers","#4FA8FF","مجموعات الأسبوع",String(weekSets(ws))],["trophy","#F0BE3C","أرقام قياسية",String(weekPRs(ws))],["flame","#FF6B4A","أيام متتالية",String(curStreak())]];
-  if(S.share.weight && la!==null) cards.push(["bars","#A78BFA","متوسط الوزن"+(delta!==null?" ("+(delta>0?"+":"")+r1(delta)+")":""),String(r1(la))]);
+  var cards=[["layers","#4FA8FF","مجموعات الأسبوع",String(weekSets(ws))],["trophy","#F0BE3C","أرقام قياسية",String(weekPRs(ws))],["flame","#FF6B4A",SMW?"أيام جيدة":"أيام متتالية",String(SMW?wkGood(ws):curStreak())]];
+  if(S.share.weight && la!==null && !SMW) cards.push(["bars","#A78BFA","متوسط الوزن"+(delta!==null?" ("+(delta>0?"+":"")+r1(delta)+")":""),String(r1(la))]);
   else cards.push(["dumb","#FF9A3C","إجمالي التمارين",String(S.sessions.filter(function(s){ var dd=dayOf(s.day); return dd && !dd.rest; }).length)]);
   cards.forEach(function(cd,i){ var col=i%2, row=Math.floor(i/2); cvStat(x,70+(1-col)*(cw+24),y1+row*(ch+22),cw,ch,cd[0],cd[1],cd[2],cd[3]); });
   cvPromo(x);
@@ -6834,8 +6843,8 @@ document.addEventListener("click", function(ev){
   if(a==="phdel"){ if(armDel(b,"ph")){ S.photos.pop(); persist(); renderAll(); } }
   else if(a==="boardtoggle"){ S.prefs.board=!boardOn(); persist(); if(boardOn()) boardPush(); else if(cloudDb) cloudDb.doc("board/"+cloudUid).delete().catch(function(){}); renderAll(); }
   else if(a==="boardrefresh"){ loadBoard(); }
-  else if(a==="dlmonth"){ if(monthCanvas) monthCanvas.toBlob(function(bl){ if(bl) saveFile("ملخص-الشهر-"+todayKey().slice(0,7)+".png",bl,"اتنزّلت الصورة"); },"image/png"); else toast("استنى الصورة تجهز"); }
-  else if(a==="sharemonth"){ if(monthCanvas) shareOut(monthCanvas,"ملخص-الشهر-"+todayKey().slice(0,7)+".png"); else toast("استنى الصورة تجهز"); }
+  else if(a==="dlmonth"){ if(monthCanvas) monthCanvas.toBlob(function(bl){ if(bl) saveFile("ملخص-الشهر-"+smYM()+".png",bl,"اتنزّلت الصورة"); },"image/png"); else toast("استنى الصورة تجهز"); }
+  else if(a==="sharemonth"){ if(monthCanvas) shareOut(monthCanvas,"ملخص-الشهر-"+smYM()+".png"); else toast("استنى الصورة تجهز"); }
 });
 document.addEventListener("change", function(ev){ var t=ev.target; if(t && t.id==="ph-file" && t.files && t.files[0]) addPhoto(t.files[0]); });
 document.addEventListener("input", function(ev){ var t=ev.target; if(t && t.classList && t.classList.contains("iq")){ var mv=t.closest(".mv"); if(mv) mvCalc(mv); } });
@@ -7265,7 +7274,7 @@ function cmSend(id){
 function cmShareCard(kind){
   withFonts(function(){
     try{
-      var c=kind==="month" ? drawMonth() : drawShare();
+      var _w=SMW,_m=SMMO; SMW=0; SMMO=0; var c; try{ c=kind==="month" ? drawMonth() : drawShare(); }finally{ SMW=_w; SMMO=_m; }
       var o=document.createElement("canvas"); o.width=540; o.height=960; o.getContext("2d").drawImage(c,0,0,540,960);
       var q=0.85, out=o.toDataURL("image/jpeg",q);
       while(out.length>330000 && q>0.4){ q-=0.1; out=o.toDataURL("image/jpeg",q); }
