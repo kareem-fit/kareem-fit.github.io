@@ -3136,7 +3136,7 @@ function persist(){
   try{ if(!window.__pst) window.__pst=setTimeout(function(){ window.__pst=0; pushSync(); },3000); }catch(e){}
   if(cloudDb && cloudReady){
     clearTimeout(cloudTimer);
-    cloudTimer = setTimeout(function(){ cloudPush(false); }, 25000);
+    cloudTimer = setTimeout(function(){ cloudPush(false); }, 6000);
   }
 }
 function adopt(o){
@@ -3147,6 +3147,7 @@ function adopt(o){
 }
 document.addEventListener("visibilitychange",function(){ if(document.hidden){ try{ if(window.__track) window.__track(S,true); }catch(e){} if(cloudDb && cloudReady){ clearTimeout(cloudTimer); cloudPush(false); } } else if(!cloudReady){ initCloud(); } });
 window.addEventListener("online",function(){ if(!cloudReady) initCloud(); });
+window.addEventListener("pagehide",function(){ if(cloudDb && cloudReady){ clearTimeout(cloudTimer); cloudPush(false); } });
 function cloudHasData(){ return !!(S.sessions.length || Object.keys(S.weights||{}).length || Object.keys(S.meals||{}).length || (S.photos||[]).length || (S.hbt||[]).length || Object.keys(S.habits||{}).length || (S.profile&&S.profile.name)); }
 function syncVeil(on){
   var v=document.getElementById("kf-sv");
