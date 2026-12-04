@@ -2986,6 +2986,7 @@ function mkRest(type,i,n){
   var note=type==="cardio"?"كارديو خفيف 25–30 دقيقة بسرعة مريحة، بيحسّن لياقتك واستشفاءك من غير ما يخصم من تمرينك.":b.note;
   return {id:"r"+n+"_"+i,name:b.name,wd:WDS[i][0],dow:WDS[i][1],rest:true,note:note,ex:b.ex};
 }
+var REPOV={gym2:{wgpd:[8,12],dbsp:[8,12]},fb3:{fdbp:[8,12],wgpd:[8,12],dbsp:[8,12],incurl:[8,12]}};
 function buildDays(n){ if(typeof S!=="undefined" && S && S.mine && S.mine.days) return applyUSwap(mineDays()); return applyUSwap(applyOverride(buildDays0(n))); } /* KFIT-PE */
 /* KFIT-COACHX: coach code can carry a custom exercise (name, muscles, video link, image links / library id) */
 var CX_URL=/^https?:\/\/[^\s"'<>]{4,300}$/;
@@ -8198,9 +8199,8 @@ d3shell();
 
 /* KFIT-PE: "برنامجي بإيدي" — editor unlocked by coach code */
 function mineRegister(){ var L=(S&&S.mine&&S.mine.lib)||{}; Object.keys(L).forEach(function(k){ LIB[k]=L[k]; }); }
-var REPOV={gym2:{wgpd:[8,12],dbsp:[8,12]},fb3:{fdbp:[8,12],wgpd:[8,12],dbsp:[8,12],incurl:[8,12]}};
 function mineDays(){
-  mineRegister(); var out=[], ro=REPOV[S.mine.prog]||null;
+  mineRegister(); var out=[], ro=(typeof REPOV==="object"&&REPOV&&REPOV[S.mine.prog])||null;
   for(var i=0;i<7;i++){
     var m=S.mine.days[i]||{rest:true};
     var list=(m.ex||[]).filter(function(x){ return LIB[x.id]; }).map(function(x){ var e=Object.assign({},LIB[x.id],{s:x.s||LIB[x.id].s||3}); delete e.tag; if(ro&&ro[x.id]){ e.lo=ro[x.id][0]; e.hi=ro[x.id][1]; } return e; });
