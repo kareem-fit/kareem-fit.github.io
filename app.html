@@ -1679,6 +1679,19 @@ html body .hx .hx-top{box-shadow:0 0 0 1.5px rgba(255,122,63,.55),0 14px 40px rg
 .exmodal-box h2{margin:0;padding-inline-end:46px;font-size:1.1rem}
 .exmodal-box p{margin:3px 0 12px;color:#B4C7D3;font-size:.86rem}
 .exmodal-box img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#101D29;border-radius:10px}
+.reqbtn{font:inherit;cursor:pointer;background:transparent}
+.swbox .sw-h{margin:14px 0 6px;font-weight:800;color:#F96A12;font-size:.92rem}
+.swbox .sw-r{border:1px solid #2A465A;border-radius:12px;padding:10px 12px;margin:8px 0;background:#182B3A}
+.swbox .sw-t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.swbox .sw-t b{font-size:1rem}
+.swbox .sw-eq{font-size:.75rem;padding:2px 8px;border-radius:99px;background:#0B1822;border:1px solid #2A465A;color:#B4C7D3;white-space:nowrap}
+.swbox .sw-s{margin-top:4px;font-size:.82rem;color:#B4C7D3}
+.swbox .sw-n{margin:4px 0 8px;font-size:.84rem;color:#F2F7FA}
+.swbox .sw-go{width:100%;min-height:44px}
+.swbox .sw-no{border:1px dashed #2A465A;border-radius:12px;padding:12px;margin:10px 0;line-height:1.7;font-size:.92rem}
+.swbox .sw-back{width:100%;margin-top:10px;min-height:44px}
+.swbox .sw-wa{display:block;text-align:center;margin:14px 0 4px;color:#B4C7D3;font-size:.86rem;text-decoration:underline}
+.d3-sw{display:flex;align-items:center;justify-content:center;width:100%;margin-top:8px;background:transparent;font:inherit;cursor:pointer}
 .exmodal-close{position:absolute;top:10px;inset-inline-end:10px;width:40px;height:40px;border:1px solid #2A465A;border-radius:8px;background:#182B3A;color:#fff;font-size:1.3rem;line-height:1}
 body.exmodal-open{overflow:hidden}
 /* KFIT-TRAINING-UPGRADE:end */
@@ -2029,6 +2042,7 @@ html[data-design="3"] #d3bg[data-b]:not([data-b="body"]){position:fixed;top:var(
 html[data-design="3"] #d3bg[data-b="body"]{top:var(--d3top,76px)}
 html[data-design="3"] #d3orb:not([hidden]){bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </style>
+<style>/* KFIT-SM-NAV */.sm-nv{display:flex;gap:8px;justify-content:space-between}.sm-nv button{flex:1;font:inherit;font-weight:800;font-size:.9rem;padding:10px 8px;border-radius:12px;border:1px solid rgba(127,160,180,.4);background:transparent;color:inherit;cursor:pointer}.sm-nv button:disabled{opacity:.35;cursor:default}</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="kfk" viewBox="0 0 1199 1059"><defs><linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="422.5" y1="210.2" x2="143.3" y2="617.9"><stop offset="0.0" stop-color="rgb(249,148,38)"/><stop offset="0.5" stop-color="rgb(252,126,16)"/><stop offset="1.0" stop-color="rgb(249,82,5)"/></linearGradient><linearGradient id="gF" gradientUnits="userSpaceOnUse" x1="576.6" y1="604.2" x2="189.9" y2="941.7"><stop offset="0.0" stop-color="rgb(131,36,10)"/><stop offset="0.5" stop-color="rgb(232,60,8)"/><stop offset="1.0" stop-color="rgb(230,51,8)"/></linearGradient><linearGradient id="gS" gradientUnits="userSpaceOnUse" x1="961.9" y1="98.0" x2="130.6" y2="851.9"><stop offset="0.0" stop-color="rgb(250,153,50)"/><stop offset="0.5" stop-color="rgb(252,114,11)"/><stop offset="1.0" stop-color="rgb(242,67,8)"/></linearGradient><linearGradient id="gA" gradientUnits="userSpaceOnUse" x1="611.3" y1="679.9" x2="998.9" y2="992.0"><stop offset="0.0" stop-color="rgb(222,74,9)"/><stop offset="0.5" stop-color="rgb(251,74,11)"/><stop offset="1.0" stop-color="rgb(229,45,14)"/></linearGradient></defs><polygon points="467.4,110.4 157.4,342.4 97.4,747.4 455.4,396.4" fill="url(#gB)"/><polygon points="44.4,1010.4 358.4,879.4 674.4,517.4 551.4,576.4 507.4,539.4 157.4,799.4" fill="url(#gF)"/><polygon points="1154.4,44.4 793.4,106.4 96.4,811.4 44.4,1010.4" fill="url(#gS)"/><polygon points="503.4,743.4 729.4,1014.4 1146.4,1011.4 711.4,529.4" fill="url(#gA)"/></symbol></svg>
 <!-- KFIT-SPLASH: شاشة تحميل بدل ما شاشة الدخول تظهر لحد ما فايربيز يرد -->
@@ -2876,7 +2890,69 @@ var XLIB=[
  {id:"xgob",g:"Goblet_Squat",n:"Dumbbell Goblet Squat",ar:"سكوات جوبلت بدمبل",m:["quads","glutes"],lo:12,hi:15,cue:"امسك دمبل عند صدرك بإيديك الاتنين وانزل سكوات والضهر مستقيم وارجع."},
  {id:"xdlg",g:"Dumbbell_Lunges",n:"Dumbbell Lunge",ar:"لانج بالدمبل",m:["glutes","quads"],lo:10,hi:12,u:true,us:" لكل رجل",cue:"دمبل في كل إيد، خطوة لقدام وانزل بتحكم وارجع. الجذع مستقيم."},
  {id:"xbor",g:"Bent_Over_Two-Dumbbell_Row",n:"Bent-Over Dumbbell Row",ar:"تجديف بالدمبل",m:["lats","upper_back","biceps"],lo:10,hi:12,cue:"ميّل جذعك لقدام والضهر مستقيم، اسحب الدمبلين ناحية بطنك وقرّب لوحي الكتف، وانزل ببطء."},
- {id:"xdbp",g:"Dumbbell_Bench_Press",n:"Dumbbell Bench Press",ar:"ضغط صدر بالدمبل",m:["chest","delt_f","triceps"],lo:10,hi:15,cue:"نايم على بنش، ادفع الدمبلين لفوق وانزلهم بتحكم لحد ما تحس بتمدد في الصدر."}
+ {id:"xdbp",g:"Dumbbell_Bench_Press",n:"Dumbbell Bench Press",ar:"ضغط صدر بالدمبل",m:["chest","delt_f","triceps"],lo:10,hi:15,cue:"نايم على بنش، ادفع الدمبلين لفوق وانزلهم بتحكم لحد ما تحس بتمدد في الصدر."},
+ {id:"xipush",g:"Incline_Push-Up",n:"Incline Push-Up",ar:"ضغط مائل (أسهل)",m:["chest","delt_f","triceps"],s:3,lo:8,hi:15,rt:"60–90 ث",rest:75,cue:"إيديك على كرسي أو ترابيزة ثابتة وجسمك خط مستقيم. ده أسهل من الضغط العادي، ابدأ بيه لو العادي صعب، وكل ما تقوى قلّل ارتفاع إيديك."},
+ {id:"xstep",g:"Step-up_with_Knee_Raise",n:"Step-up",ar:"طلوع على كرسي أو درجة",m:["quads","glutes"],s:3,lo:10,hi:12,rt:"60–90 ث",rest:75,leg:true,u:true,us:" لكل رجل",cue:"اطلع على كرسي ثابت أو درجة بالرجل اللي فوق، وارفع الركبة التانية، وانزل ببطء. الرجل اللي فوق هي اللي بتشتغل."},
+ {id:"xsplit",g:"Split_Squats",n:"Split Squat",ar:"سبليت سكوات بوزن الجسم",m:["quads","glutes"],s:3,lo:8,hi:12,rt:"60–90 ث",rest:75,leg:true,u:true,us:" لكل رجل",cue:"رجل قدام ورجل ورا بخطوة واسعة. انزل لتحت بضهر مستقيم والركبة الأمامية فوق الكعب، وقوم."},
+ /* KFIT-X100: تمارين جيم إضافية (صورها من assets/lib). النص محتاج مراجعة كريم */
+ {id:"icp",g:"Incline_Dumbbell_Press",n:"Incline Dumbbell Press",ar:"ضغط صدر مائل بالدمبل",m:["chest", "delt_f", "triceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"البنش مائل حوالي 30 درجة. نزّل الدمبل لحد جنب الصدر العلوي بتحكم وادفع لفوق. ده بيشغل أعلى الصدر."},
+ {id:"mcp",g:"Leverage_Chest_Press",n:"Machine Chest Press",ar:"ضغط صدر على الجهاز",m:["chest", "delt_f", "triceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"ضهرك لازق في الكرسي وكتفك لورا. ادفع بدون ما ترفع كتفك لفوق، وارجع ببطء. جهاز آمن لو بتتمرن لوحدك."},
+ {id:"imcp",g:"Leverage_Incline_Chest_Press",n:"Incline Machine Press",ar:"ضغط صدر مائل على الجهاز",m:["chest", "delt_f", "triceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"زي ضغط الصدر على الجهاز بس بزاوية لفوق، بيركّز على أعلى الصدر. حافظ على الكتف ثابت ونزّل بتحكم."},
+ {id:"ldcp",g:"Leverage_Decline_Chest_Press",n:"Decline Machine Press",ar:"ضغط صدر سفلي على الجهاز",m:["chest", "delt_f", "triceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"الزاوية بتنزل لتحت فبتشغّل أسفل الصدر. ادفع بثبات من غير ما تفرد كوعك بقوة في الآخر."},
+ {id:"ccp",g:"Standing_Cable_Chest_Press",n:"Standing Cable Chest Press",ar:"ضغط صدر واقف بالكابل",m:["chest", "delt_f", "triceps"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"وقفة ثابتة وخطوة قدام، ادفع الكابلين قدامك لحد ما إيديك تتقابل واصعب الصدر. ارجع ببطء من غير ما تتحرك بجسمك."},
+ {id:"dfly",g:"Dumbbell_Flyes",n:"Dumbbell Fly",ar:"تفتيح صدر بالدمبل",m:["chest"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"كوعك مثني شوية وثابت. افتح دراعاتك لحد ما تحس بمط في الصدر، وارجع كأنك بتحضن شجرة. خفّف الوزن واتحكم."},
+ {id:"ccx",g:"Cable_Crossover",n:"Cable Crossover",ar:"تفتيح كابل متقاطع",m:["chest", "delt_f"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"الكابلين من فوق، اشدّهم لقدام وتحت لحد ما إيديك تتقابل قدام صدرك، واعصر الصدر ثانية وارجع ببطء."},
+ {id:"icc",g:"Incline_Cable_Chest_Press",n:"Incline Cable Chest Press",ar:"ضغط صدر مائل بالكابل",m:["chest", "delt_f", "triceps"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"البنش مائل والكابل من تحت. ادفع لفوق وقدام لحد ما إيديك تتقابل، وارجع بتحكم. بيشغل أعلى الصدر."},
+ {id:"dpv",g:"Bent-Arm_Dumbbell_Pullover",n:"Dumbbell Pullover",ar:"بلوفر بالدمبل",m:["chest"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,cue:"نايم عرض البنش ماسك دمبل بإيديك الاتنين. نزّله ورا راسك بدراعات شبه مفرودة لحد ما تحس بمط، وارجع. خفّف الوزن."},
+ {id:"dipm",g:"Dip_Machine",n:"Machine Dips",ar:"متوازي على الجهاز",m:["chest", "delt_f", "triceps"],s:2,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"اقعد معتدل وادفع المقابض لتحت لحد ما دراعاتك تتفرد، وارجع ببطء. بيشغل الترايسبس والصدر."},
+ {id:"smicp",g:"Smith_Machine_Incline_Bench_Press",n:"Smith Incline Press",ar:"ضغط صدر مائل سميث",m:["chest", "delt_f", "triceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"جهاز سميث بيثبّت مسار البار فده أسهل وأأمن لو لوحدك. نزّل البار لأعلى الصدر وادفع لفوق."},
+ {id:"srow",g:"Seated_Cable_Rows",n:"Seated Cable Row",ar:"سحب ظهر قاعد بالكابل",m:["upper_back", "lats", "biceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"صدرك مرفوع وضهرك مستقيم. اسحب المقبض ناحية بطنك وقرّب لوح الكتف من بعضه ثانية، وارجع ببطء من غير ما تتمايل."},
+ {id:"cgpd",g:"Close-Grip_Front_Lat_Pulldown",n:"Close-Grip Lat Pulldown",ar:"سحب لتحت قبضة ضيقة",m:["lats", "biceps", "upper_back"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"اسحب المقبض لحد أعلى صدرك وكوعك ينزل ناحية جنبك. متتمايلش بضهرك، وارجع بتحكم."},
+ {id:"uhpd",g:"Underhand_Cable_Pulldowns",n:"Underhand Pulldown",ar:"سحب لتحت بقبضة عكسية",m:["lats", "biceps", "upper_back"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"كفّك ناحيتك بعرض الكتف. اسحب لحد أعلى الصدر، وانزل الوزن ببطء. بيشغل أسفل الضهر والباي أكتر."},
+ {id:"lirow",g:"Leverage_Iso_Row",n:"Machine Row",ar:"سحب ظهر على الجهاز",m:["lats", "upper_back", "biceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"صدرك لازق في الوسادة. اسحب بكوعك لورا واعصر لوح الكتف، وارجع ببطء. أسهل في الأداء من التجديف الحر."},
+ {id:"lhrow",g:"Leverage_High_Row",n:"High Row Machine",ar:"سحب ظهر عالي على الجهاز",m:["delt_r", "lats", "upper_back"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"اسحب المقبض من فوق لحد صدرك وكوعك لتحت وورا. ابعد عن الشد بالباي، وركّز إنك بتقرّب لوح الكتف."},
+ {id:"ltbr",g:"Lying_T-Bar_Row",n:"Chest-Supported T-Bar Row",ar:"تجديف تي-بار نايم على الجهاز",m:["upper_back", "lats", "biceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"صدرك على الوسادة فالضهر السفلي مرتاح. اسحب بكوعك لورا واعصر لوح الكتف، وانزل ببطء."},
+ {id:"sorow",g:"Seated_One-arm_Cable_Pulley_Rows",n:"One-Arm Cable Row",ar:"سحب ظهر قاعد دراع واحد بالكابل",m:["upper_back", "lats", "biceps"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,u:true,us:" لكل دراع",cue:"اسحب بدراع واحد ناحية جنبك وكوعك قريب من جسمك، واعصر لوح الكتف. نفس العدد للدراعين."},
+ {id:"fpull",g:"Face_Pull",n:"Face Pull",ar:"سحب الوجه بالكابل",m:["delt_r", "upper_back"],s:2,lo:12,hi:20,rt:"60–90 ث",rest:75,cue:"الحبل في مستوى وشّك. اسحبه ناحية وشّك وافتح كوعك لبره، واعصر لوح الكتف. وزن خفيف وحركة نضيفة. مفيد لصحة الكتف."},
+ {id:"hyper",g:"Hyperextensions_Back_Extensions",n:"Back Extension",ar:"هايبر اكستنشن (أسفل الضهر)",m:["glutes", "hams", "lower_back"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"انزل ببطء بضهر مستقيم وارجع لحد ما جسمك يبقى خط مستقيم، من غير ما تقوّس زيادة في الآخر. بيقوّي أسفل الضهر والمؤخرة."},
+ {id:"dshrug",g:"Dumbbell_Shrug",n:"Dumbbell Shrug",ar:"هز الكتفين بالدمبل",m:["traps"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"دمبل في كل إيد ودراعاتك مفرودة. ارفع كتفك لناحية ودانك وقف ثانية وانزل. من غير ما تلف كتفك."},
+ {id:"khpr",g:"Kneeling_High_Pulley_Row",n:"Kneeling High Row",ar:"سحب ظهر عالي بالكابل وركبتك على الأرض",m:["lats", "biceps", "upper_back"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,cue:"على ركبتك قدام الكابل العالي، اسحب الحبل لناحية صدرك وكوعك لتحت ولورا. ضهرك مستقيم."},
+ {id:"smsp",g:"Smith_Machine_Overhead_Shoulder_Press",n:"Smith Shoulder Press",ar:"ضغط كتف سميث",m:["delt_f", "triceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"اقعد على بنش معتدل. نزّل البار لحد مستوى ودانك وادفع لفوق. ضهرك لازق من غير ما تقوّس."},
+ {id:"sdlr",g:"Seated_Side_Lateral_Raise",n:"Seated Lateral Raise",ar:"رفع جانبي قاعد بالدمبل",m:["delt_f", "delt_r"],s:2,lo:12,hi:15,rt:"60–90 ث",rest:75,cue:"اقعد معتدل ودمبل في كل إيد. ارفع دراعاتك لجنب لحد مستوى الكتف بكوع مثني شوية وانزل ببطء."},
+ {id:"cslr",g:"Cable_Seated_Lateral_Raise",n:"Cable Lateral Raise",ar:"رفع جانبي قاعد بالكابل",m:["delt_f", "delt_r"],s:2,lo:12,hi:15,rt:"60–90 ث",rest:75,u:true,us:" لكل دراع",cue:"الكابل بيدّي مقاومة ثابتة طول الحركة. ارفع دراعك لجنب لمستوى الكتف وانزل بتحكم."},
+ {id:"rdr",g:"Seated_Bent-Over_Rear_Delt_Raise",n:"Rear Delt Raise",ar:"رفع كتف خلفي بالدمبل",m:["delt_r", "upper_back"],s:2,lo:12,hi:15,rt:"60–90 ث",rest:75,cue:"اقعد وميّل صدرك لقدام. ارفع الدمبل لجنب بكوع مثني قليلاً واعصر لوح الكتف، وانزل ببطء. بيشغل الكتف الخلفي."},
+ {id:"xrot",g:"External_Rotation_with_Cable",n:"Cable External Rotation",ar:"دوران خارجي للكتف بالكابل",m:["delt_r", "upper_back"],s:2,lo:12,hi:15,rt:"60–90 ث",rest:75,u:true,us:" لكل دراع",cue:"كوعك لازق في جنبك ومثني 90 درجة. لف دراعك لبره ببطء وارجع. وزن خفيف جدًا، ده بيحمي الكتف."},
+ {id:"cbcl",g:"Standing_Biceps_Cable_Curl",n:"Cable Curl",ar:"كيرل واقف بالكابل",m:["biceps"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,cue:"كوعك لازق في جنبك. ارفع المقبض لحد الكتف واعصر الباي ثانية، وانزل ببطء. من غير تمايل."},
+ {id:"conc",g:"Concentration_Curls",n:"Concentration Curl",ar:"كيرل تركيز بالدمبل",m:["biceps"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,u:true,us:" لكل دراع",cue:"اقعد وسند كوعك على فخدك. ارفع الدمبل واعصر الباي، وانزل ببطء لحد ما دراعك يتفرد."},
+ {id:"mbc",g:"Machine_Bicep_Curl",n:"Machine Biceps Curl",ar:"كيرل على الجهاز",m:["biceps"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,cue:"كوعك ثابت على الوسادة. اثني الدراع ببطء واعصر الباي، وارجع من غير ما ترميه."},
+ {id:"ohcc",g:"Overhead_Cable_Curl",n:"Overhead Cable Curl",ar:"كيرل فوق الراس بالكابل",m:["biceps"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,cue:"دراعاتك لجنب في مستوى الكتف. اثني كوعك ناحية راسك واعصر الباي، وارجع ببطء. بيشغل الباي في وضع المط."},
+ {id:"rcc",g:"Reverse_Cable_Curl",n:"Reverse Cable Curl",ar:"كيرل عكسي بالكابل",m:["biceps", "forearms"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"كفّك لتحت. اثني الكوع بدون ما تحرك كتفك. بيقوّي الساعد والعضلة اللي جنب الباي."},
+ {id:"hcc",g:"Cable_Hammer_Curls_-_Rope_Attachment",n:"Cable Hammer Curl",ar:"هامر كيرل بالكابل",m:["biceps", "forearms"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,cue:"امسك الحبل وكفّيك مواجهين بعض. اثني الكوع لحد الكتف وانزل ببطء، وكوعك لازق في جنبك."},
+ {id:"tpd",g:"Triceps_Pushdown_-_Rope_Attachment",n:"Rope Pushdown",ar:"ضغط لتحت تراي بالحبل",m:["triceps"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"كوعك لازق في جنبك. افرد دراعك لتحت وافتح الحبل في الآخر، وارجع ببطء. من غير ما تميل بجسمك."},
+ {id:"skull",g:"EZ-Bar_Skullcrusher",n:"EZ-Bar Skullcrusher",ar:"سكل كراشر بار EZ",m:["triceps"],s:2,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"نايم على بنش والبار فوق صدرك. نزّله ناحية جبهتك بثني الكوع بس، وادفع لفوق. وزن خفيف وكوعك ثابت."},
+ {id:"dbte",g:"Dumbbell_One-Arm_Triceps_Extension",n:"One-Arm Dumbbell Extension",ar:"فرد تراي دراع واحد بالدمبل",m:["triceps"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,u:true,us:" لكل دراع",cue:"الدمبل فوق راسك. نزّله ورا راسك بثني الكوع وارفعه لفوق. كوعك يفضل قريب من أذنك."},
+ {id:"mtri",g:"Machine_Triceps_Extension",n:"Machine Triceps Extension",ar:"فرد تراي على الجهاز",m:["triceps"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,cue:"كوعك ثابت على الوسادة. افرد دراعك بالكامل واعصر الترايسبس، وارجع ببطء."},
+ {id:"rgtp",g:"Reverse_Grip_Triceps_Pushdown",n:"Reverse-Grip Pushdown",ar:"ضغط لتحت تراي بقبضة عكسية",m:["triceps"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"كفّك لفوق. افرد دراعك لتحت وكوعك لازق في جنبك، وارجع ببطء. بيشغل الجزء الداخلي للترايسبس."},
+ {id:"tdip",g:"Dips_-_Triceps_Version",n:"Triceps Dips",ar:"متوازي للتراي",m:["triceps"],s:2,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"جسمك معتدل وكوعك لورا. انزل لحد ما كوعك يوصل 90 درجة وارفع. لو صعب خفّف بالجهاز المساعد."},
+ {id:"hsq",g:"Hack_Squat",n:"Hack Squat",ar:"هاك سكوات على الجهاز",m:["quads", "glutes"],s:3,lo:8,hi:12,rt:"2–3 دقائق",rest:150,leg:true,cue:"ضهرك لازق في الوسادة ورجليك بعرض الكتف. انزل لحد ما فخدك يوازي الأرض وادفع بكعبك. تمرين ممتاز للفخد الأمامي."},
+ {id:"dsq",g:"Dumbbell_Squat",n:"Dumbbell Squat",ar:"سكوات بالدمبل",m:["quads", "glutes"],s:3,lo:8,hi:12,rt:"2–3 دقائق",rest:150,leg:true,cue:"دمبل في كل إيد أو واحد قدام صدرك. صدرك مرفوع وانزل لحد ما فخدك يوازي الأرض، وقوم من كعبك."},
+ {id:"smsq",g:"Smith_Machine_Squat",n:"Smith Squat",ar:"سكوات على جهاز سميث",m:["quads", "glutes"],s:3,lo:8,hi:12,rt:"2–3 دقائق",rest:150,leg:true,cue:"رجليك شوية قدام البار. انزل بضهر مستقيم لحد ما فخدك يوازي الأرض وقوم. المسار ثابت فده أأمن لو لوحدك."},
+ {id:"spsq",g:"Split_Squat_with_Dumbbells",n:"Dumbbell Split Squat",ar:"سبليت سكوات بالدمبل",m:["quads", "glutes"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,leg:true,u:true,us:" لكل رجل",cue:"رجل قدام ورجل ورا بخطوة واسعة. انزل لتحت بضهر مستقيم والركبة الأمامية فوق الكعب، وقوم."},
+ {id:"dlng",g:"Dumbbell_Lunges",n:"Dumbbell Lunge",ar:"لانجز بالدمبل",m:["quads", "glutes"],s:2,lo:10,hi:12,rt:"دقيقتين",rest:120,leg:true,u:true,us:" لكل رجل",cue:"خطوة كبيرة لقدام وانزل لحد ما الركبتين 90 درجة، وارجع. الركبة الأمامية فوق الكعب."},
+ {id:"rlng",g:"Dumbbell_Rear_Lunge",n:"Dumbbell Reverse Lunge",ar:"لانجز خلفي بالدمبل",m:["quads", "glutes"],s:2,lo:10,hi:12,rt:"دقيقتين",rest:120,leg:true,u:true,us:" لكل رجل",cue:"اخطي لورا وانزل لحد ما الركبتين 90 درجة، وارجع. أريح على الركبة من اللانجز لقدام."},
+ {id:"slcurl",g:"Seated_Leg_Curl",n:"Seated Leg Curl",ar:"تني رجل قاعد على الجهاز",m:["hams"],s:3,lo:10,hi:12,rt:"90 ث",rest:90,leg:true,cue:"اقعد معتدل والوسادة فوق كعبك. اثني ركبتك لتحت واعصر الهامسترينج، وارجع ببطء. الجلوس بيشغلها بشكل أفضل."},
+ {id:"slext",g:"Single-Leg_Leg_Extension",n:"Single-Leg Extension",ar:"فرد رجل واحدة على الجهاز",m:["quads"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,leg:true,u:true,us:" لكل رجل",cue:"افرد رجل واحدة لفوق واعصر الفخد ثانية، وانزل ببطء. بتساوي الفرق بين الرجلين."},
+ {id:"nlp",g:"Narrow_Stance_Leg_Press",n:"Narrow-Stance Leg Press",ar:"ضغط رجل ضيق على الجهاز",m:["quads", "glutes"],s:3,lo:8,hi:12,rt:"2–3 دقائق",rest:150,leg:true,cue:"رجليك قريبين من بعض وعلى منتصف المنصة. انزل لحد ما ركبك 90 درجة وادفع بكعبك من غير ما ترفع حوضك."},
+ {id:"scalf",g:"Seated_Calf_Raise",n:"Seated Calf Raise",ar:"سمانة قاعد على الجهاز",m:["calves"],s:3,lo:10,hi:15,rt:"60–90 ث",rest:75,leg:true,cue:"انزل بالكعب لتحت لحد ما تحس بمط، وارفع لأعلى مشط وقف ثانية. الجلوس بيشغّل عضلة السمانة العميقة."},
+ {id:"lpcalf",g:"Calf_Press_On_The_Leg_Press_Machine",n:"Leg Press Calf Raise",ar:"سمانة على جهاز ضغط الرجل",m:["calves"],s:3,lo:10,hi:15,rt:"60–90 ث",rest:75,leg:true,cue:"مشط رجليك على حرف المنصة ورجليك مفرودة. ادفع بالمشط لفوق وقف ثانية وارجع لأقصى مط."},
+ {id:"kick",g:"One-Legged_Cable_Kickback",n:"Cable Glute Kickback",ar:"كيك باك جلوتس بالكابل",m:["glutes", "hams"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,leg:true,u:true,us:" لكل رجل",cue:"الحبل في كعبك. ادفع رجلك لورا واعصر المؤخرة من غير ما تقوّس ضهرك، وارجع ببطء."},
+ {id:"addm",g:"Thigh_Adductor",n:"Hip Adduction Machine",ar:"جهاز تجميع الفخدين",m:["quads", "glutes"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,leg:true,cue:"اقعد معتدل وضم رجليك ببطء واعصر الفخد الداخلي، وافتح براحة. تمرين مكمّل لجهاز الإبعاد."},
+ {id:"pthru",g:"Pull_Through",n:"Cable Pull-Through",ar:"بول ثرو بالكابل (حوض)",m:["glutes", "hams"],s:3,lo:10,hi:15,rt:"60–90 ث",rest:75,leg:true,cue:"ضهرك لقدام والكابل بين رجليك. ميّل من الحوض لورا والضهر مستقيم، وارجع واعصر المؤخرة. ممتاز لتعلّم حركة الحوض."},
+ {id:"hlr",g:"Hanging_Leg_Raise",n:"Hanging Leg Raise",ar:"رفع رجلين من التعليق",m:["abs"],s:3,lo:8,hi:15,rt:"60 ث",rest:60,cue:"علّق نفسك وارفع رجليك لقدام لحد ما يوازوا الأرض أو أعلى، وانزل ببطء. من غير تمايل. لو صعب اثني ركبتك."},
+ {id:"lyr",g:"Flat_Bench_Lying_Leg_Raise",n:"Lying Leg Raise",ar:"رفع رجلين نايم على البنش",m:["abs"],s:3,lo:10,hi:15,rt:"60 ث",rest:60,cue:"نايم وإيديك ماسكة البنش. ارفع رجليك لحد ما يبقوا رأسي وانزل ببطء من غير ما ضهرك يتقوس."},
+ {id:"abm",g:"Ab_Crunch_Machine",n:"Ab Crunch Machine",ar:"كرنش على الجهاز",m:["abs"],s:3,lo:10,hi:15,rt:"60 ث",rest:60,cue:"اكبس بالبطن، مش بالدراعات، وقف ثانية في الآخر وارجع ببطء. نفّس وانت بتكرنش."},
+ {id:"rcr",g:"Cable_Reverse_Crunch",n:"Cable Reverse Crunch",ar:"كرنش عكسي بالكابل",m:["abs"],s:3,lo:10,hi:15,rt:"60 ث",rest:60,cue:"نايم وحبل الكابل في رجليك. اسحب ركبتك ناحية صدرك وارفع الحوض شوية، وارجع ببطء."},
+ {id:"wch",g:"Standing_Cable_Wood_Chop",n:"Cable Wood Chop",ar:"وود تشوب بالكابل",m:["abs"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,u:true,us:" لكل جنب",cue:"لف جسمك قطري من فوق لتحت وكأنك بتقطع بفاس، والحركة من الجذع مش من الدراعات. كرر ناحية وبعدين التانية."}
 ];
 XLIB.forEach(function(x){ var e=Object.assign({s:3,rt:"60–90 ث",rest:75,q:x.n+" form"},x); delete e.g; delete e.ar; delete e.one; if(x.g){ var b="assets/lib/"+x.g; e.imgs=x.one?[b+"-0.webp"]:[b+"-0.webp",b+"-1.webp"]; } LIB[e.id]=e; AR[e.id]=x.ar; });
 
@@ -2905,7 +2981,7 @@ function mkRest(type,i,n){
   var note=type==="cardio"?"كارديو خفيف 25–30 دقيقة بسرعة مريحة، بيحسّن لياقتك واستشفاءك من غير ما يخصم من تمرينك.":b.note;
   return {id:"r"+n+"_"+i,name:b.name,wd:WDS[i][0],dow:WDS[i][1],rest:true,note:note,ex:b.ex};
 }
-function buildDays(n){ if(typeof S!=="undefined" && S && S.mine && S.mine.days) return mineDays(); return applyOverride(buildDays0(n)); } /* KFIT-PE */
+function buildDays(n){ if(typeof S!=="undefined" && S && S.mine && S.mine.days) return applyUSwap(mineDays()); return applyUSwap(applyOverride(buildDays0(n))); } /* KFIT-PE */
 /* KFIT-COACHX: coach code can carry a custom exercise (name, muscles, video link, image links / library id) */
 var CX_URL=/^https?:\/\/[^\s"'<>]{4,300}$/;
 function cxOk(x){
@@ -3381,6 +3457,115 @@ function closeExModal(restore){
 }
 
 
+/* KFIT-SWAP: تبديل التمرين من جوه التطبيق. بدائل بنفس الحركة والعضلة، بالأداة اللي تناسبك */
+var XMS="fdbp:hpf:db mcp:hpf:mc ccp:hpf:cb xdbp:hpf:db xpush:hpf:bw xpushw:hpf:bw xpushc:hpf:bw xipush:hpf:bw "+
+"icp:hpi:db imcp:hpi:mc icc:hpi:cb smicp:hpi:sm xpushf:hpf:bw ldcp:hpd:mc cdips:hpd:bw dipm:hpd:mc "+
+"pecdeck:fly:mc dfly:fly:db ccx:fly:cb hilo:fly:cb incfly:fly:cb dpv:fly:db "+
+"pullup:vpu:bw wgpd:vpu:cb cgpd:vpu:cb uhpd:vpu:cb khpr:vpu:cb salp:vpu:cb sapd:latiso:cb "+
+"tbar:hrow:br wgsr:hrow:cb srow:hrow:cb lirow:hrow:mc ltbr:hrow:mc sorow:hrow:cb xirow:hrow:bw xbor:hrow:db lhrow:hrow:mc "+
+"rpd:rdel:mc crdf:rdel:cb rdr:rdel:db fpull:rdel:cb xrot:rdel:cb dbsp:vpr:db msp:vpr:mc smsp:vpr:sm "+
+"dlr:lat:db salr:lat:cb sdlr:lat:db cslr:lat:cb sspd:tpd:cb sapush:tpd:cb tpd:tpd:cb rgtp:tpd:cb "+
+"ssoh:toh:cb skull:toh:br dbte:toh:db mtri:toh:mc tdip:tdip:bw xbdip:tdip:bw "+
+"incurl:curl:db preacher:curl:mc cbcl:curl:cb conc:curl:db mbc:curl:mc ohcc:curl:cb hammer:hcurl:db hcc:hcurl:cb rcc:hcurl:cb "+
+"shrug:shrug:cb dshrug:shrug:db wrist:wrist:cb "+
+"legpress:squat:mc nlp:squat:mc hsq:squat:mc dsq:squat:db smsq:squat:sm xbsq:squat:bw xgob:squat:db "+
+"spsq:lunge:db dlng:lunge:db rlng:lunge:db xlunge:lunge:bw xdlg:lunge:db xsplit:lunge:bw xstep:lunge:bw xjsq:plyo:bw xktj:plyo:bw "+
+"legext:legext:mc slext:legext:mc dbrdl:hinge:db pthru:hinge:cb hipthrust:bridge:br xbridge:bridge:bw xsbridge:bridge:bw "+
+"hyper:bext:mc xsuper:bext:bw birddog:bext:bw legcurl:lcurl:mc slcurl:lcurl:mc "+
+"calf:calf:mc scalf:calf:mc lpcalf:calf:mc xrope:calf:bw abduct:glis:mc kick:glis:cb addm:addm:mc "+
+"ccrunch:crunch:cb xcrunch:crunch:bw abm:crunch:mc rcr:crunch:cb xrcrunch:crunch:bw hlr:lraise:bw lyr:lraise:bw "+
+"xplank:plank:bw xsplank:splank:bw pallof:arot:cb wch:arot:cb xmc:dyn:bw xflut:dyn:bw xairb:dyn:bw";
+var XM={}; XMS.split(" ").forEach(function(t){ var p=t.split(":"); XM[p[0]]=[p[1],p[2]]; });
+var XMHOME={}; ["birddog","xdbp","xpush","xpushw","xpushc","xipush","xpushf","xirow","xbor","xbdip","xgob","xbsq","xlunge","xdlg","xsplit","xstep","xjsq","xktj","xbridge","xsbridge","xsuper","xrope","xcrunch","xrcrunch","xplank","xsplank","xmc","xflut","xairb"].forEach(function(i){ XMHOME[i]=1; });
+var ALTX={xbdip:["xpushc"],hlr:["xrcrunch"],lyr:["xrcrunch"]};
+var EQN={bw:"بدون أدوات",db:"دمبل",cb:"كابل",mc:"جهاز",sm:"سميث",br:"بار"};
+var EQO={cb:1,mc:2,db:3,sm:4,br:5,bw:6};
+var EQW={cb:"شد مستمر على العضلة طول الحركة.",mc:"الجهاز بيثبّت الحركة وأسهل في التحكم.",db:"مدى حركة أطول وبيشغّل عضلات التثبيت.",sm:"مسار ثابت، أسهل من الحديد الحر.",br:"حديد حر، تقدر تشيل أوزان أعلى.",bw:"من غير أدوات، تنفع في البيت أو لو الجهاز مشغول."};
+var PATNO={xrope:"مفيش حاجة في التطبيق بدل نط الحبل من غير أدوات. لو مفيش حبل، ارفع كعبك على درجة سلم من غير وزن، 3 مجموعات لحد التعب.",
+ wrist:"مفيش تمرين تاني بنفس الحركة. لو الكابل مش متاح، اتخطى التمرين ده النهارده، ومش هيأثر على باقي البرنامج.",
+ addm:"ده تمرين الفخذ الداخلي وملوش بديل في التطبيق. لو الجهاز مش متاح، اتخطاه النهارده.",
+ latiso:"التمرين ده بيعزل اللات بدراع مفرودة وملوش بديل بنفس الشكل. لو الكابل مش متاح، اتخطاه واعمل سحب لتحت من بدائل «نفس العضلة».",
+ splank:"البلانك الجانبي ليه شكل واحد. لو صعب عليك قصّر المدة، ولو بتوجعك الكتف اتخطاه."};
+function swIsHome(id){ return !!XMHOME[id]; }
+function swNote(e,id){
+  var me=XM[e.id], x=XM[id], L=LIB[id], t=[];
+  if(me && x && me[1]===x[1]) t.push("نفس الأداة بشكل مختلف.");
+  else if(x) t.push(EQW[x[1]]);
+  if(L && e.m && L.m && L.m[0]!==e.m[0]) t.push("بيركّز أكتر على "+(MN[L.m[0]]||"")+".");
+  return t.join(" ");
+}
+function swAlts(e,day){
+  var me=XM[e.id], inDay={}; day.ex.forEach(function(x){ inDay[x.id]=1; });
+  var home=swIsHome(e.id), same=[], mus=[];
+  Object.keys(XM).forEach(function(id){
+    if(id===e.id || inDay[id] || !LIB[id] || !LIB[id].lo) return;
+    if(S.prefs.legSafe && LIB[id].leg) return;
+    if(home && !swIsHome(id)) return;
+    if(!home && swIsHome(id) && XM[id][1]==="db") return;
+    var x=XM[id];
+    if(me && x[0]===me[0]) same.push(id);
+    else if(LIB[id].m && e.m && LIB[id].m[0]===e.m[0] && !(me && x[0]===me[0])) mus.push(id);
+  });
+  var meq=me?me[1]:"", ord=function(a,b){ var A=XM[a][1]===meq?0:EQO[XM[a][1]], B=XM[b][1]===meq?0:EQO[XM[b][1]]; return A-B; };
+  same.sort(ord); mus.sort(ord);
+  (ALTX[e.id]||[]).forEach(function(id){ if(!inDay[id] && LIB[id] && mus.indexOf(id)<0 && same.indexOf(id)<0) mus.unshift(id); });
+  return {same:same, mus:mus.slice(0,4), pat:me?me[0]:""};
+}
+function swRow(e,id,o,rel){
+  var L=LIB[id], x=XM[id]||["",""];
+  return '<div class="sw-r"><div class="sw-t"><b>'+esc(exName(id))+'</b><span class="sw-eq">'+(EQN[x[1]]||"")+'</span></div>'+
+    '<div class="sw-s">'+e.s+' × '+(L.rp||(L.lo+'–'+L.hi))+(L.u?(L.us||' لكل دراع'):'')+' · '+(L.m||[]).map(function(k){ return MN[k]; }).join("، ")+'</div>'+
+    '<div class="sw-n">'+(rel?"حركة مختلفة لنفس العضلة. ":"")+swNote(e,id)+'</div>'+
+    '<button type="button" class="btn sw-go" data-sw="pick" data-o="'+o+'" data-to="'+id+'">استخدم ده بدل التمرين</button></div>';
+}
+function swOpen(exId,trig){
+  var day=DAYS[dayIdx]; if(!day||!day.ex) return;
+  var e=null; day.ex.forEach(function(x){ if(x.id===exId) e=x; }); if(!e) return;
+  var o=e.swapOf||e.id, r=swAlts(e,day), h="";
+  var drafted=false; try{ var dr=(S.draft[day.id]||{})[e.id]; drafted=!!(dr&&dr.some(function(z){ return z.d; })); }catch(er){}
+  h+='<h2 id="exmodal-title">بدّل «'+esc(exName(e.id))+'»</h2><p>اختار تمرين بنفس الحركة والعضلة. عدد المجموعات بيفضل زي ما هو ('+e.s+').</p>';
+  if(drafted) h+='<div class="banner">انت سجّلت مجموعات في التمرين ده النهارده. التبديل مش هينقلها للتمرين الجديد.</div>';
+  if(r.same.length){ h+='<div class="sw-h">بدائل بنفس الحركة</div>'+r.same.map(function(id){ return swRow(e,id,o,false); }).join(""); }
+  else { h+='<div class="sw-no"><b>مفيش بديل بنفس الحركة والأداة.</b><br>'+esc(PATNO[e.id]||PATNO[r.pat]||"لو الأداة مش متاحة النهارده، خفّف الوزن أو اتخطى التمرين ده وكمّل باقي البرنامج. متعوّضوش بتمرين لعضلة تانية علشان حجم التمرين ما يتلخبطش.")+'</div>'; }
+  if(r.mus.length){ h+='<div class="sw-h">لنفس العضلة بحركة تانية</div>'+r.mus.map(function(id){ return swRow(e,id,o,true); }).join(""); }
+  if(e.swapOf){ h+='<button type="button" class="btn ghost sw-back" data-sw="back" data-o="'+o+'">رجّع التمرين الأصلي</button>'; }
+  h+='<a class="sw-wa" href="'+waLink('أهلًا كريم، أنا '+((S.profile.name||'').trim()||'متدرب')+'. محتاج بديل لتمرين «'+(AR[e.id]||e.n)+'» في يوم '+day.name+'. السبب: ')+'" target="_blank" rel="noopener noreferrer">لسه محتاج حاجة تانية؟ كلّم كريم</a>';
+  closeExModal(false); exModalFocus=trig||document.activeElement;
+  var modal=document.createElement("div"); modal.id="exmodal"; modal.className="exmodal"; modal.setAttribute("role","dialog"); modal.setAttribute("aria-modal","true"); modal.setAttribute("aria-labelledby","exmodal-title");
+  modal.innerHTML='<div class="exmodal-box swbox"><button type="button" class="exmodal-close" data-act="exmodal-close" aria-label="إغلاق">×</button>'+h+'</div>';
+  document.body.appendChild(modal); document.body.classList.add("exmodal-open");
+  var c=modal.querySelector(".exmodal-close"); if(c) c.focus();
+}
+function swDo(o,to){
+  var day=DAYS[dayIdx]; if(!day) return;
+  var u=Object.assign({},S.uswap||{}), m=Object.assign({},u[day.id]||{});
+  if(to) m[o]=to; else delete m[o];
+  if(Object.keys(m).length) u[day.id]=m; else delete u[day.id];
+  S.uswap=Object.keys(u).length?u:null;
+  persist();
+  var did=day.id; initDay(); for(var i=0;i<DAYS.length;i++){ if(DAYS[i].id===did){ dayIdx=i; break; } }
+  closeExModal(false); renderAll(); toast(to?"اتبدّل التمرين":"رجع التمرين الأصلي");
+}
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest&&ev.target.closest("[data-sw]"); if(!b) return;
+  var k=b.getAttribute("data-sw");
+  if(k==="open") swOpen(b.getAttribute("data-ex"),b);
+  else if(k==="pick") swDo(b.getAttribute("data-o"),b.getAttribute("data-to"));
+  else if(k==="back") swDo(b.getAttribute("data-o"),"");
+});
+function applyUSwap(days){
+  var u=(typeof S!=="undefined"&&S)?S.uswap:null; if(!u) return days;
+  return days.map(function(d){
+    var m=u[d.id]; if(!m||d.rest||!d.ex) return d;
+    var has={}; d.ex.forEach(function(e){ has[e.id]=1; });
+    return Object.assign({},d,{ex:d.ex.map(function(e){
+      var n=m[e.id]; if(n && !has[n] && LIB[n] && LIB[n].lo){ var ne=Object.assign({},LIB[n],{s:e.s}); delete ne.tag; if(e.cn) ne.cn=e.cn; ne.swapOf=e.id; return ne; }
+      return e;
+    })});
+  });
+}
+
+
 /* ---- click / Escape handling for the new pictures and the modal (independent of the app's own click handler) ---- */
 document.addEventListener("click",function(ev){
   var t=ev.target; if(!t || !t.closest) return;
@@ -3533,7 +3718,7 @@ function renderTrain(){
       '<p class="cue">'+e.cue+'</p>'+cnoteHtml(e)+(e.warn?'<div class="banner">'+e.warn+'</div>':'')+(up?'<div class="upbadge"><span class="ua">↑</span><span>جاهز تزوّد الوزن: جرّب <b>'+nextW(e,last)+' kg</b></span></div>':'')+lastHtml+
       '<div class="sets"><div class="set set-h" aria-hidden="true"><span></span><span>الوزن (kg)</span><span></span><span>التكرار</span><span></span></div>'+rows+'</div>'+
       '<div class="acts">'+'<a class="demo" href="'+ytHref(e)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#EA4A25"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>شاهد على يوتيوب</span></a>'+
-      '<a class="reqbtn" href="'+waLink('أهلًا كريم، أنا '+((S.profile.name||'').trim()||'متدرب')+'. عايز أبدّل تمرين «'+(AR[e.id]||e.n)+'» في يوم '+day.name+' (برنامج '+(S.plan||3)+' أيام). السبب: ')+'" target="_blank" rel="noopener noreferrer">بدّل التمرين</a>'+
+      '<button type="button" class="reqbtn" data-sw="open" data-ex="'+e.id+'">بدّل التمرين</button>'+
       '</div>'+
     '</article>');
   });
@@ -5650,41 +5835,48 @@ function smRing(n,total,big,sub){
 }
 function smTile(ico,l,v,c){ return '<div class="sm-k" style="--c:'+c+'"><span class="sm-ki">'+ico+'</span><b dir="ltr">'+v+'</b><small>'+l+'</small></div>'; }
 function smHead(ico,t,s){ return '<div class="bd-h"><span class="fx-ti" style="color:#FF7A3F;background:rgba(255,122,63,.14)">'+ico+'</span><div><h2>'+t+'</h2><p>'+s+'</p></div></div>'; }
+var SMW=0, SMMO=0; /* KFIT-SM-NAV: كام أسبوع/شهر ورا (0 = الحالي) */
+function smMaxW(){ var fs=firstSessionDate(); if(!fs) return 0; return Math.max(0,Math.floor(diffD(weekStartKey(todayKey()),weekStartKey(fs))/7)); }
+function smMaxM(){ var fs=firstSessionDate(); if(!fs) return 0; var a=pk(todayKey()), b=pk(fs); return Math.max(0,(a.getFullYear()-b.getFullYear())*12+a.getMonth()-b.getMonth()); }
+function smYM(){ var d=pk(todayKey()); d=new Date(d.getFullYear(),d.getMonth()-SMMO,1); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2); }
+function wkGood(ws){ var tk=todayKey(), n=0; for(var i=0;i<7;i++){ var k=addD(ws,i); if(k<=tk && goodDay(k)) n++; } return n; }
+function smNav(kind){ var off=kind==="m"?SMMO:SMW, mx=kind==="m"?smMaxM():smMaxW(); if(mx<=0) return ""; var w=kind==="m"?"الشهر":"الأسبوع";
+  return '<div class="sm-nv"><button type="button" data-act="smn" data-d="1"'+(off>=mx?' disabled':'')+'>▶ '+w+' اللي فات</button><button type="button" data-act="smn" data-d="-1"'+(off<=0?' disabled':'')+'>'+w+' الجاي ◀</button></div>'; }
 function smWeek(){
-  var tk=todayKey(), ws=weekStartKey(tk), wd=weekTrainCount(ws), sets=weekSets(ws), vol=smWeekVol(ws), prs=weekPRs(ws);
+  var tk=todayKey(), cur=SMW===0, ws=addD(weekStartKey(tk),-7*SMW), wd=weekTrainCount(ws), sets=weekSets(ws), vol=smWeekVol(ws), prs=weekPRs(ws);
   var pct=Math.min(100,Math.round(wd/TARGET*100)), full=wd>=TARGET;
   var rng=pk(ws).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})+" – "+pk(addD(ws,6)).toLocaleDateString("ar-EG",{day:"numeric",month:"long"});
-  var h='<div class="fx">'+smHead(BDI.chart,"ملخص الأسبوع",rng);
+  var h='<div class="fx">'+smHead(BDI.chart,cur?"ملخص الأسبوع":"ملخص أسبوع فات",rng)+smNav("w");
   h+='<div class="sm-ks">'+smTile(SMI.dumb,"التمارين",wd,"#FF9A3C")+smTile(SMI.layers,"المجموعات",sets,"#4FA8FF")+smTile(SMI.bars,"حجم التدريب (طن)",r1(vol/1000),"#A78BFA")+
-    smTile(SMI.target,"الالتزام",pct+"%","#3DDC97")+smTile(SMI.trophy,"أرقام قياسية",prs,"#F0BE3C")+smTile(FXI.flame,"أيام متتالية",curStreak(),"#FF6B4A")+'</div>';
-  h+='<section class="fx-card sm-ch'+(full?' gold':'')+'">'+smRing(wd,TARGET,wd+'/'+TARGET,'تمارين')+'<div><h2>تحدي الأسبوع</h2><p class="sub">'+(full?'كملت تحدي الأسبوع! إنت فعلًا وحش.':'خلّص '+TARGET+' تمارين الأسبوع ده. فاضل '+(TARGET-wd)+'.')+'</p></div></section>';
+    smTile(SMI.target,"الالتزام",pct+"%","#3DDC97")+smTile(SMI.trophy,"أرقام قياسية",prs,"#F0BE3C")+(cur?smTile(FXI.flame,"أيام متتالية",curStreak(),"#FF6B4A"):smTile(FXI.flame,"أيام جيدة",wkGood(ws),"#FF6B4A"))+'</div>';
+  h+='<section class="fx-card sm-ch'+(full?' gold':'')+'">'+smRing(wd,TARGET,wd+'/'+TARGET,'تمارين')+'<div><h2>تحدي الأسبوع</h2><p class="sub">'+(full?'كملت تحدي الأسبوع! إنت فعلًا وحش.':(cur?'خلّص '+TARGET+' تمارين الأسبوع ده. فاضل '+(TARGET-wd)+'.':'خلّصت '+wd+' من '+TARGET+' تمارين في الأسبوع ده.'))+'</p></div></section>';
   h+='<section class="fx-card"><div class="fx-lh"><h2>أيام التمرين خلال الأسبوع</h2><span class="bd-ico">'+SMI.calc+'</span></div>'+weekGrid(ws)+'</section>';
   var ks=wKeys().filter(function(k){ return k>=addD(tk,-28); });
-  if(ks.length>=2) h+='<section class="fx-card"><div class="fx-lh"><h2>تطور الوزن</h2><span class="bd-ico">'+BDI.chart+'</span></div>'+weightChart()+'<button type="button" class="sm-lnk" data-act="view" data-v="body">تفاصيل الوزن'+FXI.chev+'</button></section>';
+  if(cur&&ks.length>=2) h+='<section class="fx-card"><div class="fx-lh"><h2>تطور الوزن</h2><span class="bd-ico">'+BDI.chart+'</span></div>'+weightChart()+'<button type="button" class="sm-lnk" data-act="view" data-v="body">تفاصيل الوزن'+FXI.chev+'</button></section>';
   var cnt={weigh:0,protein:0,water:0,prayer:0,sleep:0}, days=0;
   for(var i=0;i<7;i++){ var k=addD(ws,i); if(k>tk) break; days++; dayInfo(k).tasks.forEach(function(t){ if(t.done && cnt[t.id]!==undefined) cnt[t.id]++; }); }
   var hb=[[SMI.drop,"ميه","water","#4FA8FF"],[FXI.fork,"بروتين","protein","#F0BE3C"],[FXI.moon,"الصلاة","prayer","#A78BFA"],[BDI.scale,"وزن الصبح","weigh","#4FD1C5"]].filter(function(x){ return x[2]!=="prayer" || faithOn(); });
-  h+='<section class="fx-card"><div class="fx-lh"><h2>عاداتك هذا الأسبوع</h2><span class="bd-sd">'+(days===1?"أول يوم":days+" أيام")+'</span></div><div class="sm-hb">'+hb.map(function(x){ return '<button type="button" class="sm-h" data-act="view" data-v="home" style="--c:'+x[3]+'"><span>'+x[0]+'</span><b dir="ltr">'+cnt[x[2]]+'/'+days+'</b><small>'+x[1]+'</small></button>'; }).join("")+'</div></section>';
+  h+='<section class="fx-card"><div class="fx-lh"><h2>'+(cur?"عاداتك هذا الأسبوع":"عاداتك في الأسبوع ده")+'</h2><span class="bd-sd">'+(days===1?"أول يوم":days+" أيام")+'</span></div><div class="sm-hb">'+hb.map(function(x){ return '<button type="button" class="sm-h" data-act="view" data-v="home" style="--c:'+x[3]+'"><span>'+x[0]+'</span><b dir="ltr">'+cnt[x[2]]+'/'+days+'</b><small>'+x[1]+'</small></button>'; }).join("")+'</div></section>';
   h+='<section class="fx-card"><div class="fx-lh"><h2>ملخص أسبوعك كصورة</h2><span class="bd-ico">'+BDI.imgs+'</span></div><p class="sub">مقاس ستوري (1080×1920). الصورة بتحمل اسم الدفتر وحسابك @'+CONTACT.ig+'.</p>'+
     smBg()+'<img class="shareimg" id="shareimg" alt="معاينة ملخص الأسبوع" width="300" height="533">'+
     '<label class="chk2"><input type="checkbox" id="s-n"'+(S.share.showName!==false?' checked':'')+'> أظهر اسمي في الصورة</label>'+
     '<label class="chk2"><input type="checkbox" id="s-w"'+(S.share.weight?' checked':'')+'> أظهر وزني في الصورة</label>'+
     '<div class="sm-btns"><button type="button" class="fx-addb" data-act="dlimg"><span>'+SMI.down+'</span>نزّل الصورة</button><button type="button" class="sm-gh" data-act="shareimg"><span>'+SMI.share+'</span>مشاركة</button></div>'+
-    '<button type="button" class="sm-gh wide" data-act="cmshare" data-k="week"><span>'+SMI.users+'</span>شارك في مجتمع الأبطال</button>'+
+    (cur?'<button type="button" class="sm-gh wide" data-act="cmshare" data-k="week"><span>'+SMI.users+'</span>شارك في مجتمع الأبطال</button>':'')+
     '<p class="sub">لو التنزيل مش متاح في المتصفح بتاعك، اضغط على الصورة مطوّلًا واحفظها.</p></section></div>';
   return h;
 }
 function smMonth(){
-  var tk=todayKey(), ym=tk.slice(0,7), m=monthStats(ym), d=pk(tk), good=0;
+  var tk=todayKey(), ym=smYM(), cur=SMMO===0, m=monthStats(ym), d=cur?pk(tk):new Date(+ym.slice(0,4),+ym.slice(5,7),0), good=0;
   for(var i=1;i<=d.getDate();i++){ if(goodDay(ym+"-"+(i<10?"0":"")+i)) good++; }
-  var h='<div class="fx">'+smHead(SMI.calc,"تقرير الشهر",d.toLocaleDateString("ar-EG",{month:"long",year:"numeric"}));
-  h+='<section class="fx-card sm-ch">'+smRing(m.sessions,TARGET*Math.ceil(d.getDate()/7),String(m.sessions),'تمرين')+'<div><h2>أنجزت '+m.sessions+' تمرين</h2><p class="sub">'+(m.sessions?'التزامك لحد دلوقتي '+m.pct+'%. كمّل بنفس الثبات.':'ابدأ أول تمرين في الشهر ده وهتتحرك الأرقام.')+'</p></div></section>';
+  var h='<div class="fx">'+smHead(SMI.calc,cur?"تقرير الشهر":"تقرير شهر فات",d.toLocaleDateString("ar-EG",{month:"long",year:"numeric"}))+smNav("m");
+  h+='<section class="fx-card sm-ch">'+smRing(m.sessions,TARGET*Math.ceil(d.getDate()/7),String(m.sessions),'تمرين')+'<div><h2>أنجزت '+m.sessions+' تمرين</h2><p class="sub">'+(m.sessions?(cur?'التزامك لحد دلوقتي '+m.pct+'%. كمّل بنفس الثبات.':'التزامك في الشهر ده '+m.pct+'%.'):'ابدأ أول تمرين في الشهر ده وهتتحرك الأرقام.')+'</p></div></section>';
   h+='<div class="sm-ks">'+smTile(SMI.dumb,"تمارين",m.sessions,"#FF9A3C")+smTile(SMI.layers,"مجموعات",m.sets,"#4FA8FF")+smTile(SMI.bars,"حجم التدريب (طن)",r1(m.vol/1000),"#A78BFA")+
     smTile(SMI.target,"الالتزام",m.pct+"%","#3DDC97")+smTile(SMI.trophy,"أرقام قياسية",m.prs,"#F0BE3C")+smTile(FXI.flame,"أيام جيدة",good,"#FF6B4A")+'</div>';
-  h+='<section class="fx-card"><div class="fx-lh"><h2>ملخص الشهر كصورة</h2><span class="bd-ico">'+BDI.imgs+'</span></div><p class="sub">أرقام الشهر لحد النهارده بمقاس ستوري.</p>'+
+  h+='<section class="fx-card"><div class="fx-lh"><h2>ملخص الشهر كصورة</h2><span class="bd-ico">'+BDI.imgs+'</span></div><p class="sub">'+(cur?'أرقام الشهر لحد النهارده':'أرقام الشهر ده')+' بمقاس ستوري.</p>'+
     smBg()+'<img class="shareimg" id="monthimg" alt="معاينة ملخص الشهر" width="300" height="533">'+
     '<div class="sm-btns"><button type="button" class="fx-addb" data-act="dlmonth"><span>'+SMI.down+'</span>نزّل الصورة</button><button type="button" class="sm-gh" data-act="sharemonth"><span>'+SMI.share+'</span>مشاركة</button></div>'+
-    '<button type="button" class="sm-gh wide" data-act="cmshare" data-k="month"><span>'+SMI.users+'</span>شارك في مجتمع الأبطال</button></section></div>';
+    (cur?'<button type="button" class="sm-gh wide" data-act="cmshare" data-k="month"><span>'+SMI.users+'</span>شارك في مجتمع الأبطال</button>':'')+'</section></div>';
   return h;
 }
 function smAch(){
@@ -5770,7 +5962,7 @@ document.addEventListener("click", function(ev){
   else if(a==="castoff"){ S.prefs.legSafe=false; persist(); renderAll(); toast("اتقفل وضع الجبس"); }
   else if(a==="dlimg"){
     if(!shareCanvas){ toast("استنى الصورة تجهز"); return; }
-    shareCanvas.toBlob(function(bl){ if(!bl){ toast("حصلت مشكلة في الصورة"); return; } saveFile("ملخص-الأسبوع-"+weekStartKey(todayKey())+".png",bl,"اتنزّلت الصورة"); },"image/png");
+    shareCanvas.toBlob(function(bl){ if(!bl){ toast("حصلت مشكلة في الصورة"); return; } saveFile("ملخص-الأسبوع-"+addD(weekStartKey(todayKey()),-7*SMW)+".png",bl,"اتنزّلت الصورة"); },"image/png");
   }
   else if(a==="restoretext"){ var rt = $("rtext"); tryRestore(rt ? rt.value : ""); }
   else if(a==="restorecancel"){ pendingRestore = null; restoreMsg = ""; renderAll(); }
@@ -6040,7 +6232,8 @@ document.addEventListener("click", function(ev){
   else if(a==="bt"){ S.prefs.bt=b.getAttribute("data-v"); bdConf=null; persist(); renderAll(); window.scrollTo(0,0); }
   else if(a==="bdall"){ bdAll=!bdAll; renderAll(); }
   else if(a==="phdel1"){ var pd=b.getAttribute("data-d"); if(bdConf===pd){ S.photos=S.photos.filter(function(x){ return pid(x)!==pd; }); bdConf=null; persist(); toast("اتحذفت الصورة"); } else { bdConf=pd; } renderAll(); }
-  else if(a==="sm"){ S.prefs.sm=b.getAttribute("data-v"); persist(); renderAll(); window.scrollTo(0,0); }
+  else if(a==="sm"){ SMW=0; SMMO=0; S.prefs.sm=b.getAttribute("data-v"); persist(); renderAll(); window.scrollTo(0,0); }
+  else if(a==="smn"){ var __sd=+b.getAttribute("data-d")||0; if(S.prefs.sm==="m") SMMO=Math.max(0,Math.min(smMaxM(),SMMO+__sd)); else SMW=Math.max(0,Math.min(smMaxW(),SMW+__sd)); renderAll(); }
   else if(a==="sbg"){ S.share.bg=b.getAttribute("data-v"); persist(); renderAll(); if(document.getElementById("qtm")) qtPaint(); }
   else if(a==="lgopen"){ var li=+b.getAttribute("data-id"); lgOpen[li]=!lgOpen[li]; if(!lgOpen[li] && pendingDel===li) pendingDel=null; renderAll(); }
   else if(a==="lf"){ S.prefs.lf=b.getAttribute("data-v"); persist(); renderAll(); }
@@ -6074,7 +6267,7 @@ document.addEventListener("click", function(ev){
     if(!S.meals[dk1].length) delete S.meals[dk1];
     persist(); renderAll(); }
   }
-  else if(a==="shareimg"){ if(shareCanvas) shareOut(shareCanvas,"ملخص-الأسبوع-"+weekStartKey(k)+".png"); else toast("استنى الصورة تجهز"); }
+  else if(a==="shareimg"){ if(shareCanvas) shareOut(shareCanvas,"ملخص-الأسبوع-"+addD(weekStartKey(todayKey()),-7*SMW)+".png"); else toast("استنى الصورة تجهز"); }
   else if(a==="sharebadge"){ var bl=badgesList()[+b.getAttribute("data-i")]; if(bl) withFonts(function(){ shareOut(drawBadge(bl),"إنجاز-"+k+".png"); }); }
   else if(a==="check"){ var bs=$("bism"); if(bs) bs.remove(); }
 });
@@ -6182,21 +6375,21 @@ function monthStats(ym){
     o.sessions++; o.days[s.date]=1; if(s.pr) o.prs+=s.pr.length;
     Object.keys(s.sets||{}).forEach(function(e){ s.sets[e].forEach(function(z){ o.sets++; o.vol+=(z.w||0)*(z.r||0); }); });
   });
-  var t=pk(todayKey()), elapsed=Math.ceil(t.getDate()/7);
+  var t=pk(todayKey()), cm=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2), elapsed=ym===cm?Math.ceil(t.getDate()/7):Math.ceil(new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate()/7);
   o.pct=Math.min(100,Math.round(o.sessions/(TARGET*elapsed)*100));
   return o;
 }
 function drawMonth(){
   var W=1080,H=1920,c=document.createElement("canvas"); c.width=W; c.height=H;
-  var x=c.getContext("2d"), tk=todayKey(), ym=tk.slice(0,7), m=monthStats(ym), PAD=80, R=W-PAD;
+  var x=c.getContext("2d"), tk=todayKey(), ym=smYM(), m=monthStats(ym), PAD=80, R=W-PAD;
   x.fillStyle=CV.BG; x.fillRect(0,0,W,H);
   cvText(x,"إنجاز الشهر",R,150,"800 56px "+CV.AR,CV.AC);
-  cvText(x,pk(tk).toLocaleDateString("ar-EG",{month:"long",year:"numeric"}),R,218,"600 42px "+CV.AR,CV.MU);
+  cvText(x,new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1).toLocaleDateString("ar-EG",{month:"long",year:"numeric"}),R,218,"600 42px "+CV.AR,CV.MU);
   cvText(x,String(m.sessions),R,640,"700 380px "+CV.DS,CV.INK,"right","ltr");
   cvText(x,"تمرين الشهر ده",R,720,"600 52px "+CV.AR,CV.MU);
   var w2=(W-2*PAD-24)/2;
   var stats=[["مجموعات",String(m.sets)],["حجم التدريب (طن)",String(r1(m.vol/1000))],["أرقام قياسية",String(m.prs)],["التزام",m.pct+"%"]];
-  var la=latestAvg(); if(S.share.weight && la!==null) stats[3]=["متوسط الوزن",String(r1(la))];
+  var la=latestAvg(); if(S.share.weight && la!==null && !SMMO) stats[3]=["متوسط الوزن",String(r1(la))];
   stats.forEach(function(s,i){
     var col=i%2,row=Math.floor(i/2),px=R-(col+1)*w2-col*24,py=830+row*324;
     cvRR(x,px,py,w2,300,24,CV.SF,null);
@@ -6310,9 +6503,9 @@ function cvQuote(x,y,txt){
 }
 function drawShare(){
   var W=1080,H=1920, c=document.createElement("canvas"); c.width=W; c.height=H;
-  var x=c.getContext("2d"), tk=todayKey(), ws=weekStartKey(tk), nm=cvName();
+  var x=c.getContext("2d"), tk=todayKey(), ws=addD(weekStartKey(tk),-7*SMW), nm=cvName();
   var rng=pk(ws).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})+" – "+pk(addD(ws,6)).toLocaleDateString("ar-EG",{day:"numeric",month:"long"});
-  cvScene(x,"إنجازك هذا الأسبوع",(nm?nm+" · ":"")+rng);
+  cvScene(x,SMW?"إنجازك في الأسبوع ده":"إنجازك هذا الأسبوع",(nm?nm+" · ":"")+rng);
   var done=weekTrainCount(ws);
   cvRing(x,540,985,165,TARGET?done/TARGET:0,done+"/"+TARGET,150,"تمارين الأسبوع");
   var fs=firstSessionDate(), tw=(W-2*70-6*12)/7;
@@ -6326,8 +6519,8 @@ function drawShare(){
   var la=latestAvg(), ks=wKeys(), delta=null;
   if(la!==null && ks.length){ var pv=avg7(addD(ks[ks.length-1],-7)); if(pv!==null) delta=la-pv; }
   var cw=(W-2*70-24)/2, ch=160, y1=1326;
-  var cards=[["layers","#4FA8FF","مجموعات الأسبوع",String(weekSets(ws))],["trophy","#F0BE3C","أرقام قياسية",String(weekPRs(ws))],["flame","#FF6B4A","أيام متتالية",String(curStreak())]];
-  if(S.share.weight && la!==null) cards.push(["bars","#A78BFA","متوسط الوزن"+(delta!==null?" ("+(delta>0?"+":"")+r1(delta)+")":""),String(r1(la))]);
+  var cards=[["layers","#4FA8FF","مجموعات الأسبوع",String(weekSets(ws))],["trophy","#F0BE3C","أرقام قياسية",String(weekPRs(ws))],["flame","#FF6B4A",SMW?"أيام جيدة":"أيام متتالية",String(SMW?wkGood(ws):curStreak())]];
+  if(S.share.weight && la!==null && !SMW) cards.push(["bars","#A78BFA","متوسط الوزن"+(delta!==null?" ("+(delta>0?"+":"")+r1(delta)+")":""),String(r1(la))]);
   else cards.push(["dumb","#FF9A3C","إجمالي التمارين",String(S.sessions.filter(function(s){ var dd=dayOf(s.day); return dd && !dd.rest; }).length)]);
   cards.forEach(function(cd,i){ var col=i%2, row=Math.floor(i/2); cvStat(x,70+(1-col)*(cw+24),y1+row*(ch+22),cw,ch,cd[0],cd[1],cd[2],cd[3]); });
   cvPromo(x);
@@ -6832,8 +7025,8 @@ document.addEventListener("click", function(ev){
   if(a==="phdel"){ if(armDel(b,"ph")){ S.photos.pop(); persist(); renderAll(); } }
   else if(a==="boardtoggle"){ S.prefs.board=!boardOn(); persist(); if(boardOn()) boardPush(); else if(cloudDb) cloudDb.doc("board/"+cloudUid).delete().catch(function(){}); renderAll(); }
   else if(a==="boardrefresh"){ loadBoard(); }
-  else if(a==="dlmonth"){ if(monthCanvas) monthCanvas.toBlob(function(bl){ if(bl) saveFile("ملخص-الشهر-"+todayKey().slice(0,7)+".png",bl,"اتنزّلت الصورة"); },"image/png"); else toast("استنى الصورة تجهز"); }
-  else if(a==="sharemonth"){ if(monthCanvas) shareOut(monthCanvas,"ملخص-الشهر-"+todayKey().slice(0,7)+".png"); else toast("استنى الصورة تجهز"); }
+  else if(a==="dlmonth"){ if(monthCanvas) monthCanvas.toBlob(function(bl){ if(bl) saveFile("ملخص-الشهر-"+smYM()+".png",bl,"اتنزّلت الصورة"); },"image/png"); else toast("استنى الصورة تجهز"); }
+  else if(a==="sharemonth"){ if(monthCanvas) shareOut(monthCanvas,"ملخص-الشهر-"+smYM()+".png"); else toast("استنى الصورة تجهز"); }
 });
 document.addEventListener("change", function(ev){ var t=ev.target; if(t && t.id==="ph-file" && t.files && t.files[0]) addPhoto(t.files[0]); });
 document.addEventListener("input", function(ev){ var t=ev.target; if(t && t.classList && t.classList.contains("iq")){ var mv=t.closest(".mv"); if(mv) mvCalc(mv); } });
@@ -7263,7 +7456,7 @@ function cmSend(id){
 function cmShareCard(kind){
   withFonts(function(){
     try{
-      var c=kind==="month" ? drawMonth() : drawShare();
+      var _w=SMW,_m=SMMO; SMW=0; SMMO=0; var c; try{ c=kind==="month" ? drawMonth() : drawShare(); }finally{ SMW=_w; SMMO=_m; }
       var o=document.createElement("canvas"); o.width=540; o.height=960; o.getContext("2d").drawImage(c,0,0,540,960);
       var q=0.85, out=o.toDataURL("image/jpeg",q);
       while(out.length>330000 && q>0.4){ q-=0.1; out=o.toDataURL("image/jpeg",q); }
@@ -7600,7 +7793,7 @@ function d3focus(day,d){
     '<p class="tg"><b>'+e.s+' × '+(e.rp||(e.lo+"–"+e.hi))+'</b>'+(e.u?(e.us||" لكل دراع"):"")+' · '+(e.rt?"راحة "+e.rt:"قريب من الفشل")+'</p>'+
     '<ul class="chips">'+(e.tag?'<li>'+e.tag+'</li>':"")+e.m.map(function(k){ return '<li>'+MN[k]+'</li>'; }).join("")+'</ul></div>'+comboFig(e)+'</div>'+
     pairHtml(e)+howHtml(e.id)+
-    (up?'<div class="d3-up">↑ جاهز تزوّد الوزن: جرّب '+nextW(e,last)+' kg</div>':"")+(bwUp(e,last)?'<div class="d3-up">↑ '+bwHint(e)+'</div>':"")+lastH+'<p class="cue">'+e.cue+'</p>'+cnoteHtml(e)+(e.warn?'<div class="banner">'+e.warn+'</div>':"")+'<a class="d3-yt" href="'+ytHref(e)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#EA4A25"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>شاهد على يوتيوب</span></a></article>');
+    (up?'<div class="d3-up">↑ جاهز تزوّد الوزن: جرّب '+nextW(e,last)+' kg</div>':"")+(bwUp(e,last)?'<div class="d3-up">↑ '+bwHint(e)+'</div>':"")+lastH+'<p class="cue">'+e.cue+'</p>'+cnoteHtml(e)+(e.warn?'<div class="banner">'+e.warn+'</div>':"")+'<a class="d3-yt" href="'+ytHref(e)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#EA4A25"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>شاهد على يوتيوب</span></a><button type="button" class="d3-yt d3-sw" data-sw="open" data-ex="'+e.id+'">بدّل التمرين</button></article>');
   h.push('<div class="d3-dots" role="group" aria-label="مجموعات التمرين">'+dots+'</div>');
   if(si>=0){
     h.push('<div class="d3-st"><div><div class="d3-stl"><span>الوزن (kg)</span><span><button type="button" class="d3-stepbtn" data-d3="step" aria-label="حجم خطوة الوزن">± '+d3f(step)+'</button></span></div>'+
@@ -8170,37 +8363,46 @@ document.addEventListener("keydown",function(ev){ if(ev.key==="Escape"){ if($("p
 /* ================= KFIT-LAB: برامج جاهزة + أدوات (1RM، مواقيت، قبلة) + تطور العضلات + تقرير ================= */
 var PROGS=[
  {id:"home2",ic:"🌱",n:"ابدأ من البيت – يومين",lv:"مبتدئ",pl:"منزلي",d:"يومين بس في الأسبوع، حوالي 20 دقيقة، من غير أي أدوات. أسهل طريقة تبدأ بيها وتبني عادة.",days:[
-  ["كامل الجسم 1",[["xpush",2],["xbsq",2],["xbridge",2],["xsuper",2],["xplank",2]]],
-  ["كامل الجسم 2",[["xpushw",2],["xlunge",2],["xsbridge",2],["xrcrunch",2],["xplank",2]]]]},
+  ["كامل الجسم 1",[["xpush",2],["xbsq",3],["xbridge",2],["xsuper",2],["xplank",2]]],
+  ["كامل الجسم 2",[["xpushw",2],["xlunge",3],["xsbridge",2],["xrcrunch",2],["xplank",2]]]]},
  {id:"home",ic:"🏠",n:"تمرين البيت – وزن الجسم",lv:"مبتدئ",pl:"منزلي",d:"من غير أي أدوات تقريبًا. مناسب لو مش لاقي جيم أو لسه بتبدأ.",days:[
-  ["كامل الجسم أ",[["xpush",3],["xirow",3],["xsuper",3],["xjsq",3],["xbridge",3],["xcrunch",3],["xplank",3]]],
-  ["كامل الجسم ب",[["xbdip",3],["xpushw",3],["xlunge",3],["xmc",3],["xrcrunch",3],["xsplank",3]]],
-  ["كامل الجسم ج",[["xbsq",3],["xpushc",3],["xsbridge",3],["xirow",3],["xflut",3],["xairb",3],["xplank",3]]]]},
+  ["كامل الجسم أ",[["xpush",3],["xirow",3],["xbsq",3],["xbridge",2],["xplank",2]]],
+  ["كامل الجسم ب",[["xbdip",2],["xpushw",3],["xsplit",2],["xsbridge",2],["xrcrunch",2],["xsplank",2]]],
+  ["كامل الجسم ج",[["xpushc",2],["xirow",3],["xstep",2],["xjsq",2],["xsuper",2],["xflut",2]]]]},
  {id:"home4",ic:"🏠",n:"البيت – 4 أيام (علوي / سفلي)",lv:"متوسط",pl:"منزلي",d:"علوي وسفلي بوزن الجسم، يومين لكل نص. فيه تمرين سحب بيحتاج بار منخفض أو سميث، لو مش متاح استبدله بسوبرمان.",days:[
   ["علوي أ",[["xpush",3],["xirow",3],["xbdip",3],["xpushw",2],["xsuper",3],["xplank",3]]],
-  ["سفلي أ",[["xbsq",3],["xlunge",3],["xbridge",3],["xjsq",2],["xrcrunch",3],["xcrunch",3]]],
+  ["سفلي أ",[["xbsq",3],["xsplit",3],["xbridge",2],["xjsq",2],["xrcrunch",3]]],
   ["علوي ب",[["xpushc",3],["xirow",3],["xpushf",3],["xbdip",2],["xsuper",2],["xsplank",3]]],
-  ["سفلي ب",[["xsbridge",3],["xlunge",3],["xbsq",3],["xmc",3],["xflut",3],["xairb",3]]]]},
+  ["سفلي ب",[["xsbridge",2],["xlunge",3],["xstep",3],["xbsq",3],["xflut",3]]]]},
+ {id:"gym2",ic:"🌱",n:"جيم مبتدئ – يومين",lv:"مبتدئ",pl:"جيم",d:"يومين بس في الأسبوع، جسم كامل على أجهزة وأوزان خفيفة. مناسب لو وقتك ضيق أو لسه بتبدأ.",days:[
+  ["فول بودي A",[["legpress",3],["mcp",3],["lirow",3],["slcurl",2],["dlr",2],["sspd",2],["ccrunch",2]]],
+  ["فول بودي B",[["legext",2],["hipthrust",3],["imcp",3],["wgpd",3],["dbsp",2],["hammer",2],["slcurl",2]]]]},
  {id:"fb3",ic:"🌱",n:"جيم مبتدئ – فول بودي 3 أيام",lv:"مبتدئ",pl:"جيم",d:"جسم كامل 3 مرات في الأسبوع على أجهزة وأوزان خفيفة. أنسب بداية لو لسه داخل الجيم.",days:[
-  ["فول بودي A",[["fdbp",3],["wgpd",2],["legpress",2],["dbsp",2],["incurl",2],["sspd",2],["calf",2]]],
-  ["فول بودي B",[["wgpd",2],["pecdeck",2],["legcurl",2],["dlr",2],["wgsr",2],["hammer",2],["ssoh",2],["birddog",2]]],
-  ["فول بودي C",[["pecdeck",2],["salp",2],["legext",3],["hipthrust",2],["msp",2],["preacher",2],["sapush",2],["pallof",2]]]]},
+  ["فول بودي A",[["fdbp",3],["wgpd",3],["legpress",3],["dbsp",2],["incurl",2],["sspd",2],["calf",2]]],
+  ["فول بودي B",[["imcp",3],["lirow",3],["legext",2],["slcurl",3],["dlr",3],["hammer",2],["pallof",2]]],
+  ["فول بودي C",[["fdbp",2],["salp",3],["hipthrust",3],["legext",3],["dbrdl",2],["msp",2],["preacher",2],["ssoh",2],["birddog",2]]]]},
  {id:"ul4",ic:"⚡",n:"علوي / سفلي – 4 أيام",lv:"متوسط",pl:"جيم",d:"يومين للنص العلوي ويومين للسفلي. كل عضلة بتتضرب مرتين في الأسبوع.",days:[
-  ["علوي أ",[["fdbp",3],["wgpd",3],["dbsp",3],["dlr",2],["wgsr",3],["incurl",2],["sspd",2]]],
-  ["سفلي أ",[["legpress",3],["dbrdl",3],["legext",3],["legcurl",3],["calf",4],["ccrunch",3]]],
-  ["علوي ب",[["incfly",3],["pullup",3],["msp",3],["tbar",3],["crdf",2],["hammer",2],["ssoh",2]]],
-  ["سفلي ب",[["hipthrust",3],["legext",3],["abduct",3],["legcurl",3],["calf",4],["pallof",3]]]]},
- {id:"ppl",ic:"🏋️",n:"Push / Pull / Legs",lv:"متوسط",pl:"جيم",d:"دفع وسحب ورجل. 3 أيام في الأسبوع، كل يوم فيه تمارين العضلة الأساسية (صدر وضغط، سحب عالي وسحب أفقي، رجل كاملة).",days:[
-  ["Push",[["fdbp",3],["incfly",3],["dbsp",3],["dlr",3],["cdips",2],["sapush",2],["ssoh",2]]],
+  ["علوي أ",[["fdbp",3],["wgpd",3],["dbsp",3],["dlr",3],["wgsr",3],["incurl",2],["sspd",2]]],
+  ["سفلي أ",[["icp",3],["pullup",3],["msp",3],["tbar",3],["pecdeck",2],["crdf",2],["ssoh",2]]],
+  ["علوي ب",[["legpress",3],["dbrdl",3],["legext",3],["slcurl",3],["calf",4],["ccrunch",3]]],
+  ["سفلي ب",[["hipthrust",3],["hsq",3],["abduct",3],["legcurl",3],["scalf",4],["pallof",3]]]]},
+ {id:"ppl",ic:"🏋️",n:"Push / Pull / Legs",lv:"متوسط",pl:"جيم",d:"دفع وسحب ورجل. 3 أيام في الأسبوع، وكل عضلة بتتضرب مرة واحدة. لو تقدر تتمرن 4 أيام، علوي / سفلي أحسن لأن كل عضلة بتتضرب مرتين.",days:[
+  ["Push",[["fdbp",3],["icp",3],["dbsp",3],["dlr",3],["cdips",2],["sapush",2],["ssoh",2]]],
   ["Pull",[["wgpd",3],["wgsr",3],["salp",2],["sapd",2],["crdf",3],["preacher",2],["hammer",2]]],
-  ["Legs",[["legpress",3],["legext",3],["dbrdl",3],["legcurl",2],["hipthrust",2],["calf",3],["abduct",2]]]]},
+  ["Legs",[["legpress",3],["legext",3],["dbrdl",3],["slcurl",2],["hipthrust",2],["calf",3],["abduct",2]]]]},
  {id:"ppl6",ic:"🔁",n:"Push / Pull / Legs – 6 أيام",lv:"متقدم",pl:"جيم",d:"نفس فكرة الدفع والسحب والرجل بس مرتين في الأسبوع، بتمارين مختلفة في كل مرة. لو بتتمرن كويس ومرتاح مع 6 أيام.",days:[
-  ["Push أ",[["fdbp",3],["incfly",3],["dbsp",3],["dlr",3],["cdips",2],["sapush",2],["ssoh",2]]],
-  ["Pull أ",[["wgpd",3],["wgsr",3],["salp",2],["sapd",2],["crdf",3],["preacher",2],["hammer",2]]],
-  ["Legs أ",[["legpress",3],["legext",3],["dbrdl",3],["legcurl",2],["hipthrust",2],["calf",3],["abduct",2]]],
-  ["Push ب",[["msp",3],["hilo",3],["pecdeck",2],["salr",3],["sspd",3],["ssoh",2]]],
-  ["Pull ب",[["tbar",3],["wgpd",3],["salp",2],["rpd",3],["incurl",3],["hammer",2]]],
-  ["Legs ب",[["hipthrust",3],["legpress",3],["legcurl",3],["legext",2],["abduct",2],["calf",4]]]]}
+  ["Push أ",[["fdbp",3],["icp",3],["pecdeck",2],["dbsp",3],["dlr",3],["cdips",2],["sapush",2],["ssoh",2]]],
+  ["Pull أ",[["wgpd",3],["wgsr",3],["salp",2],["crdf",3],["preacher",2],["hammer",2]]],
+  ["Legs أ",[["legpress",3],["legext",3],["dbrdl",3],["slcurl",2],["hipthrust",2],["calf",3],["abduct",2],["ccrunch",2]]],
+  ["Push ب",[["msp",3],["imcp",3],["hilo",2],["sdlr",3],["salr",3],["sspd",3],["ssoh",2]]],
+  ["Pull ب",[["tbar",3],["uhpd",3],["rpd",3],["incurl",3],["hammer",2]]],
+  ["Legs ب",[["hipthrust",3],["hsq",3],["legcurl",3],["legext",2],["abduct",2],["scalf",4],["hlr",2]]]]},
+ {id:"arn5",ic:"💪",n:"أرنولد سبليت – 5 أيام",lv:"متقدم",pl:"جيم",d:"النظام الكلاسيكي: يوم صدر وضهر مع بعض، ويوم كتف ودراع، ويوم رجل، وبعدها صدر وضهر وكتف ودراع تاني بتمارين مختلفة. محتاج 5 أيام وراحة كويسة، فالأنسب بعد ما تتمرن من فترة.",days:[
+  ["صدر + ضهر أ",[["fdbp",3],["wgpd",3],["icp",3],["wgsr",3],["cdips",2],["salp",2]]],
+  ["كتف + دراع أ",[["dbsp",3],["dlr",3],["rpd",2],["incurl",3],["sspd",3],["hammer",2],["ssoh",2]]],
+  ["رجل",[["hsq",3],["legpress",3],["legext",3],["dbrdl",3],["slcurl",3],["hipthrust",2],["scalf",4]]],
+  ["صدر + ضهر ب",[["hilo",3],["pecdeck",2],["fdbp",2],["tbar",3],["pullup",3],["sapd",2]]],
+  ["كتف + دراع ب",[["msp",3],["salr",3],["crdf",3],["preacher",3],["sapush",3],["hammer",2],["shrug",2]]]]}
 ];
 gpApply();
 var LB={open:null,pick:null,sel:[],rm:"",ow:"",or:"",qh:null,qon:false,qmsg:"",rpOpen:false,pm:""};
