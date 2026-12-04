@@ -1681,6 +1681,19 @@ html body .hx .hx-top{box-shadow:0 0 0 1.5px rgba(255,122,63,.55),0 14px 40px rg
 .exmodal-box h2{margin:0;padding-inline-end:46px;font-size:1.1rem}
 .exmodal-box p{margin:3px 0 12px;color:#B4C7D3;font-size:.86rem}
 .exmodal-box img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#101D29;border-radius:10px}
+.reqbtn{font:inherit;cursor:pointer;background:transparent}
+.swbox .sw-h{margin:14px 0 6px;font-weight:800;color:#F96A12;font-size:.92rem}
+.swbox .sw-r{border:1px solid #2A465A;border-radius:12px;padding:10px 12px;margin:8px 0;background:#182B3A}
+.swbox .sw-t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.swbox .sw-t b{font-size:1rem}
+.swbox .sw-eq{font-size:.75rem;padding:2px 8px;border-radius:99px;background:#0B1822;border:1px solid #2A465A;color:#B4C7D3;white-space:nowrap}
+.swbox .sw-s{margin-top:4px;font-size:.82rem;color:#B4C7D3}
+.swbox .sw-n{margin:4px 0 8px;font-size:.84rem;color:#F2F7FA}
+.swbox .sw-go{width:100%;min-height:44px}
+.swbox .sw-no{border:1px dashed #2A465A;border-radius:12px;padding:12px;margin:10px 0;line-height:1.7;font-size:.92rem}
+.swbox .sw-back{width:100%;margin-top:10px;min-height:44px}
+.swbox .sw-wa{display:block;text-align:center;margin:14px 0 4px;color:#B4C7D3;font-size:.86rem;text-decoration:underline}
+.d3-sw{display:flex;align-items:center;justify-content:center;width:100%;margin-top:8px;background:transparent;font:inherit;cursor:pointer}
 .exmodal-close{position:absolute;top:10px;inset-inline-end:10px;width:40px;height:40px;border:1px solid #2A465A;border-radius:8px;background:#182B3A;color:#fff;font-size:1.3rem;line-height:1}
 body.exmodal-open{overflow:hidden}
 /* KFIT-TRAINING-UPGRADE:end */
@@ -2970,7 +2983,7 @@ function mkRest(type,i,n){
   var note=type==="cardio"?"كارديو خفيف 25–30 دقيقة بسرعة مريحة، بيحسّن لياقتك واستشفاءك من غير ما يخصم من تمرينك.":b.note;
   return {id:"r"+n+"_"+i,name:b.name,wd:WDS[i][0],dow:WDS[i][1],rest:true,note:note,ex:b.ex};
 }
-function buildDays(n){ if(typeof S!=="undefined" && S && S.mine && S.mine.days) return mineDays(); return applyOverride(buildDays0(n)); } /* KFIT-PE */
+function buildDays(n){ if(typeof S!=="undefined" && S && S.mine && S.mine.days) return applyUSwap(mineDays()); return applyUSwap(applyOverride(buildDays0(n))); } /* KFIT-PE */
 /* KFIT-COACHX: coach code can carry a custom exercise (name, muscles, video link, image links / library id) */
 var CX_URL=/^https?:\/\/[^\s"'<>]{4,300}$/;
 function cxOk(x){
@@ -3446,6 +3459,115 @@ function closeExModal(restore){
 }
 
 
+/* KFIT-SWAP: تبديل التمرين من جوه التطبيق. بدائل بنفس الحركة والعضلة، بالأداة اللي تناسبك */
+var XMS="fdbp:hpf:db mcp:hpf:mc ccp:hpf:cb xdbp:hpf:db xpush:hpf:bw xpushw:hpf:bw xpushc:hpf:bw xipush:hpf:bw "+
+"icp:hpi:db imcp:hpi:mc icc:hpi:cb smicp:hpi:sm xpushf:hpf:bw ldcp:hpd:mc cdips:hpd:bw dipm:hpd:mc "+
+"pecdeck:fly:mc dfly:fly:db ccx:fly:cb hilo:fly:cb incfly:fly:cb dpv:fly:db "+
+"pullup:vpu:bw wgpd:vpu:cb cgpd:vpu:cb uhpd:vpu:cb khpr:vpu:cb salp:vpu:cb sapd:latiso:cb "+
+"tbar:hrow:br wgsr:hrow:cb srow:hrow:cb lirow:hrow:mc ltbr:hrow:mc sorow:hrow:cb xirow:hrow:bw xbor:hrow:db lhrow:hrow:mc "+
+"rpd:rdel:mc crdf:rdel:cb rdr:rdel:db fpull:rdel:cb xrot:rdel:cb dbsp:vpr:db msp:vpr:mc smsp:vpr:sm "+
+"dlr:lat:db salr:lat:cb sdlr:lat:db cslr:lat:cb sspd:tpd:cb sapush:tpd:cb tpd:tpd:cb rgtp:tpd:cb "+
+"ssoh:toh:cb skull:toh:br dbte:toh:db mtri:toh:mc tdip:tdip:bw xbdip:tdip:bw "+
+"incurl:curl:db preacher:curl:mc cbcl:curl:cb conc:curl:db mbc:curl:mc ohcc:curl:cb hammer:hcurl:db hcc:hcurl:cb rcc:hcurl:cb "+
+"shrug:shrug:cb dshrug:shrug:db wrist:wrist:cb "+
+"legpress:squat:mc nlp:squat:mc hsq:squat:mc dsq:squat:db smsq:squat:sm xbsq:squat:bw xgob:squat:db "+
+"spsq:lunge:db dlng:lunge:db rlng:lunge:db xlunge:lunge:bw xdlg:lunge:db xsplit:lunge:bw xstep:lunge:bw xjsq:plyo:bw xktj:plyo:bw "+
+"legext:legext:mc slext:legext:mc dbrdl:hinge:db pthru:hinge:cb hipthrust:bridge:br xbridge:bridge:bw xsbridge:bridge:bw "+
+"hyper:bext:mc xsuper:bext:bw birddog:bext:bw legcurl:lcurl:mc slcurl:lcurl:mc "+
+"calf:calf:mc scalf:calf:mc lpcalf:calf:mc xrope:calf:bw abduct:glis:mc kick:glis:cb addm:addm:mc "+
+"ccrunch:crunch:cb xcrunch:crunch:bw abm:crunch:mc rcr:crunch:cb xrcrunch:crunch:bw hlr:lraise:bw lyr:lraise:bw "+
+"xplank:plank:bw xsplank:splank:bw pallof:arot:cb wch:arot:cb xmc:dyn:bw xflut:dyn:bw xairb:dyn:bw";
+var XM={}; XMS.split(" ").forEach(function(t){ var p=t.split(":"); XM[p[0]]=[p[1],p[2]]; });
+var XMHOME={}; ["birddog","xdbp","xpush","xpushw","xpushc","xipush","xpushf","xirow","xbor","xbdip","xgob","xbsq","xlunge","xdlg","xsplit","xstep","xjsq","xktj","xbridge","xsbridge","xsuper","xrope","xcrunch","xrcrunch","xplank","xsplank","xmc","xflut","xairb"].forEach(function(i){ XMHOME[i]=1; });
+var ALTX={xbdip:["xpushc"],hlr:["xrcrunch"],lyr:["xrcrunch"]};
+var EQN={bw:"بدون أدوات",db:"دمبل",cb:"كابل",mc:"جهاز",sm:"سميث",br:"بار"};
+var EQO={cb:1,mc:2,db:3,sm:4,br:5,bw:6};
+var EQW={cb:"شد مستمر على العضلة طول الحركة.",mc:"الجهاز بيثبّت الحركة وأسهل في التحكم.",db:"مدى حركة أطول وبيشغّل عضلات التثبيت.",sm:"مسار ثابت، أسهل من الحديد الحر.",br:"حديد حر، تقدر تشيل أوزان أعلى.",bw:"من غير أدوات، تنفع في البيت أو لو الجهاز مشغول."};
+var PATNO={xrope:"مفيش حاجة في التطبيق بدل نط الحبل من غير أدوات. لو مفيش حبل، ارفع كعبك على درجة سلم من غير وزن، 3 مجموعات لحد التعب.",
+ wrist:"مفيش تمرين تاني بنفس الحركة. لو الكابل مش متاح، اتخطى التمرين ده النهارده، ومش هيأثر على باقي البرنامج.",
+ addm:"ده تمرين الفخذ الداخلي وملوش بديل في التطبيق. لو الجهاز مش متاح، اتخطاه النهارده.",
+ latiso:"التمرين ده بيعزل اللات بدراع مفرودة وملوش بديل بنفس الشكل. لو الكابل مش متاح، اتخطاه واعمل سحب لتحت من بدائل «نفس العضلة».",
+ splank:"البلانك الجانبي ليه شكل واحد. لو صعب عليك قصّر المدة، ولو بتوجعك الكتف اتخطاه."};
+function swIsHome(id){ return !!XMHOME[id]; }
+function swNote(e,id){
+  var me=XM[e.id], x=XM[id], L=LIB[id], t=[];
+  if(me && x && me[1]===x[1]) t.push("نفس الأداة بشكل مختلف.");
+  else if(x) t.push(EQW[x[1]]);
+  if(L && e.m && L.m && L.m[0]!==e.m[0]) t.push("بيركّز أكتر على "+(MN[L.m[0]]||"")+".");
+  return t.join(" ");
+}
+function swAlts(e,day){
+  var me=XM[e.id], inDay={}; day.ex.forEach(function(x){ inDay[x.id]=1; });
+  var home=swIsHome(e.id), same=[], mus=[];
+  Object.keys(XM).forEach(function(id){
+    if(id===e.id || inDay[id] || !LIB[id] || !LIB[id].lo) return;
+    if(S.prefs.legSafe && LIB[id].leg) return;
+    if(home && !swIsHome(id)) return;
+    if(!home && swIsHome(id) && XM[id][1]==="db") return;
+    var x=XM[id];
+    if(me && x[0]===me[0]) same.push(id);
+    else if(LIB[id].m && e.m && LIB[id].m[0]===e.m[0] && !(me && x[0]===me[0])) mus.push(id);
+  });
+  var meq=me?me[1]:"", ord=function(a,b){ var A=XM[a][1]===meq?0:EQO[XM[a][1]], B=XM[b][1]===meq?0:EQO[XM[b][1]]; return A-B; };
+  same.sort(ord); mus.sort(ord);
+  (ALTX[e.id]||[]).forEach(function(id){ if(!inDay[id] && LIB[id] && mus.indexOf(id)<0 && same.indexOf(id)<0) mus.unshift(id); });
+  return {same:same, mus:mus.slice(0,4), pat:me?me[0]:""};
+}
+function swRow(e,id,o,rel){
+  var L=LIB[id], x=XM[id]||["",""];
+  return '<div class="sw-r"><div class="sw-t"><b>'+esc(exName(id))+'</b><span class="sw-eq">'+(EQN[x[1]]||"")+'</span></div>'+
+    '<div class="sw-s">'+e.s+' × '+(L.rp||(L.lo+'–'+L.hi))+(L.u?(L.us||' لكل دراع'):'')+' · '+(L.m||[]).map(function(k){ return MN[k]; }).join("، ")+'</div>'+
+    '<div class="sw-n">'+(rel?"حركة مختلفة لنفس العضلة. ":"")+swNote(e,id)+'</div>'+
+    '<button type="button" class="btn sw-go" data-sw="pick" data-o="'+o+'" data-to="'+id+'">استخدم ده بدل التمرين</button></div>';
+}
+function swOpen(exId,trig){
+  var day=DAYS[dayIdx]; if(!day||!day.ex) return;
+  var e=null; day.ex.forEach(function(x){ if(x.id===exId) e=x; }); if(!e) return;
+  var o=e.swapOf||e.id, r=swAlts(e,day), h="";
+  var drafted=false; try{ var dr=(S.draft[day.id]||{})[e.id]; drafted=!!(dr&&dr.some(function(z){ return z.d; })); }catch(er){}
+  h+='<h2 id="exmodal-title">بدّل «'+esc(exName(e.id))+'»</h2><p>اختار تمرين بنفس الحركة والعضلة. عدد المجموعات بيفضل زي ما هو ('+e.s+').</p>';
+  if(drafted) h+='<div class="banner">انت سجّلت مجموعات في التمرين ده النهارده. التبديل مش هينقلها للتمرين الجديد.</div>';
+  if(r.same.length){ h+='<div class="sw-h">بدائل بنفس الحركة</div>'+r.same.map(function(id){ return swRow(e,id,o,false); }).join(""); }
+  else { h+='<div class="sw-no"><b>مفيش بديل بنفس الحركة والأداة.</b><br>'+esc(PATNO[e.id]||PATNO[r.pat]||"لو الأداة مش متاحة النهارده، خفّف الوزن أو اتخطى التمرين ده وكمّل باقي البرنامج. متعوّضوش بتمرين لعضلة تانية علشان حجم التمرين ما يتلخبطش.")+'</div>'; }
+  if(r.mus.length){ h+='<div class="sw-h">لنفس العضلة بحركة تانية</div>'+r.mus.map(function(id){ return swRow(e,id,o,true); }).join(""); }
+  if(e.swapOf){ h+='<button type="button" class="btn ghost sw-back" data-sw="back" data-o="'+o+'">رجّع التمرين الأصلي</button>'; }
+  h+='<a class="sw-wa" href="'+waLink('أهلًا كريم، أنا '+((S.profile.name||'').trim()||'متدرب')+'. محتاج بديل لتمرين «'+(AR[e.id]||e.n)+'» في يوم '+day.name+'. السبب: ')+'" target="_blank" rel="noopener noreferrer">لسه محتاج حاجة تانية؟ كلّم كريم</a>';
+  closeExModal(false); exModalFocus=trig||document.activeElement;
+  var modal=document.createElement("div"); modal.id="exmodal"; modal.className="exmodal"; modal.setAttribute("role","dialog"); modal.setAttribute("aria-modal","true"); modal.setAttribute("aria-labelledby","exmodal-title");
+  modal.innerHTML='<div class="exmodal-box swbox"><button type="button" class="exmodal-close" data-act="exmodal-close" aria-label="إغلاق">×</button>'+h+'</div>';
+  document.body.appendChild(modal); document.body.classList.add("exmodal-open");
+  var c=modal.querySelector(".exmodal-close"); if(c) c.focus();
+}
+function swDo(o,to){
+  var day=DAYS[dayIdx]; if(!day) return;
+  var u=Object.assign({},S.uswap||{}), m=Object.assign({},u[day.id]||{});
+  if(to) m[o]=to; else delete m[o];
+  if(Object.keys(m).length) u[day.id]=m; else delete u[day.id];
+  S.uswap=Object.keys(u).length?u:null;
+  persist();
+  var did=day.id; initDay(); for(var i=0;i<DAYS.length;i++){ if(DAYS[i].id===did){ dayIdx=i; break; } }
+  closeExModal(false); renderAll(); toast(to?"اتبدّل التمرين":"رجع التمرين الأصلي");
+}
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest&&ev.target.closest("[data-sw]"); if(!b) return;
+  var k=b.getAttribute("data-sw");
+  if(k==="open") swOpen(b.getAttribute("data-ex"),b);
+  else if(k==="pick") swDo(b.getAttribute("data-o"),b.getAttribute("data-to"));
+  else if(k==="back") swDo(b.getAttribute("data-o"),"");
+});
+function applyUSwap(days){
+  var u=(typeof S!=="undefined"&&S)?S.uswap:null; if(!u) return days;
+  return days.map(function(d){
+    var m=u[d.id]; if(!m||d.rest||!d.ex) return d;
+    var has={}; d.ex.forEach(function(e){ has[e.id]=1; });
+    return Object.assign({},d,{ex:d.ex.map(function(e){
+      var n=m[e.id]; if(n && !has[n] && LIB[n] && LIB[n].lo){ var ne=Object.assign({},LIB[n],{s:e.s}); delete ne.tag; if(e.cn) ne.cn=e.cn; ne.swapOf=e.id; return ne; }
+      return e;
+    })});
+  });
+}
+
+
 /* ---- click / Escape handling for the new pictures and the modal (independent of the app's own click handler) ---- */
 document.addEventListener("click",function(ev){
   var t=ev.target; if(!t || !t.closest) return;
@@ -3598,7 +3720,7 @@ function renderTrain(){
       '<p class="cue">'+e.cue+'</p>'+cnoteHtml(e)+(e.warn?'<div class="banner">'+e.warn+'</div>':'')+(up?'<div class="upbadge"><span class="ua">↑</span><span>جاهز تزوّد الوزن: جرّب <b>'+nextW(e,last)+' kg</b></span></div>':'')+lastHtml+
       '<div class="sets"><div class="set set-h" aria-hidden="true"><span></span><span>الوزن (kg)</span><span></span><span>التكرار</span><span></span></div>'+rows+'</div>'+
       '<div class="acts">'+'<a class="demo" href="'+ytHref(e)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#EA4A25"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>شاهد على يوتيوب</span></a>'+
-      '<a class="reqbtn" href="'+waLink('أهلًا كريم، أنا '+((S.profile.name||'').trim()||'متدرب')+'. عايز أبدّل تمرين «'+(AR[e.id]||e.n)+'» في يوم '+day.name+' (برنامج '+(S.plan||3)+' أيام). السبب: ')+'" target="_blank" rel="noopener noreferrer">بدّل التمرين</a>'+
+      '<button type="button" class="reqbtn" data-sw="open" data-ex="'+e.id+'">بدّل التمرين</button>'+
       '</div>'+
     '</article>');
   });
@@ -7673,7 +7795,7 @@ function d3focus(day,d){
     '<p class="tg"><b>'+e.s+' × '+(e.rp||(e.lo+"–"+e.hi))+'</b>'+(e.u?(e.us||" لكل دراع"):"")+' · '+(e.rt?"راحة "+e.rt:"قريب من الفشل")+'</p>'+
     '<ul class="chips">'+(e.tag?'<li>'+e.tag+'</li>':"")+e.m.map(function(k){ return '<li>'+MN[k]+'</li>'; }).join("")+'</ul></div>'+comboFig(e)+'</div>'+
     pairHtml(e)+howHtml(e.id)+
-    (up?'<div class="d3-up">↑ جاهز تزوّد الوزن: جرّب '+nextW(e,last)+' kg</div>':"")+(bwUp(e,last)?'<div class="d3-up">↑ '+bwHint(e)+'</div>':"")+lastH+'<p class="cue">'+e.cue+'</p>'+cnoteHtml(e)+(e.warn?'<div class="banner">'+e.warn+'</div>':"")+'<a class="d3-yt" href="'+ytHref(e)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#EA4A25"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>شاهد على يوتيوب</span></a></article>');
+    (up?'<div class="d3-up">↑ جاهز تزوّد الوزن: جرّب '+nextW(e,last)+' kg</div>':"")+(bwUp(e,last)?'<div class="d3-up">↑ '+bwHint(e)+'</div>':"")+lastH+'<p class="cue">'+e.cue+'</p>'+cnoteHtml(e)+(e.warn?'<div class="banner">'+e.warn+'</div>':"")+'<a class="d3-yt" href="'+ytHref(e)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#EA4A25"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>شاهد على يوتيوب</span></a><button type="button" class="d3-yt d3-sw" data-sw="open" data-ex="'+e.id+'">بدّل التمرين</button></article>');
   h.push('<div class="d3-dots" role="group" aria-label="مجموعات التمرين">'+dots+'</div>');
   if(si>=0){
     h.push('<div class="d3-st"><div><div class="d3-stl"><span>الوزن (kg)</span><span><button type="button" class="d3-stepbtn" data-d3="step" aria-label="حجم خطوة الوزن">± '+d3f(step)+'</button></span></div>'+
