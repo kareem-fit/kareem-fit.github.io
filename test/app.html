@@ -2896,6 +2896,9 @@ var XLIB=[
  {id:"xipush",g:"Incline_Push-Up",n:"Incline Push-Up",ar:"ضغط مائل (أسهل)",m:["chest","delt_f","triceps"],s:3,lo:8,hi:15,rt:"60–90 ث",rest:75,cue:"إيديك على كرسي أو ترابيزة ثابتة وجسمك خط مستقيم. ده أسهل من الضغط العادي، ابدأ بيه لو العادي صعب، وكل ما تقوى قلّل ارتفاع إيديك."},
  {id:"xstep",g:"Step-up_with_Knee_Raise",n:"Step-up",ar:"طلوع على كرسي أو درجة",m:["quads","glutes"],s:3,lo:10,hi:12,rt:"60–90 ث",rest:75,leg:true,u:true,us:" لكل رجل",cue:"اطلع على كرسي ثابت أو درجة بالرجل اللي فوق، وارفع الركبة التانية، وانزل ببطء. الرجل اللي فوق هي اللي بتشتغل."},
  {id:"xsplit",g:"Split_Squats",n:"Split Squat",ar:"سبليت سكوات بوزن الجسم",m:["quads","glutes"],s:3,lo:8,hi:12,rt:"60–90 ث",rest:75,leg:true,u:true,us:" لكل رجل",cue:"رجل قدام ورجل ورا بخطوة واسعة. انزل لتحت بضهر مستقيم والركبة الأمامية فوق الكعب، وقوم."},
+ {id:"xirowu",g:"Inverted_Row_with_Straps",n:"Underhand Inverted Row",ar:"سحب أفقي بقبضة عكسية",m:["lats","biceps","upper_back"],s:3,lo:8,hi:12,rt:"60–90 ث",rest:75,cue:"تحت بار منخفض أو ترابيزة ثابتة، قبضة عكسية (كفوفك ناحيتك) وجسمك مستقيم. اسحب صدرك للبار وانزل ببطء. القبضة دي بتشغّل الباي أكتر."},
+ {id:"rdlb",g:"Romanian_Deadlift",n:"Barbell Romanian Deadlift",ar:"رفعة رومانية بالبار",m:["hams","glutes","lower_back"],s:3,lo:6,hi:10,rt:"2–3 دقائق",rest:150,leg:true,cue:"البار قريب من رجلك، ادفع الحوض لورا وضهرك مستقيم وركبتك مثنية شوية. انزل لحد ما تحس بتمدد في الفخذ الخلفي وارجع بشد الجلوتس."},
+ {id:"xcalf",g:"Standing_Dumbbell_Calf_Raise",n:"Standing Calf Raise",ar:"رفع سمانة واقف (بوزن الجسم أو دمبل)",m:["calves"],s:3,lo:12,hi:20,rt:"60 ث",rest:60,leg:true,cue:"قف على حافة درجة سلم وكعبك برا الحافة، ارفع على أطراف صوابعك لأعلى نقطة، وقّف ثانية وانزل ببطء لتحت الحافة. من غير وزن، ولو سهل خد دمبل أو اعملها برجل واحدة."},
  /* KFIT-X100: تمارين جيم إضافية (صورها من assets/lib). النص محتاج مراجعة كريم */
  {id:"icp",g:"Incline_Dumbbell_Press",n:"Incline Dumbbell Press",ar:"ضغط صدر مائل بالدمبل",m:["chest", "delt_f", "triceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"البنش مائل حوالي 30 درجة. نزّل الدمبل لحد جنب الصدر العلوي بتحكم وادفع لفوق. ده بيشغل أعلى الصدر."},
  {id:"mcp",g:"Leverage_Chest_Press",n:"Machine Chest Press",ar:"ضغط صدر على الجهاز",m:["chest", "delt_f", "triceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"ضهرك لازق في الكرسي وكتفك لورا. ادفع بدون ما ترفع كتفك لفوق، وارجع ببطء. جهاز آمن لو بتتمرن لوحدك."},
@@ -3464,26 +3467,27 @@ var XMS="fdbp:hpf:db mcp:hpf:mc ccp:hpf:cb xdbp:hpf:db xpush:hpf:bw xpushw:hpf:b
 "icp:hpi:db imcp:hpi:mc icc:hpi:cb smicp:hpi:sm xpushf:hpf:bw ldcp:hpd:mc cdips:hpd:bw dipm:hpd:mc "+
 "pecdeck:fly:mc dfly:fly:db ccx:fly:cb hilo:fly:cb incfly:fly:cb dpv:fly:db "+
 "pullup:vpu:bw wgpd:vpu:cb cgpd:vpu:cb uhpd:vpu:cb khpr:vpu:cb salp:vpu:cb sapd:latiso:cb "+
-"tbar:hrow:br wgsr:hrow:cb srow:hrow:cb lirow:hrow:mc ltbr:hrow:mc sorow:hrow:cb xirow:hrow:bw xbor:hrow:db lhrow:hrow:mc "+
-"rpd:rdel:mc crdf:rdel:cb rdr:rdel:db fpull:rdel:cb xrot:rdel:cb dbsp:vpr:db msp:vpr:mc smsp:vpr:sm "+
+"tbar:hrow:br wgsr:hrow:cb srow:hrow:cb lirow:hrow:mc ltbr:hrow:mc sorow:hrow:cb xirow:hrow:bw xirowu:hrow:bw xbor:hrow:db lhrow:hrow:mc "+
+"rpd:rdel:mc crdf:rdel:cb rdr:rdel:db fpull:rdel:cb xrot:cuff:cb dbsp:vpr:db msp:vpr:mc smsp:vpr:sm "+
 "dlr:lat:db salr:lat:cb sdlr:lat:db cslr:lat:cb sspd:tpd:cb sapush:tpd:cb tpd:tpd:cb rgtp:tpd:cb "+
 "ssoh:toh:cb skull:toh:br dbte:toh:db mtri:toh:mc tdip:tdip:bw xbdip:tdip:bw "+
 "incurl:curl:db preacher:curl:mc cbcl:curl:cb conc:curl:db mbc:curl:mc ohcc:curl:cb hammer:hcurl:db hcc:hcurl:cb rcc:hcurl:cb "+
 "shrug:shrug:cb dshrug:shrug:db wrist:wrist:cb "+
 "legpress:squat:mc nlp:squat:mc hsq:squat:mc dsq:squat:db smsq:squat:sm xbsq:squat:bw xgob:squat:db "+
 "spsq:lunge:db dlng:lunge:db rlng:lunge:db xlunge:lunge:bw xdlg:lunge:db xsplit:lunge:bw xstep:lunge:bw xjsq:plyo:bw xktj:plyo:bw "+
-"legext:legext:mc slext:legext:mc dbrdl:hinge:db pthru:hinge:cb hipthrust:bridge:br xbridge:bridge:bw xsbridge:bridge:bw "+
+"legext:legext:mc slext:legext:mc dbrdl:hinge:db rdlb:hinge:br pthru:hinge:cb hipthrust:bridge:br xbridge:bridge:bw xsbridge:bridge:bw "+
 "hyper:bext:mc xsuper:bext:bw birddog:bext:bw legcurl:lcurl:mc slcurl:lcurl:mc "+
-"calf:calf:mc scalf:calf:mc lpcalf:calf:mc xrope:calf:bw abduct:glis:mc kick:glis:cb addm:addm:mc "+
+"calf:calf:mc scalf:calf:mc lpcalf:calf:mc xcalf:calf:bw xrope:rope:bw abduct:glis:mc kick:glis:cb addm:addm:mc "+
 "ccrunch:crunch:cb xcrunch:crunch:bw abm:crunch:mc rcr:crunch:cb xrcrunch:crunch:bw hlr:lraise:bw lyr:lraise:bw "+
 "xplank:plank:bw xsplank:splank:bw pallof:arot:cb wch:arot:cb xmc:dyn:bw xflut:dyn:bw xairb:dyn:bw";
 var XM={}; XMS.split(" ").forEach(function(t){ var p=t.split(":"); XM[p[0]]=[p[1],p[2]]; });
-var XMHOME={}; ["birddog","xdbp","xpush","xpushw","xpushc","xipush","xpushf","xirow","xbor","xbdip","xgob","xbsq","xlunge","xdlg","xsplit","xstep","xjsq","xktj","xbridge","xsbridge","xsuper","xrope","xcrunch","xrcrunch","xplank","xsplank","xmc","xflut","xairb"].forEach(function(i){ XMHOME[i]=1; });
-var ALTX={xbdip:["xpushc"],hlr:["xrcrunch"],lyr:["xrcrunch"]};
+var XMHOME={}; ["birddog","xcalf","xirowu","xdbp","xpush","xpushw","xpushc","xipush","xpushf","xirowu","xcalf","xirow","xbor","xbdip","xgob","xbsq","xlunge","xdlg","xsplit","xstep","xjsq","xktj","xbridge","xsbridge","xsuper","xrope","xcrunch","xrcrunch","xplank","xsplank","xmc","xflut","xairb"].forEach(function(i){ XMHOME[i]=1; });
+var ALTX={xrope:["xcalf"],xbdip:["xpushc"],hlr:["xrcrunch"],lyr:["xrcrunch"]};
 var EQN={bw:"بدون أدوات",db:"دمبل",cb:"كابل",mc:"جهاز",sm:"سميث",br:"بار"};
 var EQO={cb:1,mc:2,db:3,sm:4,br:5,bw:6};
 var EQW={cb:"شد مستمر على العضلة طول الحركة.",mc:"الجهاز بيثبّت الحركة وأسهل في التحكم.",db:"مدى حركة أطول وبيشغّل عضلات التثبيت.",sm:"مسار ثابت، أسهل من الحديد الحر.",br:"حديد حر، تقدر تشيل أوزان أعلى.",bw:"من غير أدوات، تنفع في البيت أو لو الجهاز مشغول."};
-var PATNO={xrope:"مفيش حاجة في التطبيق بدل نط الحبل من غير أدوات. لو مفيش حبل، ارفع كعبك على درجة سلم من غير وزن، 3 مجموعات لحد التعب.",
+var PATNO={xrope:"نط الحبل كارديو وتحمل، مش تمرين تضخيم للسمانة. لو عايز تضخيم استخدم رفع السمانة.",
+ cuff:"ده تمرين تأهيل لعضلات الكفة المدورة، مش تمرين للكتف الخلفي، فمفيش له بديل في التطبيق. لو الكابل مش متاح اتخطاه النهارده.",
  wrist:"مفيش تمرين تاني بنفس الحركة. لو الكابل مش متاح، اتخطى التمرين ده النهارده، ومش هيأثر على باقي البرنامج.",
  addm:"ده تمرين الفخذ الداخلي وملوش بديل في التطبيق. لو الجهاز مش متاح، اتخطاه النهارده.",
  latiso:"التمرين ده بيعزل اللات بدراع مفرودة وملوش بديل بنفس الشكل. لو الكابل مش متاح، اتخطاه واعمل سحب لتحت من بدائل «نفس العضلة».",
@@ -3491,6 +3495,7 @@ var PATNO={xrope:"مفيش حاجة في التطبيق بدل نط الحبل �
 function swIsHome(id){ return !!XMHOME[id]; }
 function swNote(e,id){
   var me=XM[e.id], x=XM[id], L=LIB[id], t=[];
+  if(!!e.u!==!!(L&&L.u)) t.push(L&&L.u?"انتبه: التمرين ده بالعدات "+(L.us||" لكل دراع").trim()+"، يعني تعمل نفس العدد على الناحيتين.":"انتبه: التمرين ده بالدراعين مع بعض، فالعدات إجمالية مش لكل ناحية.");
   if(me && x && me[1]===x[1]) t.push("نفس الأداة بشكل مختلف.");
   else if(x) t.push(EQW[x[1]]);
   if(L && e.m && L.m && L.m[0]!==e.m[0]) t.push("بيركّز أكتر على "+(MN[L.m[0]]||"")+".");
@@ -8193,11 +8198,12 @@ d3shell();
 
 /* KFIT-PE: "برنامجي بإيدي" — editor unlocked by coach code */
 function mineRegister(){ var L=(S&&S.mine&&S.mine.lib)||{}; Object.keys(L).forEach(function(k){ LIB[k]=L[k]; }); }
+var REPOV={gym2:{wgpd:[8,12],dbsp:[8,12]},fb3:{fdbp:[8,12],wgpd:[8,12],dbsp:[8,12],incurl:[8,12]}};
 function mineDays(){
-  mineRegister(); var out=[];
+  mineRegister(); var out=[], ro=REPOV[S.mine.prog]||null;
   for(var i=0;i<7;i++){
     var m=S.mine.days[i]||{rest:true};
-    var list=(m.ex||[]).filter(function(x){ return LIB[x.id]; }).map(function(x){ var e=Object.assign({},LIB[x.id],{s:x.s||LIB[x.id].s||3}); delete e.tag; return e; });
+    var list=(m.ex||[]).filter(function(x){ return LIB[x.id]; }).map(function(x){ var e=Object.assign({},LIB[x.id],{s:x.s||LIB[x.id].s||3}); delete e.tag; if(ro&&ro[x.id]){ e.lo=ro[x.id][0]; e.hi=ro[x.id][1]; } return e; });
     if(m.rest || !list.length){ out.push(mkRest("rest",i,"m")); continue; }
     out.push({id:"m"+i,name:m.name||("يوم "+(i+1)),wd:WDS[i][0],dow:WDS[i][1],ex:list});
   }
@@ -8365,45 +8371,45 @@ document.addEventListener("keydown",function(ev){ if(ev.key==="Escape"){ if($("p
 /* ================= KFIT-LAB: برامج جاهزة + أدوات (1RM، مواقيت، قبلة) + تطور العضلات + تقرير ================= */
 var PROGS=[
  {id:"home2",ic:"🌱",n:"ابدأ من البيت – يومين",lv:"مبتدئ",pl:"منزلي",d:"يومين بس في الأسبوع، حوالي 20 دقيقة، من غير أي أدوات. أسهل طريقة تبدأ بيها وتبني عادة.",days:[
-  ["كامل الجسم 1",[["xpush",2],["xbsq",3],["xbridge",2],["xsuper",2],["xplank",2]]],
-  ["كامل الجسم 2",[["xpushw",2],["xlunge",3],["xsbridge",2],["xrcrunch",2],["xplank",2]]]]},
+  ["كامل الجسم 1",[["xpush",2],["xirow",2],["xbsq",3],["xbridge",2],["xplank",2]]],
+  ["كامل الجسم 2",[["xpushw",2],["xlunge",3],["xsbridge",2],["xcalf",2],["xrcrunch",2],["xplank",2]]]]},
  {id:"home",ic:"🏠",n:"تمرين البيت – وزن الجسم",lv:"مبتدئ",pl:"منزلي",d:"من غير أي أدوات تقريبًا. مناسب لو مش لاقي جيم أو لسه بتبدأ.",days:[
   ["كامل الجسم أ",[["xpush",3],["xirow",3],["xbsq",3],["xbridge",2],["xplank",2]]],
-  ["كامل الجسم ب",[["xbdip",2],["xpushw",3],["xsplit",2],["xsbridge",2],["xrcrunch",2],["xsplank",2]]],
-  ["كامل الجسم ج",[["xpushc",2],["xirow",3],["xstep",2],["xjsq",2],["xsuper",2],["xflut",2]]]]},
+  ["كامل الجسم ب",[["xpushw",3],["xbdip",2],["xsplit",2],["xsbridge",2],["xrcrunch",2],["xsplank",2]]],
+  ["كامل الجسم ج",[["xpushc",2],["xirow",3],["xstep",2],["xbsq",2],["xsuper",2],["xflut",2]]]]},
  {id:"home4",ic:"🏠",n:"البيت – 4 أيام (علوي / سفلي)",lv:"متوسط",pl:"منزلي",d:"علوي وسفلي بوزن الجسم، يومين لكل نص. فيه تمرين سحب بيحتاج بار منخفض أو سميث، لو مش متاح استبدله بسوبرمان.",days:[
-  ["علوي أ",[["xpush",3],["xirow",3],["xbdip",3],["xpushw",2],["xsuper",3],["xplank",3]]],
-  ["سفلي أ",[["xbsq",3],["xsplit",3],["xbridge",2],["xjsq",2],["xrcrunch",3]]],
-  ["علوي ب",[["xpushc",3],["xirow",3],["xpushf",3],["xbdip",2],["xsuper",2],["xsplank",3]]],
-  ["سفلي ب",[["xsbridge",2],["xlunge",3],["xstep",3],["xbsq",3],["xflut",3]]]]},
+  ["علوي أ",[["xpush",3],["xirow",3],["xpushw",2],["xbdip",3],["xirowu",2],["xplank",3]]],
+  ["سفلي أ",[["xjsq",2],["xbsq",3],["xsplit",3],["xbridge",2],["xsuper",2],["xrcrunch",3]]],
+  ["علوي ب",[["xpushc",3],["xirowu",3],["xpushf",3],["xbdip",2],["xirow",2],["xsplank",3]]],
+  ["سفلي ب",[["xsbridge",2],["xlunge",3],["xstep",3],["xcalf",3],["xflut",3]]]]},
  {id:"gym2",ic:"🌱",n:"جيم مبتدئ – يومين",lv:"مبتدئ",pl:"جيم",d:"يومين بس في الأسبوع، جسم كامل على أجهزة وأوزان خفيفة. مناسب لو وقتك ضيق أو لسه بتبدأ.",days:[
   ["فول بودي A",[["legpress",3],["mcp",3],["lirow",3],["slcurl",2],["dlr",2],["sspd",2],["ccrunch",2]]],
-  ["فول بودي B",[["legext",2],["hipthrust",3],["imcp",3],["wgpd",3],["dbsp",2],["hammer",2],["slcurl",2]]]]},
+  ["فول بودي B",[["hipthrust",3],["imcp",3],["wgpd",3],["dbsp",2],["legext",2],["hammer",2],["slcurl",2]]]]},
  {id:"fb3",ic:"🌱",n:"جيم مبتدئ – فول بودي 3 أيام",lv:"مبتدئ",pl:"جيم",d:"جسم كامل 3 مرات في الأسبوع على أجهزة وأوزان خفيفة. أنسب بداية لو لسه داخل الجيم.",days:[
   ["فول بودي A",[["fdbp",3],["wgpd",3],["legpress",3],["dbsp",2],["incurl",2],["sspd",2],["calf",2]]],
   ["فول بودي B",[["imcp",3],["lirow",3],["legext",2],["slcurl",3],["dlr",3],["hammer",2],["pallof",2]]],
-  ["فول بودي C",[["fdbp",2],["salp",3],["hipthrust",3],["legext",3],["dbrdl",2],["msp",2],["preacher",2],["ssoh",2],["birddog",2]]]]},
+  ["فول بودي C",[["fdbp",2],["salp",3],["hipthrust",3],["dbrdl",2],["legext",3],["msp",2],["preacher",2],["ssoh",2],["birddog",2]]]]},
  {id:"ul4",ic:"⚡",n:"علوي / سفلي – 4 أيام",lv:"متوسط",pl:"جيم",d:"يومين للنص العلوي ويومين للسفلي. كل عضلة بتتضرب مرتين في الأسبوع.",days:[
-  ["علوي أ",[["fdbp",3],["wgpd",3],["dbsp",3],["dlr",3],["wgsr",3],["incurl",2],["sspd",2]]],
-  ["سفلي أ",[["icp",3],["pullup",3],["msp",3],["tbar",3],["pecdeck",2],["crdf",2],["ssoh",2]]],
+  ["علوي أ",[["fdbp",4],["wgpd",3],["dbsp",3],["dlr",3],["wgsr",3],["incurl",2],["sspd",2]]],
+  ["سفلي أ",[["icp",3],["pullup",3],["msp",3],["tbar",3],["pecdeck",3],["crdf",2],["preacher",2],["ssoh",2]]],
   ["علوي ب",[["legpress",3],["dbrdl",3],["legext",3],["slcurl",3],["calf",4],["ccrunch",3]]],
   ["سفلي ب",[["hipthrust",3],["hsq",3],["abduct",3],["legcurl",3],["scalf",4],["pallof",3]]]]},
  {id:"ppl",ic:"🏋️",n:"Push / Pull / Legs",lv:"متوسط",pl:"جيم",d:"دفع وسحب ورجل. 3 أيام في الأسبوع، وكل عضلة بتتضرب مرة واحدة. لو تقدر تتمرن 4 أيام، علوي / سفلي أحسن لأن كل عضلة بتتضرب مرتين.",days:[
   ["Push",[["fdbp",3],["icp",3],["dbsp",3],["dlr",3],["cdips",2],["sapush",2],["ssoh",2]]],
   ["Pull",[["wgpd",3],["wgsr",3],["salp",2],["sapd",2],["crdf",3],["preacher",2],["hammer",2]]],
-  ["Legs",[["legpress",3],["legext",3],["dbrdl",3],["slcurl",2],["hipthrust",2],["calf",3],["abduct",2]]]]},
+  ["Legs",[["legpress",3],["dbrdl",3],["legext",3],["slcurl",2],["hipthrust",2],["calf",3],["abduct",2]]]]},
  {id:"ppl6",ic:"🔁",n:"Push / Pull / Legs – 6 أيام",lv:"متقدم",pl:"جيم",d:"نفس فكرة الدفع والسحب والرجل بس مرتين في الأسبوع، بتمارين مختلفة في كل مرة. لو بتتمرن كويس ومرتاح مع 6 أيام.",days:[
   ["Push أ",[["fdbp",3],["icp",3],["pecdeck",2],["dbsp",3],["dlr",3],["cdips",2],["sapush",2],["ssoh",2]]],
   ["Pull أ",[["wgpd",3],["wgsr",3],["salp",2],["crdf",3],["preacher",2],["hammer",2]]],
-  ["Legs أ",[["legpress",3],["legext",3],["dbrdl",3],["slcurl",2],["hipthrust",2],["calf",3],["abduct",2],["ccrunch",2]]],
-  ["Push ب",[["msp",3],["imcp",3],["hilo",2],["sdlr",3],["salr",3],["sspd",3],["ssoh",2]]],
+  ["Legs أ",[["legpress",3],["dbrdl",3],["legext",3],["slcurl",3],["hipthrust",2],["calf",3],["abduct",2],["ccrunch",2]]],
+  ["Push ب",[["msp",3],["imcp",3],["hilo",3],["sdlr",3],["salr",2],["sspd",3],["ssoh",2]]],
   ["Pull ب",[["tbar",3],["uhpd",3],["rpd",3],["incurl",3],["hammer",2]]],
-  ["Legs ب",[["hipthrust",3],["hsq",3],["legcurl",3],["legext",2],["abduct",2],["scalf",4],["hlr",2]]]]},
- {id:"arn5",ic:"💪",n:"أرنولد سبليت – 5 أيام",lv:"متقدم",pl:"جيم",d:"النظام الكلاسيكي: يوم صدر وضهر مع بعض، ويوم كتف ودراع، ويوم رجل، وبعدها صدر وضهر وكتف ودراع تاني بتمارين مختلفة. محتاج 5 أيام وراحة كويسة، فالأنسب بعد ما تتمرن من فترة.",days:[
+  ["Legs ب",[["hipthrust",3],["hsq",3],["legcurl",3],["legext",3],["abduct",2],["scalf",4],["hlr",2]]]]},
+ {id:"arn5",ic:"💪",n:"أرنولد سبليت – 5 أيام",lv:"متقدم",pl:"جيم",d:"النظام الكلاسيكي: يوم صدر وضهر مع بعض، ويوم كتف ودراع، ويوم رجل، وبعدها صدر وضهر وكتف ودراع تاني بتمارين مختلفة. محتاج 5 أيام وراحة كويسة، فالأنسب بعد ما تتمرن من فترة. الجزء العلوي بيتضرب مرتين في الأسبوع والرجل مرة واحدة.",days:[
   ["صدر + ضهر أ",[["fdbp",3],["wgpd",3],["icp",3],["wgsr",3],["cdips",2],["salp",2]]],
   ["كتف + دراع أ",[["dbsp",3],["dlr",3],["rpd",2],["incurl",3],["sspd",3],["hammer",2],["ssoh",2]]],
-  ["رجل",[["hsq",3],["legpress",3],["legext",3],["dbrdl",3],["slcurl",3],["hipthrust",2],["scalf",4]]],
-  ["صدر + ضهر ب",[["hilo",3],["pecdeck",2],["fdbp",2],["tbar",3],["pullup",3],["sapd",2]]],
+  ["رجل",[["hsq",3],["legpress",3],["dbrdl",3],["legext",3],["slcurl",3],["hipthrust",2],["scalf",4]]],
+  ["صدر + ضهر ب",[["fdbp",3],["hilo",2],["pecdeck",2],["tbar",3],["pullup",3],["sapd",2]]],
   ["كتف + دراع ب",[["msp",3],["salr",3],["crdf",3],["preacher",3],["sapush",3],["hammer",2],["shrug",2]]]]}
 ];
 gpApply();
