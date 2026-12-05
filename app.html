@@ -6717,11 +6717,13 @@ function drawShare(){
   }
   var la=latestAvg(), ks=wKeys(), delta=null;
   if(la!==null && ks.length){ var pv=avg7(addD(ks[ks.length-1],-7)); if(pv!==null) delta=la-pv; }
-  var cw=(W-2*70-24)/2, ch=160, y1=1326;
+  var xw=xtWeek(ws), xl=[]; if(xw.m) xl.push("+ "+xw.m+" دقيقة كارديو"); if(xw.k) xl.push("+ "+xtN(xw.k,"تمرين كور","تمرينين كور","تمارين كور")); if(xw.a) xl.push("+ "+xtN(xw.a,"تمرين بطن","تمرينين بطن","تمارين بطن")); if(xw.s) xl.push("+ "+xtN(xw.s,"إطالة","إطالتين","إطالات"));
+  var cw=(W-2*70-24)/2, ch=xl.length?136:160, y1=1326;
   var cards=[["layers","#4FA8FF","مجموعات الأسبوع",String(weekSets(ws))],["trophy","#F0BE3C","أرقام قياسية",String(weekPRs(ws))],["flame","#FF6B4A",SMW?"أيام جيدة":"أيام متتالية",String(SMW?wkGood(ws):curStreak())]];
   if(S.share.weight && la!==null && !SMW) cards.push(["bars","#A78BFA","متوسط الوزن"+(delta!==null?" ("+(delta>0?"+":"")+r1(delta)+")":""),String(r1(la))]);
   else cards.push(["dumb","#FF9A3C","إجمالي التمارين",String(S.sessions.filter(function(s){ var dd=dayOf(s.day); return dd && !dd.rest; }).length)]);
   cards.forEach(function(cd,i){ var col=i%2, row=Math.floor(i/2); cvStat(x,70+(1-col)*(cw+24),y1+row*(ch+22),cw,ch,cd[0],cd[1],cd[2],cd[3]); });
+  if(xl.length){ var xt=xl.join("   ·   "), xf="700 30px "+CV.AR; x.save(); x.font=xf; var xwd=Math.min(940,x.measureText(xt).width+60); x.restore(); cvPath(x,540-xwd/2,1628,xwd,50,25); x.fillStyle="rgba(61,220,151,.16)"; x.fill(); x.lineWidth=2; x.strokeStyle="rgba(61,220,151,.7)"; cvPath(x,540-xwd/2,1628,xwd,50,25); x.stroke(); cvText(x,xt,540,1664,xf,"#3DDC97","center"); }
   cvPromo(x);
   return c;
 }
