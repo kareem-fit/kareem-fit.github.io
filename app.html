@@ -1692,6 +1692,20 @@ html body .hx .hx-top{box-shadow:0 0 0 1.5px rgba(255,122,63,.55),0 14px 40px rg
 .swbox .sw-back{width:100%;margin-top:10px;min-height:44px}
 .swbox .sw-wa{display:block;text-align:center;margin:14px 0 4px;color:#B4C7D3;font-size:.86rem;text-decoration:underline}
 .d3-sw{display:flex;align-items:center;justify-content:center;width:100%;margin-top:8px;background:transparent;font:inherit;cursor:pointer}
+.ex-swb{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:99px;background:#F96A12;color:#fff;vertical-align:middle;margin-inline-start:6px}
+.swbox .sw-top{display:flex;gap:10px;align-items:center}
+.swbox .sw-in{flex:1;min-width:0}
+.swbox .sw-th{position:relative;flex:0 0 48px;width:48px;height:48px;border-radius:12px;overflow:hidden;border:1px solid #2A465A;background:#0B1822;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#B4C7D3;font-size:.7rem;text-align:center}
+.swbox .sw-th img{width:100%;height:100%;object-fit:cover;display:block}
+.swbox .sw-th i{position:absolute;inset-inline-end:2px;bottom:2px;width:18px;height:18px;border-radius:50%;background:rgba(11,24,34,.85);display:flex;align-items:center;justify-content:center}
+.swbox .sw-th i svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.swbox .sw-bt .sw-go{font-size:.84rem;padding-inline:6px;line-height:1.3}
+.swbox .sw-bt{display:flex;gap:8px}.swbox .sw-bt .sw-go{flex:1;width:auto}
+.swz{position:fixed;inset:0;z-index:10001;background:rgba(5,12,18,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.swz-b{position:relative;background:#182B3A;border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;color:#F2F7FA}
+.swz-b h3{margin:0 0 10px;padding-inline-end:36px}
+.swz-x{position:absolute;top:8px;inset-inline-end:8px;width:36px;height:36px;border-radius:50%;border:0;background:#0B1822;color:#fff;font-size:1.4rem;line-height:1;cursor:pointer}
+.swz-i{display:grid;gap:8px}.swz-i img{width:100%;border-radius:12px;display:block}
 .exmodal-close{position:absolute;top:10px;inset-inline-end:10px;width:40px;height:40px;border:1px solid #2A465A;border-radius:8px;background:#182B3A;color:#fff;font-size:1.3rem;line-height:1}
 body.exmodal-open{overflow:hidden}
 /* KFIT-TRAINING-UPGRADE:end */
@@ -2906,7 +2920,7 @@ var XLIB=[
  {id:"dfly",g:"Dumbbell_Flyes",n:"Dumbbell Fly",ar:"تفتيح صدر بالدمبل",m:["chest"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"كوعك مثني شوية وثابت. افتح دراعاتك لحد ما تحس بمط في الصدر، وارجع كأنك بتحضن شجرة. خفّف الوزن واتحكم."},
  {id:"ccx",g:"Cable_Crossover",n:"Cable Crossover",ar:"تفتيح كابل متقاطع",m:["chest", "delt_f"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"الكابلين من فوق، اشدّهم لقدام وتحت لحد ما إيديك تتقابل قدام صدرك، واعصر الصدر ثانية وارجع ببطء."},
  {id:"icc",g:"Incline_Cable_Chest_Press",n:"Incline Cable Chest Press",ar:"ضغط صدر مائل بالكابل",m:["chest", "delt_f", "triceps"],s:2,lo:10,hi:15,rt:"60–90 ث",rest:75,cue:"البنش مائل والكابل من تحت. ادفع لفوق وقدام لحد ما إيديك تتقابل، وارجع بتحكم. بيشغل أعلى الصدر."},
- {id:"dpv",g:"Bent-Arm_Dumbbell_Pullover",n:"Dumbbell Pullover",ar:"بلوفر بالدمبل",m:["chest"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,cue:"نايم عرض البنش ماسك دمبل بإيديك الاتنين. نزّله ورا راسك بدراعات شبه مفرودة لحد ما تحس بمط، وارجع. خفّف الوزن."},
+ {id:"dpv",g:"Bent-Arm_Dumbbell_Pullover",n:"Dumbbell Pullover",ar:"بلوفر بالدمبل",m:["lats"],s:2,lo:10,hi:12,rt:"60–90 ث",rest:75,cue:"نايم عرض البنش ماسك دمبل بإيديك الاتنين. نزّله ورا راسك بدراعات شبه مفرودة لحد ما تحس بمط، وارجع. خفّف الوزن."},
  {id:"dipm",g:"Dip_Machine",n:"Machine Dips",ar:"متوازي على الجهاز",m:["chest", "delt_f", "triceps"],s:2,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"اقعد معتدل وادفع المقابض لتحت لحد ما دراعاتك تتفرد، وارجع ببطء. بيشغل الترايسبس والصدر."},
  {id:"smicp",g:"Smith_Machine_Incline_Bench_Press",n:"Smith Incline Press",ar:"ضغط صدر مائل سميث",m:["chest", "delt_f", "triceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"جهاز سميث بيثبّت مسار البار فده أسهل وأأمن لو لوحدك. نزّل البار لأعلى الصدر وادفع لفوق."},
  {id:"srow",g:"Seated_Cable_Rows",n:"Seated Cable Row",ar:"سحب ظهر قاعد بالكابل",m:["upper_back", "lats", "biceps"],s:3,lo:8,hi:12,rt:"دقيقتين",rest:120,cue:"صدرك مرفوع وضهرك مستقيم. اسحب المقبض ناحية بطنك وقرّب لوح الكتف من بعضه ثانية، وارجع ببطء من غير ما تتمايل."},
@@ -3462,9 +3476,9 @@ function closeExModal(restore){
 
 
 /* KFIT-SWAP: تبديل التمرين من جوه التطبيق. بدائل بنفس الحركة والعضلة، بالأداة اللي تناسبك */
-var XMS="fdbp:hpf:db mcp:hpf:mc ccp:hpf:cb xdbp:hpf:db xpush:hpf:bw xpushw:hpf:bw xpushc:hpf:bw xipush:hpf:bw "+
-"icp:hpi:db imcp:hpi:mc icc:hpi:cb smicp:hpi:sm xpushf:hpf:bw ldcp:hpd:mc cdips:hpd:bw dipm:hpd:mc "+
-"pecdeck:fly:mc dfly:fly:db ccx:fly:cb hilo:fly:cb incfly:fly:cb dpv:fly:db "+
+var XMS="fdbp:hpf:db mcp:hpf:mc ccp:hpf:cb xdbp:hpf:db xpush:hpf:bw xpushw:hpf:bw xpushc:tdip:bw xipush:hpf:bw "+
+"icp:hpi:db imcp:hpi:mc icc:hpi:cb smicp:hpi:sm xpushf:hpi:bw ldcp:hpd:mc cdips:hpd:bw dipm:hpd:mc "+
+"pecdeck:fly:mc dfly:fly:db ccx:fly:cb hilo:fly:cb incfly:fly:cb dpv:latiso:db "+
 "pullup:vpu:bw wgpd:vpu:cb cgpd:vpu:cb uhpd:vpu:cb khpr:vpu:cb salp:vpu:cb sapd:latiso:cb "+
 "tbar:hrow:br wgsr:hrow:cb srow:hrow:cb lirow:hrow:mc ltbr:hrow:mc sorow:hrow:cb xirow:hrow:bw xirowu:hrow:bw xbor:hrow:db lhrow:hrow:mc "+
 "rpd:rdel:mc crdf:rdel:cb rdr:rdel:db fpull:rdel:cb xrot:cuff:cb dbsp:vpr:db msp:vpr:mc smsp:vpr:sm "+
@@ -3491,13 +3505,14 @@ var PATNO={xrope:"نط الحبل كارديو وتحمل، مش تمرين تض
  addm:"ده تمرين الفخذ الداخلي وملوش بديل في التطبيق. لو الجهاز مش متاح، اتخطاه النهارده.",
  latiso:"التمرين ده بيعزل اللات بدراع مفرودة وملوش بديل بنفس الشكل. لو الكابل مش متاح، اتخطاه واعمل سحب لتحت من بدائل «نفس العضلة».",
  splank:"البلانك الجانبي ليه شكل واحد. لو صعب عليك قصّر المدة، ولو بتوجعك الكتف اتخطاه."};
+function mnl(e){ return /^(dlr|salr|sdlr|cslr)$/.test(e.id)?["كتف جانبي"]:(e.m||[]).map(function(k){ return MN[k]; }); }
 function swIsHome(id){ return !!XMHOME[id]; }
 function swNote(e,id){
   var me=XM[e.id], x=XM[id], L=LIB[id], t=[];
   if(!!e.u!==!!(L&&L.u)) t.push(L&&L.u?"انتبه: التمرين ده بالعدات "+(L.us||" لكل دراع").trim()+"، يعني تعمل نفس العدد على الناحيتين.":"انتبه: التمرين ده بالدراعين مع بعض، فالعدات إجمالية مش لكل ناحية.");
   if(me && x && me[1]===x[1]) t.push("نفس الأداة بشكل مختلف.");
   else if(x) t.push(EQW[x[1]]);
-  if(L && e.m && L.m && L.m[0]!==e.m[0]) t.push("بيركّز أكتر على "+(MN[L.m[0]]||"")+".");
+  if(L && e.m && L.m && L.m[0]!==e.m[0]) t.push("بيركّز أكتر على "+(mnl(L)[0]||"")+".");
   return t.join(" ");
 }
 function swAlts(e,day){
@@ -3517,24 +3532,35 @@ function swAlts(e,day){
   (ALTX[e.id]||[]).forEach(function(id){ if(!inDay[id] && LIB[id] && mus.indexOf(id)<0 && same.indexOf(id)<0) mus.unshift(id); });
   return {same:same, mus:mus.slice(0,4), pat:me?me[0]:""};
 }
+function swImg(id){ var L=LIB[id]; if(!L) return ""; if(EXPHOTO[id]) return "assets/ex/"+id+"-0.webp"; return (L.imgs&&L.imgs[0])||""; }
 function swRow(e,id,o,rel){
-  var L=LIB[id], x=XM[id]||["",""];
-  return '<div class="sw-r"><div class="sw-t"><b>'+esc(exName(id))+'</b><span class="sw-eq">'+(EQN[x[1]]||"")+'</span></div>'+
-    '<div class="sw-s">'+e.s+' × '+(L.rp||(L.lo+'–'+L.hi))+(L.u?(L.us||' لكل دراع'):'')+' · '+(L.m||[]).map(function(k){ return MN[k]; }).join("، ")+'</div>'+
+  var L=LIB[id], x=XM[id]||["",""], im=swImg(id);
+  var th=im?'<button type="button" class="sw-th" data-sw="zoom" data-to="'+id+'" aria-label="كبّر صورة '+esc(exName(id))+'"><img src="'+im+'" alt="" loading="lazy" decoding="async"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg></i></button>':'<span class="sw-th sw-th0">'+(EQN[x[1]]||"")+'</span>';
+  return '<div class="sw-r"><div class="sw-top">'+th+'<div class="sw-in"><div class="sw-t"><b>'+esc(exName(id))+'</b></div>'+
+    '<div class="sw-s">'+(EQN[x[1]]?EQN[x[1]]+' · ':'')+e.s+' × '+(L.rp||(L.lo+'–'+L.hi))+(L.u?(L.us||' لكل دراع'):'')+' · '+mnl(L).join("، ")+'</div></div></div>'+
     '<div class="sw-n">'+(rel?"حركة مختلفة لنفس العضلة. ":"")+swNote(e,id)+'</div>'+
-    '<button type="button" class="btn sw-go" data-sw="pick" data-o="'+o+'" data-to="'+id+'">استخدم ده بدل التمرين</button></div>';
+    '<div class="sw-bt"><button type="button" class="btn ghost sw-go" data-sw="pick" data-m="t" data-o="'+o+'" data-to="'+id+'">استخدمه لليوم بس</button><button type="button" class="btn sw-go" data-sw="pick" data-m="p" data-o="'+o+'" data-to="'+id+'">ثبّته في الخطة</button></div></div>';
+}
+function swZoom(id){
+  var L=LIB[id]; if(!L) return; var z=document.getElementById("swzoom"); if(z) z.remove();
+  var im=EXPHOTO[id]?["assets/ex/"+id+"-0.webp","assets/ex/"+id+"-1.webp"]:(L.imgs||[]);
+  var d=document.createElement("div"); d.id="swzoom"; d.className="swz"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true");
+  d.innerHTML='<div class="swz-b"><button type="button" class="swz-x" data-sw="zoomx" aria-label="إغلاق">×</button><h3>'+esc(exName(id))+'</h3>'+
+    (im.length?'<div class="swz-i">'+im.slice(0,2).map(function(u){ return '<img src="'+u+'" alt="">'; }).join("")+'</div>':'<p>مفيش صورة للتمرين ده.</p>')+'</div>';
+  document.body.appendChild(d);
 }
 function swOpen(exId,trig){
   var day=DAYS[dayIdx]; if(!day||!day.ex) return;
   var e=null; day.ex.forEach(function(x){ if(x.id===exId) e=x; }); if(!e) return;
   var o=e.swapOf||e.id, r=swAlts(e,day), h="";
   var drafted=false; try{ var dr=(S.draft[day.id]||{})[e.id]; drafted=!!(dr&&dr.some(function(z){ return z.d; })); }catch(er){}
-  h+='<h2 id="exmodal-title">بدّل «'+esc(exName(e.id))+'»</h2><p>اختار تمرين بنفس الحركة والعضلة. عدد المجموعات بيفضل زي ما هو ('+e.s+').</p>';
+  h+='<h2 id="exmodal-title">بدّل «'+esc(exName(e.id))+'»</h2>';
+  if(e.swapOf) h+='<button type="button" class="btn ghost sw-back" data-sw="back" data-o="'+o+'">رجّع للتمرين الأصلي ('+esc(exName(e.swapOf))+')</button>';
+  h+='<p>اختار تمرين بنفس الحركة والعضلة. عدد المجموعات بيفضل زي ما هو ('+e.s+'). «لليوم بس» بيرجع الأصلي الأسبوع الجاي، و«ثبّته» بيفضل في الخطة.</p>';
   if(drafted) h+='<div class="banner">انت سجّلت مجموعات في التمرين ده النهارده. التبديل مش هينقلها للتمرين الجديد.</div>';
   if(r.same.length){ h+='<div class="sw-h">بدائل بنفس الحركة</div>'+r.same.map(function(id){ return swRow(e,id,o,false); }).join(""); }
   else { h+='<div class="sw-no"><b>مفيش بديل بنفس الحركة والأداة.</b><br>'+esc(PATNO[e.id]||PATNO[r.pat]||"لو الأداة مش متاحة النهارده، خفّف الوزن أو اتخطى التمرين ده وكمّل باقي البرنامج. متعوّضوش بتمرين لعضلة تانية علشان حجم التمرين ما يتلخبطش.")+'</div>'; }
   if(r.mus.length){ h+='<div class="sw-h">لنفس العضلة بحركة تانية</div>'+r.mus.map(function(id){ return swRow(e,id,o,true); }).join(""); }
-  if(e.swapOf){ h+='<button type="button" class="btn ghost sw-back" data-sw="back" data-o="'+o+'">رجّع التمرين الأصلي</button>'; }
   h+='<a class="sw-wa" href="'+waLink('أهلًا كريم، أنا '+((S.profile.name||'').trim()||'متدرب')+'. محتاج بديل لتمرين «'+(AR[e.id]||e.n)+'» في يوم '+day.name+'. السبب: ')+'" target="_blank" rel="noopener noreferrer">لسه محتاج حاجة تانية؟ كلّم كريم</a>';
   closeExModal(false); exModalFocus=trig||document.activeElement;
   var modal=document.createElement("div"); modal.id="exmodal"; modal.className="exmodal"; modal.setAttribute("role","dialog"); modal.setAttribute("aria-modal","true"); modal.setAttribute("aria-labelledby","exmodal-title");
@@ -3542,30 +3568,44 @@ function swOpen(exId,trig){
   document.body.appendChild(modal); document.body.classList.add("exmodal-open");
   var c=modal.querySelector(".exmodal-close"); if(c) c.focus();
 }
-function swDo(o,to){
+function swWk(){ try{ return weekStartKey(todayKey()); }catch(er){ return ""; } }
+function swDo(o,to,mode){
   var day=DAYS[dayIdx]; if(!day) return;
   var u=Object.assign({},S.uswap||{}), m=Object.assign({},u[day.id]||{});
-  if(to) m[o]=to; else delete m[o];
+  var t=Object.assign({},S.uswapT||{}), tm=Object.assign({},t[day.id]||{});
+  Object.keys(t).forEach(function(k){ var q=t[k]; Object.keys(q).forEach(function(z){ if(q[z].wk!==swWk()) delete q[z]; }); if(!Object.keys(q).length) delete t[k]; });
+  tm=Object.assign({},t[day.id]||{});
+  if(!to){ delete m[o]; delete tm[o]; }
+  else if(mode==="t"){ tm[o]={to:to,wk:swWk()}; }
+  else { m[o]=to; delete tm[o]; }
   if(Object.keys(m).length) u[day.id]=m; else delete u[day.id];
-  S.uswap=Object.keys(u).length?u:null;
+  if(Object.keys(tm).length) t[day.id]=tm; else delete t[day.id];
+  S.uswap=Object.keys(u).length?u:null; S.uswapT=Object.keys(t).length?t:null;
   persist();
   var did=day.id; initDay(); for(var i=0;i<DAYS.length;i++){ if(DAYS[i].id===did){ dayIdx=i; break; } }
-  closeExModal(false); renderAll(); toast(to?"اتبدّل التمرين":"رجع التمرين الأصلي");
+  closeExModal(false); renderAll(); toast(to?(mode==="t"?"اتبدّل التمرين لليوم بس":"اتبدّل التمرين وثبتناه في الخطة"):"رجع التمرين الأصلي");
 }
+document.addEventListener("keydown",function(ev){ if(ev.key==="Escape"){ var z=document.getElementById("swzoom"); if(z){ z.remove(); ev.stopPropagation(); } } },true);
 document.addEventListener("click",function(ev){
+  if(ev.target.id==="swzoom"){ ev.target.remove(); return; }
   var b=ev.target.closest&&ev.target.closest("[data-sw]"); if(!b) return;
   var k=b.getAttribute("data-sw");
   if(k==="open") swOpen(b.getAttribute("data-ex"),b);
-  else if(k==="pick") swDo(b.getAttribute("data-o"),b.getAttribute("data-to"));
+  else if(k==="pick") swDo(b.getAttribute("data-o"),b.getAttribute("data-to"),b.getAttribute("data-m"));
+  else if(k==="zoom") swZoom(b.getAttribute("data-to"));
+  else if(k==="zoomx"){ var zz=document.getElementById("swzoom"); if(zz) zz.remove(); }
   else if(k==="back") swDo(b.getAttribute("data-o"),"");
 });
 function applyUSwap(days){
-  var u=(typeof S!=="undefined"&&S)?S.uswap:null; if(!u) return days;
+  var u=(typeof S!=="undefined"&&S)?S.uswap:null, t=(typeof S!=="undefined"&&S)?S.uswapT:null; if(!u&&!t) return days;
+  var wk=""; try{ wk=weekStartKey(todayKey()); }catch(er){}
   return days.map(function(d){
-    var m=u[d.id]; if(!m||d.rest||!d.ex) return d;
+    var m=Object.assign({},(u&&u[d.id])||{}), tf={}, q=(t&&t[d.id])||null;
+    if(q) Object.keys(q).forEach(function(k){ if(wk && q[k] && q[k].wk===wk){ m[k]=q[k].to; tf[k]=1; } });
+    if(!Object.keys(m).length||d.rest||!d.ex) return d;
     var has={}; d.ex.forEach(function(e){ has[e.id]=1; });
     return Object.assign({},d,{ex:d.ex.map(function(e){
-      var n=m[e.id]; if(n && !has[n] && LIB[n] && LIB[n].lo){ var ne=Object.assign({},LIB[n],{s:e.s}); delete ne.tag; if(e.cn) ne.cn=e.cn; ne.swapOf=e.id; return ne; }
+      var n=m[e.id]; if(n && !has[n] && LIB[n] && LIB[n].lo){ var ne=Object.assign({},LIB[n],{s:e.s}); delete ne.tag; if(e.cn) ne.cn=e.cn; ne.swapOf=e.id; if(tf[e.id]) ne.swapT=1; return ne; }
       return e;
     })});
   });
@@ -3718,8 +3758,8 @@ function renderTrain(){
       '</div>';
     }).join("");
     h.push('<article class="ex '+grpCls(e)+(up?' ex-up':'')+'">'+
-      '<div class="ex-head"><span class="ex-no">'+exn+'</span><div class="ex-title">'+(up?'<span class="ex-upb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg>زوّد الوزن إلى '+nextW(e,last)+' kg</span>':'')+'<h3>'+e.n+'</h3><div class="ar">'+(AR[e.id]||'')+'</div><p class="target"><b>'+e.s+' × '+(e.rp||(e.lo+'–'+e.hi))+'</b>'+(e.u?(e.us||' لكل دراع'):'')+' · '+(e.rt?'راحة '+e.rt:'قريب من الفشل')+'</p>'+
-      '<ul class="chips">'+(e.tag?'<li>'+e.tag+'</li>':'')+e.m.map(function(k){ return '<li>'+MN[k]+'</li>'; }).join("")+'</ul></div>'+
+      '<div class="ex-head"><span class="ex-no">'+exn+'</span><div class="ex-title">'+(up?'<span class="ex-upb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg>زوّد الوزن إلى '+nextW(e,last)+' kg</span>':'')+'<h3>'+e.n+(e.swapOf?' <span class="ex-swb">مُبدّل'+(e.swapT?' (مؤقت)':'')+'</span>':'')+'</h3><div class="ar">'+(AR[e.id]||'')+'</div><p class="target"><b>'+e.s+' × '+(e.rp||(e.lo+'–'+e.hi))+'</b>'+(e.u?(e.us||' لكل دراع'):'')+' · '+(e.rt?'راحة '+e.rt:'قريب من الفشل')+'</p>'+
+      '<ul class="chips">'+(e.tag?'<li>'+e.tag+'</li>':'')+mnl(e).map(function(n){ return '<li>'+n+'</li>'; }).join("")+'</ul></div>'+
       comboFig(e)+'</div>'+pairHtml(e)+howHtml(e.id)+
       '<p class="cue">'+e.cue+'</p>'+cnoteHtml(e)+(e.warn?'<div class="banner">'+e.warn+'</div>':'')+(up?'<div class="upbadge"><span class="ua">↑</span><span>جاهز تزوّد الوزن: جرّب <b>'+nextW(e,last)+' kg</b></span></div>':'')+lastHtml+
       '<div class="sets"><div class="set set-h" aria-hidden="true"><span></span><span>الوزن (kg)</span><span></span><span>التكرار</span><span></span></div>'+rows+'</div>'+
@@ -7795,9 +7835,9 @@ function d3focus(day,d){
   var dots=arr.map(function(x,i){ var c=x.d?"done":(i===si?"cur":""); return '<button type="button" class="'+c+'" data-d3="dot" data-i="'+i+'" aria-label="المجموعة '+(i+1)+(x.d?" تمت. اضغط للتعديل":"")+'">'+(x.d?D3I.check:(i+1))+'</button>'; }).join("");
   var h=[];
   h.push('<div class="d3f">'+d3head(day,"focus"));
-  h.push('<div class="d3-pane" id="d3pane"><article class="d3-ex"><div class="d3-eh"><div><div class="no">تمرين '+(ix+1)+' من '+list.length+'</div><h2>'+esc(AR[e.id]||e.n)+'</h2><div class="en">'+esc(e.n)+'</div>'+
+  h.push('<div class="d3-pane" id="d3pane"><article class="d3-ex"><div class="d3-eh"><div><div class="no">تمرين '+(ix+1)+' من '+list.length+'</div><h2>'+esc(AR[e.id]||e.n)+(e.swapOf?' <span class="ex-swb">مُبدّل'+(e.swapT?' (مؤقت)':'')+'</span>':'')+'</h2><div class="en">'+esc(e.n)+'</div>'+
     '<p class="tg"><b>'+e.s+' × '+(e.rp||(e.lo+"–"+e.hi))+'</b>'+(e.u?(e.us||" لكل دراع"):"")+' · '+(e.rt?"راحة "+e.rt:"قريب من الفشل")+'</p>'+
-    '<ul class="chips">'+(e.tag?'<li>'+e.tag+'</li>':"")+e.m.map(function(k){ return '<li>'+MN[k]+'</li>'; }).join("")+'</ul></div>'+comboFig(e)+'</div>'+
+    '<ul class="chips">'+(e.tag?'<li>'+e.tag+'</li>':"")+mnl(e).map(function(n){ return '<li>'+n+'</li>'; }).join("")+'</ul></div>'+comboFig(e)+'</div>'+
     pairHtml(e)+howHtml(e.id)+
     (up?'<div class="d3-up">↑ جاهز تزوّد الوزن: جرّب '+nextW(e,last)+' kg</div>':"")+(bwUp(e,last)?'<div class="d3-up">↑ '+bwHint(e)+'</div>':"")+lastH+'<p class="cue">'+e.cue+'</p>'+cnoteHtml(e)+(e.warn?'<div class="banner">'+e.warn+'</div>':"")+'<a class="d3-yt" href="'+ytHref(e)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#EA4A25"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>شاهد على يوتيوب</span></a><button type="button" class="d3-yt d3-sw" data-sw="open" data-ex="'+e.id+'">بدّل التمرين</button></article>');
   h.push('<div class="d3-dots" role="group" aria-label="مجموعات التمرين">'+dots+'</div>');
@@ -7888,7 +7928,7 @@ function d3today(){
   var la=latestAvg(), vis=visibleEx(day), sets=0; vis.forEach(function(e){ sets+=e.s||0; });
   var vol=0; S.sessions.forEach(function(s){ var dd=dayOf(s.day); if(s.date>=ws && dd && !dd.rest){ Object.keys(s.sets||{}).forEach(function(k){ s.sets[k].forEach(function(z){ vol+=(z.w||0)*(z.r||0); }); }); } });
   var cls=function(a){ return a.map(function(k,i){ return '<li class="'+(i<2?"a":"")+'">'+MN[k]+'</li>'; }).join(""); };
-  var ms={}; vis.forEach(function(e){ (e.m||[]).slice(0,1).forEach(function(k){ ms[k]=1; }); });
+  var ms={}; vis.forEach(function(e){ mnl(e).slice(0,1).forEach(function(k){ ms[k]=1; }); });
   var ch=Object.keys(ms).slice(0,4);
   var kp=[[Math.round(vol).toLocaleString("en-US"),"حجم الأسبوع (كجم)"],[weekPRs(ws),"أرقام قياسية الأسبوع"],[la?(Math.round(la*10)/10):"–","متوسط الوزن (كجم)"],[weekSets(ws),"مجموعات الأسبوع"]];
   var h='<div class="d3-hero"><div class="d3-hi">'+tdAv()+'<div><small>'+gr+'</small><b>'+esc(nm||"يا بطل")+'</b><em class="d3-dn">اليوم <span dir="ltr">'+(firstDate()?Math.max(1,diffD(tk,firstDate())+1):1)+'</span></em></div>'+pgBtn("today")+'</div>'+
@@ -7900,7 +7940,7 @@ function d3today(){
     '<div class="d3-leg"><div><i style="background:var(--d3-acc)"></i><b>'+wp[0]+'/'+wp[1]+'</b>تمارين الأسبوع</div><div><i style="background:var(--d3-ok)"></i><b>'+(day.rest?(doneToday?"تم":"راحة"):(doneToday?"تم":cnt[0]+"/"+cnt[1]))+'</b>مجموعات النهارده</div><div><i style="background:var(--d3-warn)"></i><b>'+Math.min(st,7)+'/7</b>هدف السلسلة</div></div></div>';
   h+='<div class="d3-kpis">'+kp.map(function(k){ return '<div class="d3-kpi"><b>'+k[0]+'</b><small>'+k[1]+'</small></div>'; }).join("")+'</div>';
   h+='<div class="d3-next"><div class="k">النهارده · '+esc(day.wd)+'</div><h2>'+esc(day.name)+'</h2><p>'+(day.rest?esc(day.note):(vis.length+" تمارين · "+sets+" مجموعة"))+'</p>'+
-    (day.rest?'':'<ul class="d3-chips">'+ch.map(function(k,i){ return '<li class="'+(i<2?"a":"")+'">'+MN[k]+'</li>'; }).join("")+'</ul>')+
+    (day.rest?'':'<ul class="d3-chips">'+ch.map(function(k,i){ return '<li class="'+(i<2?"a":"")+'">'+k+'</li>'; }).join("")+'</ul>')+
     '<button type="button" class="d3-cta" data-act="gotrain" data-i="'+pi+'">'+D3I.train+'<span>'+(day.rest?"افتح اليوم":(doneToday?"افتح تمرين النهارده":(cnt[0]>0?"كمّل التمرين ("+cnt[0]+"/"+cnt[1]+")":"ابدأ التمرين")))+'</span></button></div>';
   var app=$("app"); var first=app.firstElementChild; if(first){ first.insertAdjacentHTML("afterbegin",h); } else app.innerHTML=h;
   try{ var kz=app.querySelector(".d3-kpis"), nz=app.querySelector(".d3-next"); if(kz&&nz) kz.parentNode.insertBefore(nz,kz); }catch(e){} /* كارت النهارده فوق الأرقام الأربعة */
