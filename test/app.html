@@ -3658,6 +3658,27 @@ function dlApply(on){
 document.addEventListener("click",function(ev){ var b=ev.target.closest&&ev.target.closest("[data-dl]"); if(!b) return; var a=b.getAttribute("data-dl");
   if(a==="on") dlApply(true); else if(a==="off") dlApply(false); else if(a==="skip"){ S.dl=S.dl||{}; S.dl.skip=dlWk(); persist(); renderAll(); } });
 
+/* KFIT-SZ: مقاس صور الإنجازات (ستوري / بوست / مربع) */
+var SHZ={story:[1080,1920,"ستوري"],post:[1080,1350,"بوست"],square:[1080,1080,"مربع"]};
+function shSz(){ var v=(S.share&&S.share.sz)||"story"; return SHZ[v]?v:"story"; }
+function shMix(a,b,t){ function h(c){ return [parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)]; } var p=h(a),q=h(b); return "rgb("+Math.round(p[0]+(q[0]-p[0])*t)+","+Math.round(p[1]+(q[1]-p[1])*t)+","+Math.round(p[2]+(q[2]-p[2])*t)+")"; }
+function shCol(ys){ var p=Math.max(0,Math.min(1,ys/1920)); return p<=.42?shMix("#06182A","#0B2C45",p/.42):shMix("#0B2C45","#051524",(p-.42)/.58); }
+function shFit(c){
+  var k=shSz(); if(k==="story") return c;
+  var W=SHZ[k][0], H=SHZ[k][1], HD=178, Y0=510, sc=(H-HD)/(1920-Y0), o=document.createElement("canvas"); o.width=W; o.height=H; var x=o.getContext("2d");
+  var g=x.createLinearGradient(0,0,0,H); for(var i=0;i<=24;i++){ var yt=H*i/24, ys=yt<HD?yt:Y0+(yt-HD)/sc; g.addColorStop(i/24,shCol(ys)); } x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.imageSmoothingQuality="high";
+  x.drawImage(c,0,0,1080,HD,0,0,W,HD);
+  var sw=1008*sc, ox=(W-sw)/2; x.drawImage(c,36,Y0,1008,1888-Y0,ox,HD,sw,(1888-Y0)*sc);
+  var f1=x.createLinearGradient(0,HD-40,0,HD); f1.addColorStop(0,"rgba(0,0,0,0)"); f1.addColorStop(1,shCol(HD)); x.fillStyle=f1; x.fillRect(30,HD-40,W-60,40);
+  var f2=x.createLinearGradient(0,HD,0,HD+26); f2.addColorStop(0,shCol(HD)); f2.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=f2; x.fillRect(30,HD,W-60,26);
+  x.strokeStyle="rgba(255,122,63,.38)"; x.lineWidth=3; cvPath(x,24,24,W-48,H-48,46); x.stroke();
+  return o;
+}
+function shSeg(){ var cur=shSz(); return '<div class="sm-bgh">مقاس الصورة</div><div class="seg2 three sm-bgs">'+Object.keys(SHZ).map(function(n){ return '<button type="button" data-shsz="'+n+'" aria-pressed="'+(n===cur)+'">'+SHZ[n][2]+'</button>'; }).join("")+'</div>'; }
+function shLbl(){ var z=SHZ[shSz()]; return 'مقاس '+z[2]+' ('+z[0]+'×'+z[1]+')'; }
+document.addEventListener("click",function(ev){ var b=ev.target.closest&&ev.target.closest("[data-shsz]"); if(!b) return; S.share=S.share||{}; S.share.sz=b.getAttribute("data-shsz"); persist(); renderAll(); });
+
 var HOMEDB={dlr:1,hammer:1,dbsp:1,dbrdl:1,dfly:1,dpv:1,rdr:1,dbte:1,conc:1,dsq:1,spsq:1,rlng:1,dlng:1,dshrug:1};
 function swHomeCtx(){ try{ var p=S&&S.mine&&S.mine.prog&&lbProg(S.mine.prog); return !!(p&&p.pl==="منزلي"); }catch(e){ return false; } }
 function swIsHome(id){ return !!XMHOME[id] || (!!HOMEDB[id] && swHomeCtx()); }
@@ -5959,7 +5980,7 @@ function withFonts(fn){
 }
 function paintShare(){
   var el=$("shareimg"); if(!el) return;
-  withFonts(function(){ try{ shareCanvas=drawShare(); el.src=shareCanvas.toDataURL("image/png"); }catch(e){} });
+  withFonts(function(){ try{ shareCanvas=drawShare(); el.src=shareCanvas.toDataURL("image/png"); el.height=Math.round(300*shareCanvas.height/shareCanvas.width); }catch(e){} });
 }
 function shareOut(c,fname){
   c.toBlob(function(bl){
@@ -6058,7 +6079,7 @@ function smWeek(){
   for(var i=0;i<7;i++){ var k=addD(ws,i); if(k>tk) break; days++; dayInfo(k).tasks.forEach(function(t){ if(t.done && cnt[t.id]!==undefined) cnt[t.id]++; }); }
   var hb=[[SMI.drop,"ميه","water","#4FA8FF"],[FXI.fork,"بروتين","protein","#F0BE3C"],[FXI.moon,"الصلاة","prayer","#A78BFA"],[BDI.scale,"وزن الصبح","weigh","#4FD1C5"]].filter(function(x){ return x[2]!=="prayer" || faithOn(); });
   h+='<section class="fx-card"><div class="fx-lh"><h2>'+(cur?"عاداتك هذا الأسبوع":"عاداتك في الأسبوع ده")+'</h2><span class="bd-sd">'+(days===1?"أول يوم":days+" أيام")+'</span></div><div class="sm-hb">'+hb.map(function(x){ return '<button type="button" class="sm-h" data-act="view" data-v="home" style="--c:'+x[3]+'"><span>'+x[0]+'</span><b dir="ltr">'+cnt[x[2]]+'/'+days+'</b><small>'+x[1]+'</small></button>'; }).join("")+'</div></section>';
-  h+='<section class="fx-card"><div class="fx-lh"><h2>ملخص أسبوعك كصورة</h2><span class="bd-ico">'+BDI.imgs+'</span></div><p class="sub">مقاس ستوري (1080×1920). الصورة بتحمل اسم الدفتر وحسابك @'+CONTACT.ig+'.</p>'+
+  h+='<section class="fx-card"><div class="fx-lh"><h2>ملخص أسبوعك كصورة</h2><span class="bd-ico">'+BDI.imgs+'</span></div><p class="sub">'+shLbl()+'. الصورة بتحمل اسم الدفتر وحسابك @'+CONTACT.ig+'.</p>'+
     smBg()+'<img class="shareimg" id="shareimg" alt="معاينة ملخص الأسبوع" width="300" height="533">'+
     '<label class="chk2"><input type="checkbox" id="s-n"'+(S.share.showName!==false?' checked':'')+'> أظهر اسمي في الصورة</label>'+
     '<label class="chk2"><input type="checkbox" id="s-w"'+(S.share.weight?' checked':'')+'> أظهر وزني في الصورة</label>'+
@@ -6074,7 +6095,7 @@ function smMonth(){
   h+='<section class="fx-card sm-ch">'+smRing(m.sessions,TARGET*Math.ceil(d.getDate()/7),String(m.sessions),'تمرين')+'<div><h2>أنجزت '+m.sessions+' تمرين</h2><p class="sub">'+(m.sessions?(cur?'التزامك لحد دلوقتي '+m.pct+'%. كمّل بنفس الثبات.':'التزامك في الشهر ده '+m.pct+'%.'):'ابدأ أول تمرين في الشهر ده وهتتحرك الأرقام.')+'</p></div></section>';
   h+='<div class="sm-ks">'+smTile(SMI.dumb,"تمارين",m.sessions,"#FF9A3C")+smTile(SMI.layers,"مجموعات",m.sets,"#4FA8FF")+smTile(SMI.bars,"حجم التدريب (طن)",r1(m.vol/1000),"#A78BFA")+
     smTile(SMI.target,"الالتزام",m.pct+"%","#3DDC97")+smTile(SMI.trophy,"أرقام قياسية",m.prs,"#F0BE3C")+smTile(FXI.flame,"أيام جيدة",good,"#FF6B4A")+'</div>';
-  h+='<section class="fx-card"><div class="fx-lh"><h2>ملخص الشهر كصورة</h2><span class="bd-ico">'+BDI.imgs+'</span></div><p class="sub">'+(cur?'أرقام الشهر لحد النهارده':'أرقام الشهر ده')+' بمقاس ستوري.</p>'+
+  h+='<section class="fx-card"><div class="fx-lh"><h2>ملخص الشهر كصورة</h2><span class="bd-ico">'+BDI.imgs+'</span></div><p class="sub">'+(cur?'أرقام الشهر لحد النهارده':'أرقام الشهر ده')+' — '+shLbl()+'.</p>'+
     smBg()+'<img class="shareimg" id="monthimg" alt="معاينة ملخص الشهر" width="300" height="533">'+
     '<div class="sm-btns"><button type="button" class="fx-addb" data-act="dlmonth"><span>'+SMI.down+'</span>نزّل الصورة</button><button type="button" class="sm-gh" data-act="sharemonth"><span>'+SMI.share+'</span>مشاركة</button></div>'+
     (cur?'<button type="button" class="sm-gh wide" data-act="cmshare" data-k="month"><span>'+SMI.users+'</span>شارك في مجتمع الأبطال</button>':'')+'</section></div>';
@@ -6085,6 +6106,7 @@ function smAch(){
   h+='<section class="fx-card"><div class="prog"><i style="width:'+Math.round(on/bl.length*100)+'%"></i></div><div class="sm-bg">'+bl.map(function(b,i){
     return '<div class="sm-b'+(b.on?' on':'')+'"><span class="sm-bi">'+(b.on?SMI.star:SMI.lock)+'</span><b>'+b.n+'</b><small>'+b.d+'</small>'+(b.on?'<button type="button" class="sm-bs" data-act="sharebadge" data-i="'+i+'" aria-label="شارك">'+SMI.share+'</button>':'')+'</div>';
   }).join("")+'</div></section>';
+  h+='<section class="fx-card"><div class="fx-lh"><h2>مقاس صور الإنجازات</h2><span class="bd-ico">'+BDI.imgs+'</span></div><p class="sub">اختار المقاس قبل ما تضغط على زرار المشاركة في أي إنجاز.</p>'+shSeg()+'</section>';
   h+=boardCard();
   h+='<section class="fx-card"><div class="fx-lh"><h2>بياناتك</h2><span class="bd-ico">'+SMI.db+'</span></div><p class="sub">ملف فيه كل تمارينك وأوزانك وقياساتك ووجباتك. بياناتك أصلًا محفوظة على حسابك، والملف للاحتياط بس.</p><button type="button" class="sm-gh wide" data-act="dljson"><span>'+SMI.down+'</span>نزّل ملف البيانات</button></section>';
   h+=restoreCard();
@@ -6628,7 +6650,7 @@ function smBg(){
   var b=S.share.bg||"default", ok=hasStory();
   function bt(v,l){ return '<button type="button" data-act="sbg" data-v="'+v+'" aria-pressed="'+(b===v)+'">'+l+'</button>'; }
   var mine = ok ? bt("mine","صورتي") : '<label class="sm-up">صورتي<input type="file" id="sbg-file" accept="image/*"></label>';
-  return '<div class="sm-bgh">خلفية الصورة</div><div class="seg2 three sm-bgs">'+bt("default","الافتراضية")+bt("none","بدون صورة")+mine+'</div>'+
+  return shSeg()+'<div class="sm-bgh">خلفية الصورة</div><div class="seg2 three sm-bgs">'+bt("default","الافتراضية")+bt("none","بدون صورة")+mine+'</div>'+
     (ok?'<div class="st-pb"><label class="sm-chg">تغيير صورتي<input type="file" id="sbg-file" accept="image/*"></label><button type="button" class="sm-chg btn-e" data-act="sbgedit">تعديل الصورة</button></div>':'<p class="sub">اختار صورتك أنت (صورة تمرين مثلًا) وهتظهر في الستوري بدل الصورة الافتراضية. الصورة بتتحفظ على جهازك بس.</p>');
 }
 var CVP={
@@ -6727,7 +6749,7 @@ function drawShare(){
   cards.forEach(function(cd,i){ var col=i%2, row=Math.floor(i/2); cvStat(x,70+(1-col)*(cw+24),y1+row*(ch+22),cw,ch,cd[0],cd[1],cd[2],cd[3]); });
   if(xl.length){ var xt=xl.join("   ·   "), xf="700 30px "+CV.AR; x.save(); x.font=xf; var xwd=Math.min(940,x.measureText(xt).width+60); x.restore(); cvPath(x,540-xwd/2,1628,xwd,50,25); x.fillStyle="rgba(61,220,151,.16)"; x.fill(); x.lineWidth=2; x.strokeStyle="rgba(61,220,151,.7)"; cvPath(x,540-xwd/2,1628,xwd,50,25); x.stroke(); cvText(x,xt,540,1664,xf,"#3DDC97","center"); }
   cvPromo(x);
-  return c;
+  return shFit(c);
 }
 function drawMonth(){
   var W=1080,H=1920, c=document.createElement("canvas"); c.width=W; c.height=H;
@@ -6740,7 +6762,7 @@ function drawMonth(){
   if(S.share.weight && la!==null) cards[3]=["target","#3DDC97","متوسط الوزن",String(r1(la))];
   cards.forEach(function(cd,i){ var col=i%2, row=Math.floor(i/2); cvStat(x,70+(1-col)*(cw+24),y1+row*(ch+22),cw,ch,cd[0],cd[1],cd[2],cd[3]); });
   cvPromo(x);
-  return c;
+  return shFit(c);
 }
 function drawBadge(b){
   var W=1080,H=1920, c=document.createElement("canvas"); c.width=W; c.height=H;
@@ -6755,7 +6777,7 @@ function drawBadge(b){
   cvText(x,b.d,cx,1450,"600 46px "+CV.AR,"rgba(255,255,255,.8)","center");
   cvQuote(x,1520,"كل إنجاز بيبدأ بخطوة");
   cvPromo(x);
-  return c;
+  return shFit(c);
 }
 
 /* ===== TRIAL log + today ===== */
@@ -7215,7 +7237,7 @@ function renderSet(){
 
 function paintMonth(){
   var el=$("monthimg"); if(!el) return;
-  withFonts(function(){ try{ monthCanvas=drawMonth(); el.src=monthCanvas.toDataURL("image/png"); }catch(e){} });
+  withFonts(function(){ try{ monthCanvas=drawMonth(); el.src=monthCanvas.toDataURL("image/png"); el.height=Math.round(300*monthCanvas.height/monthCanvas.width); }catch(e){} });
 }
 function monthCard(){
   return '<section class="card"><h2>ملخص الشهر كصورة</h2><p class="sub">أرقام الشهر لحد النهارده بمقاس ستوري.</p>'+
@@ -7659,7 +7681,7 @@ function cmSend(id){
 function cmShareCard(kind){
   withFonts(function(){
     try{
-      var _w=SMW,_m=SMMO; SMW=0; SMMO=0; var c; try{ c=kind==="month" ? drawMonth() : drawShare(); }finally{ SMW=_w; SMMO=_m; }
+      var _w=SMW,_m=SMMO,_z=(S.share||{}).sz; SMW=0; SMMO=0; S.share=S.share||{}; S.share.sz="story"; var c; try{ c=kind==="month" ? drawMonth() : drawShare(); }finally{ SMW=_w; SMMO=_m; S.share.sz=_z; if(_z===undefined) delete S.share.sz; }
       var o=document.createElement("canvas"); o.width=540; o.height=960; o.getContext("2d").drawImage(c,0,0,540,960);
       var q=0.85, out=o.toDataURL("image/jpeg",q);
       while(out.length>330000 && q>0.4){ q-=0.1; out=o.toDataURL("image/jpeg",q); }
