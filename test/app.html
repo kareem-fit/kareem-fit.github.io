@@ -2211,6 +2211,13 @@ html body .ex.ex-up{box-shadow:0 0 0 1.5px var(--t-accent),0 6px 20px rgba(255,1
 .dl-on{border-color:var(--t-ok)}
 
 .ex-ssb{display:inline-block;font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--t-accent);color:var(--t-onac);vertical-align:middle;margin-inline-start:6px}
+.ss-strip{display:flex;align-items:stretch;gap:6px;margin:8px 0}
+.ss-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:right;padding:8px 10px;border-radius:12px;border:1.5px solid var(--t-line,#2A5878);background:transparent;color:var(--t-ink,#F2F7FA);font:inherit;cursor:pointer}
+.ss-c.on{border-color:var(--t-accent,#FF7A3F);background:rgba(255,122,63,.12);cursor:default}
+.ss-c small{font-size:.72rem;color:var(--t-accent,#FF7A3F);font-weight:700}
+.ss-c b{font-size:.88rem;line-height:1.35}
+.ss-c em{font-style:normal;font-size:.74rem;opacity:.75}
+.ss-ar{align-self:center;color:var(--t-accent,#FF7A3F);font-weight:800}
 .ssnote{margin:2px 0;padding:8px 12px;border-radius:12px;border:1px dashed var(--t-accent);font-size:.88rem;line-height:1.6;color:var(--t-ink)}
 .ssnote b{color:var(--t-accent)}
 .lb-ssb{font-style:normal;font-size:.66rem;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--t-accent);color:var(--t-onac);margin-inline-start:6px;white-space:nowrap}
@@ -8047,7 +8054,7 @@ function d3focus(day,d){
   h.push('<div class="d3-pane" id="d3pane"><article class="d3-ex"><div class="d3-eh"><div><div class="no">تمرين '+(ix+1)+' من '+list.length+'</div><h2>'+esc(AR[e.id]||e.n)+(e.swapOf?' <span class="ex-swb">مُبدّل'+(e.swapT?' (مؤقت)':'')+'</span>':'')+ssBadge(e)+'</h2><div class="en">'+esc(e.n)+'</div>'+
     '<p class="tg"><b>'+e.s+' × '+(e.rp||(e.lo+"–"+e.hi))+'</b>'+(e.u?(e.us||" لكل دراع"):"")+' · '+(e.rt?"راحة "+e.rt:"قريب من الفشل")+'</p>'+
     '<ul class="chips">'+(e.tag?'<li>'+e.tag+'</li>':"")+mnl(e).map(function(n){ return '<li>'+n+'</li>'; }).join("")+'</ul></div>'+comboFig(e)+'</div>'+
-    pairHtml(e)+howHtml(e.id)+
+    ssStrip(e,day,d)+pairHtml(e)+howHtml(e.id)+
     (up?'<div class="d3-up">↑ جاهز تزوّد الوزن: جرّب '+nextW(e,last)+' kg</div>':"")+(bwUp(e,last)?'<div class="d3-up">↑ '+bwHint(e)+'</div>':"")+lastH+'<p class="cue">'+e.cue+'</p>'+ssNote(e,day)+cnoteHtml(e)+pnHtml(e)+(e.warn?'<div class="banner">'+e.warn+'</div>':"")+'<a class="d3-yt" href="'+ytHref(e)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#EA4A25"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><span>شاهد على يوتيوب</span></a><button type="button" class="d3-yt d3-sw" data-sw="open" data-ex="'+e.id+'">بدّل التمرين</button></article>');
   h.push('<div class="d3-dots" role="group" aria-label="مجموعات التمرين">'+dots+'</div>');
   if(si>=0){
@@ -8453,6 +8460,12 @@ function mineRegister(){ var L=(S&&S.mine&&S.mine.lib)||{}; Object.keys(L).forEa
 /* KFIT-SS: سوبر سيت = تمرينين ورا بعض (أ ثم ب) بنفس الرقم */
 function ssMark(list){ for(var i=0;i<list.length-1;i++){ var a=list[i], b=list[i+1]; if(a.ss && a.ss===b.ss && !a.ssa && !a.ssb){ a.ssa=true; b.ssb=true; a.rt="0 (سوبر سيت)"; b.rt="60 ث بعد التمرينين"; i++; } } list.forEach(function(e){ if(e.ss && !e.ssa && !e.ssb) delete e.ss; }); }
 function ssPartner(e,day){ if(!e||!e.ss||!day||!day.ex) return null; var l=visibleEx(day), i=-1; l.forEach(function(x,k){ if(x.id===e.id) i=k; }); if(i<0) return null; var p=e.ssa?l[i+1]:(e.ssb?l[i-1]:null); return (p&&p.ss===e.ss&&((e.ssa&&p.ssb)||(e.ssb&&p.ssa)))?p:null; }
+function ssStrip(e,day,d){
+  var p=ssPartner(e,day); if(!p) return '';
+  function c(x,me,lbl){ var a=d[x.id]||[], dn=a.filter(function(y){ return y.d; }).length; return '<button type="button" class="ss-c'+(me?' on':'')+'"'+(me?' aria-current="true" disabled':' data-d3="ex" data-s="'+(e.ssa?1:-1)+'"')+'><small>سوبر سيت '+e.ss+'-'+lbl+'</small><b>'+esc(exName(x.id))+'</b><em>'+dn+' / '+a.length+' مجموعات</em></button>'; }
+  var A=e.ssa?e:p, B=e.ssa?p:e;
+  return '<div class="ss-strip" role="group" aria-label="السوبر سيت">'+c(A,e===A,"أ")+'<span class="ss-ar" aria-hidden="true">⇄</span>'+c(B,e===B,"ب")+'</div>';
+}
 function ssSkip(e,day,i){ var p=ssPartner(e,day); return !!(e&&e.ssa&&p&&i<p.s); }
 function ssBadge(e){ return e&&e.ss?' <span class="ex-ssb">سوبر سيت '+e.ss+(e.ssa?'-أ':'-ب')+'</span>':''; }
 function ssNote(e,day){ var p=ssPartner(e,day); if(!p) return ''; var n=esc(exName(p.id)), me=esc(exName(e.id));
