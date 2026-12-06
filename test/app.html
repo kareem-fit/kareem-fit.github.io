@@ -3031,14 +3031,14 @@ var WS=6, WNAMES={0:"الأحد",1:"الإثنين",2:"الثلاثاء",3:"ال
 function setWDS(st){ WS=st; WDS=[0,1,2,3,4,5,6].map(function(i){ var dw=(st+i)%7; return [WNAMES[dw],dw]; }); }
 setWDS(6);
 var TPL={
- "2a":["فول بودي A",[["fdbp",3],["wgpd",3],["legpress",3],["dbsp",2],["incurl",2],["sspd",2],["calf",2],["pallof",2]]],
- "2b":["فول بودي B",[["incfly",3],["wgsr",3],["dbrdl",3],["legcurl",2],["dlr",3],["hammer",2],["ssoh",2],["birddog",2]]],
- "3a":["فول بودي A",[["fdbp",3],["wgpd",2],["legpress",2],["dbsp",2],["incurl",2],["sspd",2],["calf",2]]],
- "3b":["فول بودي B",[["wgpd",2],["pecdeck",2],["legcurl",2],["dlr",2],["wgsr",2],["hammer",2],["ssoh",2],["birddog",2]]],
- "3c":["فول بودي C",[["pecdeck",2],["salp",2],["legext",3],["hipthrust",2],["msp",2],["preacher",2],["sapush",2],["pallof",2]]],
- "5p":["Push",[["incfly",3],["cdips",2],["msp",3],["dlr",3],["sapush",2],["ssoh",2]]],
- "5l":["Pull",[["wgsr",3],["sapd",2],["salp",2],["crdf",2],["preacher",2],["hammer",2]]],
- "5g":["Legs",[["legpress",3],["legext",3],["dbrdl",2],["legcurl",2],["hipthrust",2],["calf",3],["abduct",2]]]
+ "2a":["فول بودي A",[["fdbp",3],["wgpd",3],["legpress",3],["dbsp",2],["incurl",2],["sspd",2],["calf",2],["pallof",2],["legext",2],["crdf",2]]],
+ "2b":["فول بودي B",[["incfly",3],["wgsr",3],["dbrdl",3],["legcurl",3],["dlr",3],["hammer",2],["ssoh",2],["birddog",2],["legext",2],["calf",2]]],
+ "3a":["فول بودي A",[["fdbp",3],["wgpd",2],["legpress",3],["dbsp",2],["incurl",2],["sspd",2],["calf",3],["legext",2],["dbrdl",2]]],
+ "3b":["فول بودي B",[["wgpd",2],["pecdeck",2],["legcurl",3],["dlr",2],["wgsr",2],["hammer",2],["ssoh",2],["birddog",2],["legext",2],["crdf",2],["calf",2]]],
+ "3c":["فول بودي C",[["pecdeck",2],["salp",2],["legext",3],["hipthrust",2],["msp",2],["preacher",2],["sapush",2],["pallof",2],["legcurl",2],["fpull",2],["ccrunch",2]]],
+ "5p":["Push",[["incfly",3],["cdips",2],["msp",3],["dlr",3],["sapush",2],["ssoh",2],["ccrunch",3]]],
+ "5l":["Pull",[["wgsr",3],["sapd",2],["salp",2],["crdf",2],["preacher",2],["hammer",2],["pallof",2]]],
+ "5g":["Legs",[["legpress",4],["legext",3],["dbrdl",3],["legcurl",3],["hipthrust",2],["calf",3],["abduct",2],["hsq",3],["slcurl",2]]]
 };
 var SCH={2:["mob","2a","rest","cardio","rest","2b","rest"],3:["mob","3a","rest","3b","cardio","3c","rest"],5:["d1","d2","rest","5p","5l","5g","mob"]};
 /* KFIT-FRI: لو الأسبوع بيبدأ الجمعة، أول يوم تمرين يبقى الجمعة */
