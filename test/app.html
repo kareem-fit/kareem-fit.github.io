@@ -7085,21 +7085,40 @@ function wnMaybe(){
     '<button type="button" class="btn" data-act="wnok">تمام، ابدأ</button></div>';
   document.body.appendChild(m);
 }
+function mnProgName(){ var id=S.mine&&S.mine.prog, r=""; if(id&&typeof PROGS!=="undefined") PROGS.forEach(function(p){ if(p.id===id) r=p.n; }); return r; }
+function mnTrnHtml(){
+  var D=S.mine.days, T=D.filter(function(x){ return x&&!x.rest; }), nm=mnProgName();
+  var rows=D.map(function(x,i){
+    var cur=(x&&!x.rest)?T.indexOf(x):-1;
+    var o=(cur<0?'<option value="r" selected>راحة</option>':'')+T.map(function(t,k){ return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+esc(t.name||("يوم "+(k+1)))+'</option>'; }).join("");
+    return '<div class="wk-row"><b>'+WDS[i][0]+'</b><select class="wk-sel" data-mw="'+i+'" aria-label="تمرين يوم '+WDS[i][0]+'">'+o+'</select></div>';
+  }).join("");
+  return '<h3 class="st-q">برنامجك الحالي</h3><p class="sub"><b>'+esc(nm||"برنامجك الخاص")+'</b> · '+T.length+' أيام تمرين في الأسبوع</p>'+
+    '<h3 class="st-q">رتّب أيام تمرينك</h3><p class="sub">اختار تمرين كل يوم. لو اخترت تمرين موجود في يوم تاني، هيتبدلوا مع بعض. ولو عايز تخلي يوم راحة، اختار التمرين في اليوم اللي عايزه.</p><div class="wk-rows">'+rows+'</div>'+
+    '<h3 class="st-q">عدّل التمارين</h3><p class="sub">غيّر التمارين والمجموعات وأسماء الأيام في برنامجك.</p><div class="rowbtns"><button type="button" class="btn" data-pe="open">عدّل التمارين والمجموعات</button><button type="button" class="btn ghost" data-act="mnprog">اختار برنامج تاني</button><button type="button" class="btn ghost" data-pe="reset">ارجع لنظام كريم</button></div>';
+}
 function renderTrn(){
   var h=['<div class="fx st"><div class="ad-top"><button type="button" class="sm-gh" data-act="trnback">رجوع</button><h2>تعديل التمرين</h2></div>'];
-  var cp=S.plan||3, cs=S.weekStart===undefined?5:S.weekStart;
-  h.push('<section class="fx-card">'+stHead(SETI.dumb,"التمرين")+
-    '<h3 class="st-q">كام يوم بتتمرن في الأسبوع؟</h3><p class="sub">دوس على النظام وشوف أيام تمرينك على طول.</p>'+wkLegend()+
+  var cp=S.plan||3, cs=S.weekStart===undefined?5:S.weekStart, mn=!!(S.mine&&S.mine.days);
+  var top=mn?mnTrnHtml():('<h3 class="st-q">كام يوم بتتمرن في الأسبوع؟</h3><p class="sub">دوس على النظام وشوف أيام تمرينك على طول.</p>'+wkLegend()+
     '<div class="wz-plans">'+[2,3,4,5].map(function(n){ var w=WPLAN[n], sel=(cp===n), ds=sel?DAYS:buildDays00(n);
-      return '<button type="button" class="wz-plan wk-pl" data-act="setplan" data-n="'+n+'" aria-pressed="'+sel+'"><span class="wk-hd"><b>'+n+'</b><span class="wz-pt"><strong>'+w[0]+(sel?' ✓':'')+'</strong><small>'+w[1]+'</small><em>'+w[2]+'</em></span></span>'+wkStrip(ds)+(sel?'<span class="wk-nm">'+wkNames(ds)+'</span>':'')+(n===3?'<u>الأنسب</u>':'')+'</button>'; }).join("")+'</div>'+
-    wkQuizHtml()+
+      return '<button type="button" class="wz-plan wk-pl" data-act="setplan" data-n="'+n+'" aria-pressed="'+sel+'"><span class="wk-hd"><b>'+n+'</b><span class="wz-pt"><strong>'+w[0]+(sel?' ✓':'')+'</strong><small>'+w[1]+'</small><em>'+w[2]+'</em></span></span>'+wkStrip(ds)+(sel?'<span class="wk-nm">'+wkNames(ds)+'</span>':'')+(n===3?'<u>الأنسب</u>':'')+'</button>'; }).join("")+'</div>'+wkQuizHtml());
+  h.push('<section class="fx-card">'+stHead(SETI.dumb,"التمرين")+top+
     '<h3 class="st-q">أسبوعك بيبدأ يوم إيه؟</h3><p class="sub">ده اليوم اللي بيتحسب منه تحدي الأسبوع.</p>'+
     '<div class="wz-days">'+[5,6,0,1,2,3,4].map(function(d){ return '<button type="button" class="wz-day" data-act="setstart" data-d="'+d+'" aria-pressed="'+(cs===d)+'">'+WNAMES[d]+'</button>'; }).join("")+'</div>'+
     wkArrange()+
-    '<p class="sub">تغيير النظام بيغيّر جدول التمارين، وسجلاتك القديمة بتفضل محفوظة.</p></section>');
+    (mn?'':'<p class="sub">تغيير النظام بيغيّر جدول التمارين، وسجلاتك القديمة بتفضل محفوظة.</p>')+'</section>');
   h.push('</div>');
   $("app").innerHTML=h.join("");
 }
+document.addEventListener("change",function(ev){
+  var t=ev.target; if(!t||!t.hasAttribute||!t.hasAttribute("data-mw")||!(S.mine&&S.mine.days)) return;
+  var i=+t.getAttribute("data-mw"), D=S.mine.days, T=D.filter(function(x){ return x&&!x.rest; });
+  if(t.value==="r") return;
+  var tgt=T[+t.value], j=D.indexOf(tgt); if(!tgt||j<0||j===i) return;
+  var tmp=D[i]; D[i]=D[j]; D[j]=tmp;
+  initDay(); rebuildMap(); persist(); renderAll(); toast("اتغيّر ترتيب أيامك");
+});
 /* ===== الإشعارات ===== */
 function pushPrefs(){ if(!S.prefs.push) S.prefs.push={on:false,m:true,e:true,w:true,q:true}; return S.prefs.push; }
 function pushLoad(){ return new Promise(function(res,rej){ if(window.firebase&&firebase.messaging) return res(); var sc=document.createElement("script"); sc.src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"; sc.onload=function(){res();}; sc.onerror=function(){rej(new Error("load"));}; document.head.appendChild(sc); }); }
@@ -7735,6 +7754,7 @@ document.addEventListener("click", function(ev){
   else if(a==="adtap") adTap(+b.getAttribute("data-i"));
   else if(a==="trnopen"){ view="trn"; renderAll(); window.scrollTo(0,0); }
   else if(a==="trnback"){ view="set"; renderAll(); window.scrollTo(0,0); }
+  else if(a==="mnprog"){ view="lab"; renderAll(); window.scrollTo(0,0); }
   else if(a==="ibback"){ view="ibd"; renderAll(); window.scrollTo(0,0); }
   else if(a==="qopen"){ QS.l=!!b.getAttribute("data-l"); QS.q=""; view="qlist"; renderAll(); window.scrollTo(0,0); }
   else if(a==="qres"){ if(S.qbm){ QS.n=S.qbm.n; if(S.prefs.qm==="p"){ qIdx(function(){ qPages(function(ok){ if(ok) qGoPage(qPageOf(S.qbm.n,S.qbm.v)); }); }); } else { view="qsura"; renderAll(); window.scrollTo(0,0); setTimeout(function(){ var e=document.querySelector(".q-v.bm"); if(e) e.scrollIntoView({block:"center"}); },400); } } }
@@ -8550,7 +8570,7 @@ function peSave(){
   if(!days.some(function(x){ return !x.rest; })){ $("pe-msg").textContent="لازم يوم تمرين واحد على الأقل، وفيه تمرين واحد على الأقل."; return; }
   var used={}, lib={}; days.forEach(function(x){ (x.ex||[]).forEach(function(e){ used[e.id]=1; }); });
   Object.keys(PEs.lib).forEach(function(k){ if(used[k]) lib[k]=PEs.lib[k]; });
-  S.mine={days:days,lib:lib}; mineRegister(); initDay(); rebuildMap(); persist(); peClose(); renderAll(); toast("اتحفظ برنامجك");
+  S.mine={days:days,lib:lib,prog:(S.mine&&S.mine.prog)||undefined}; mineRegister(); initDay(); rebuildMap(); persist(); peClose(); renderAll(); toast("اتحفظ برنامجك");
 }
 document.addEventListener("input",function(ev){
   var t=ev.target; if(!PEs||!t) return;
