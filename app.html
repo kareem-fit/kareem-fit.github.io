@@ -1301,6 +1301,10 @@ html[data-v3="light"] .bd-k.warn b,html[data-v3="light"] .bd-m em.up{color:#C257
 .sm-bgs{margin-bottom:2px}
 .sm-up{position:relative;display:flex;align-items:center;justify-content:center;border-radius:8px;min-height:44px;font-weight:700;color:var(--t-accent);cursor:pointer;overflow:hidden}
 .sm-up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.qtmv{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.qtmv-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.qtmv-r>span{font-weight:800;font-size:.8rem;min-width:52px}
+.qtmv-b{min-width:44px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--t-line);background:transparent;color:var(--t-ink);font:inherit;font-weight:700;cursor:pointer}
 .sm-chg{position:relative;align-self:flex-start;display:inline-flex;align-items:center;border:1px solid var(--t-line);border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:700;color:var(--t-accent);cursor:pointer;min-height:34px;overflow:hidden}
 .sm-chg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 /* ===== TRIAL round 16: community ===== */
@@ -5873,6 +5877,7 @@ var QSZ={story:{w:1080,h:1920,hs:1,k:1,mf:88,l:"ستوري"},post:{w:1080,h:1350
 var qtSize="story", STORYO=null;
 function storyFull(){ var u=lsGet(STORY_SRC); if(!u) return STORY; if(!STORYO||STORYO._s!==u){ STORYO=new Image(); STORYO._s=u; STORYO.onload=function(){ if(document.getElementById("qtimg")) qtPaint(); }; STORYO.src=u; } return (STORYO.complete&&STORYO.naturalWidth)?STORYO:STORY; }
 function qtBI(){ var bgm=S.share.bg||"default"; if(bgm==="mine"&&hasStory()) return storyFull(); if(bgm!=="none"&&HERO.complete&&HERO.naturalWidth) return HERO; return null; }
+function qtT(sz){ var m=S.share.qt||(S.share.qt={}); var o=m[sz||qtSize]; if(!o) o=m[sz||qtSize]={tx:0,ty:0,ts:1,bx:0,by:0,bh:0}; return o; }
 function qtQP(){ var q=S.share.qp||(S.share.qp={x:.5,y:.25,z:1}); return q; }
 function qtGeo(BI,W,H){ var q=qtQP(), z=Math.max(1,Math.min(3,q.z||1)), sc=Math.max(W/BI.naturalWidth,H/BI.naturalHeight)*z, iw=BI.naturalWidth*sc, ih=BI.naturalHeight*sc; return {iw:iw,ih:ih,px:(W-iw)*(q.x==null?.5:q.x),py:(H-ih)*(q.y==null?.25:q.y)}; }
 function cvPromoAt(x,px,py,w,k){
@@ -5912,6 +5917,8 @@ function drawQuote(txt,logo,sz,ss){
   var avail=bot-top-250*(hs>=1?1:.7)-(H<800?0:0), fs, lines, lh, maxW=W-(H<800?240:200);
   for(fs=Z.mf;fs>=34;fs-=4){ x.direction="rtl"; x.font="800 "+fs+"px "+CV.AR; lines=cvWrap(x,txt,maxW); lh=Math.round(fs*1.7); if(lines.length*lh<=avail) break; }
   var tot=lines.length*lh, lab=H<800?64:(H>=1000?160:110), qm=H<800?0:110, block=lab+qm+tot+50, y0=top+Math.max(0,(bot-top-block)/2);
+  var T=qtT(sz||qtSize), cyb=y0+block/2;
+  x.save(); x.translate(W/2+(T.tx||0),cyb+(T.ty||0)); x.scale(T.ts||1,T.ts||1); x.translate(-W/2,-cyb);
   var showDate=H>=1000, dt=pk(tk).toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
   x.font="800 50px "+CV.AR; var qh=qtHdr||"رسالة اليوم", lw=x.measureText(qh).width;
   cvText(x,qh,W/2,y0+44,"800 50px "+CV.AR,GOLD,"center");
@@ -5923,7 +5930,8 @@ function drawQuote(txt,logo,sz,ss){
   lines.forEach(function(ln,i){ cvText(x,ln,W/2,ty+fs+i*lh,"800 "+fs+"px "+CV.AR,"#FFFFFF","center"); });
   x.restore();
   x.fillStyle=cvGr(x,W/2-80,0,W/2+80,0,[[0,"#FF9A5A"],[1,"#FF5A1F"]]); cvPath(x,W/2-80,ty+tot+24,160,9,5); x.fill();
-  cvPromoAt(x,64,promoY,W-128,k);
+  x.restore();
+  if(!T.bh) cvPromoAt(x,64+(T.bx||0),promoY+(T.by||0),W-128,k);
   return c;
 }
 var qtCanvas=null, qtTxt="", qtLg=null;
@@ -5939,12 +5947,19 @@ function qtOut(share){
     } else saveFile(fname,bl,"اتنزّلت الصورة");
   },"image/jpeg",0.95);
 }
+function qtMvHtml(){
+  var T=qtT();
+  function b(k,d,l,a){ return '<button type="button" class="qtmv-b" data-act="qtmv" data-k="'+k+'" data-d="'+d+'" aria-label="'+a+'">'+l+'</button>'; }
+  return '<div class="qtmv"><div class="qtmv-r"><span>الكلام</span>'+b("t","u","↑","الكلام لفوق")+b("t","d","↓","الكلام لتحت")+b("t","l","←","الكلام شمال")+b("t","r","→","الكلام يمين")+b("t","+","أكبر","كبّر الكلام")+b("t","-","أصغر","صغّر الكلام")+'</div>'+
+    '<div class="qtmv-r"><span>البانر</span>'+b("b","u","↑","البانر لفوق")+b("b","d","↓","البانر لتحت")+b("b","l","←","البانر شمال")+b("b","r","→","البانر يمين")+b("b","h",T.bh?"إظهار":"إخفاء","إخفاء أو إظهار البانر")+'</div>'+
+    '<button type="button" class="sm-chg" data-act="qtmvreset">رجّع الكلام والبانر للأصل</button></div>';
+}
 function qtPaint(fast){
   try{ qtCanvas=drawQuote(qtTxt,qtLg,qtSize); }catch(e){ toast("حصلت مشكلة في الصورة"); return; }
   var im=document.getElementById("qtimg"); if(im) im.src=fast===true?qtCanvas.toDataURL("image/jpeg",.6):qtCanvas.toDataURL("image/png");
   var adj=document.getElementById("qtadj");
   if(adj&&fast!==true){ var okb=!!qtBI(), q=qtQP();
-    adj.innerHTML=(hasStory()?'<label class="sm-chg">تغيير صورتي<input type="file" id="sbg-file" accept="image/*"></label>':'')+(okb?'<span class="qth">اسحب الصورة بصباعك لتحريكها</span><label class="qtz2">تكبير<input type="range" id="qtzoom" min="100" max="300" value="'+Math.round((q.z||1)*100)+'"></label><button type="button" class="sm-chg" data-act="qtreset">إعادة</button>':'');
+    adj.innerHTML=(hasStory()?'<label class="sm-chg">تغيير صورتي<input type="file" id="sbg-file" accept="image/*"></label>':'')+(okb?'<span class="qth">اسحب الصورة بصباعك لتحريكها</span><label class="qtz2">تكبير<input type="range" id="qtzoom" min="100" max="300" value="'+Math.round((q.z||1)*100)+'"></label><button type="button" class="sm-chg" data-act="qtreset">إعادة</button>':'')+qtMvHtml();
   }
   var bgr=document.getElementById("qtbg");
   if(bgr&&fast!==true){ var cb=S.share.bg||"default", ok=hasStory();
@@ -6478,6 +6493,11 @@ document.addEventListener("click", function(ev){
   else if(a==="fs"){ if(window.__setFs) window.__setFs(b.getAttribute("data-v")); renderAll(); }
   else if(a==="theme"){ if(window.__setTheme) window.__setTheme(b.getAttribute("data-t")); renderAll(); }
   else if(a==="sbgedit"){ editStory(); }
+  else if(a==="qtmv"){ var kk=b.getAttribute("data-k"), dd=b.getAttribute("data-d"), TT=qtT(), st=40;
+    if(kk==="t"){ if(dd==="u") TT.ty-=st; else if(dd==="d") TT.ty+=st; else if(dd==="l") TT.tx-=st; else if(dd==="r") TT.tx+=st; else if(dd==="+") TT.ts=Math.min(1.3,Math.round((TT.ts+.1)*10)/10); else if(dd==="-") TT.ts=Math.max(.6,Math.round((TT.ts-.1)*10)/10); }
+    else { if(dd==="u") TT.by-=st; else if(dd==="d") TT.by+=st; else if(dd==="l") TT.bx-=st; else if(dd==="r") TT.bx+=st; else if(dd==="h") TT.bh=TT.bh?0:1; }
+    TT.tx=Math.max(-400,Math.min(400,TT.tx)); TT.ty=Math.max(-900,Math.min(900,TT.ty)); TT.bx=Math.max(-400,Math.min(400,TT.bx)); TT.by=Math.max(-300,Math.min(300,TT.by)); persist(); qtPaint(); }
+  else if(a==="qtmvreset"){ var mm=S.share.qt||{}; delete mm[qtSize]; persist(); qtPaint(); }
   else if(a==="qtreset"){ S.share.qp={x:.5,y:.25,z:1}; persist(); qtPaint(); }
   else if(a==="meedit"){ editMe(); }
   else if(a==="fxm"){ fxMO=!fxMO; renderAll(); }
