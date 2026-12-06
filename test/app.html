@@ -7095,12 +7095,12 @@ function mnTrnHtml(){
   }).join("");
   return '<h3 class="st-q">برنامجك الحالي</h3><p class="sub"><b>'+esc(nm||"برنامجك الخاص")+'</b> · '+T.length+' أيام تمرين في الأسبوع</p>'+
     '<h3 class="st-q">رتّب أيام تمرينك</h3><p class="sub">اختار تمرين كل يوم. لو اخترت تمرين موجود في يوم تاني، هيتبدلوا مع بعض. ولو عايز تخلي يوم راحة، اختار التمرين في اليوم اللي عايزه.</p><div class="wk-rows">'+rows+'</div>'+
-    '<h3 class="st-q">عدّل التمارين</h3><p class="sub">غيّر التمارين والمجموعات وأسماء الأيام في برنامجك.</p><div class="rowbtns"><button type="button" class="btn" data-pe="open">عدّل التمارين والمجموعات</button><button type="button" class="btn ghost" data-act="mnprog">اختار برنامج تاني</button><button type="button" class="btn ghost" data-pe="reset">ارجع لنظام كريم</button></div>';
+    '<h3 class="st-q">عدّل التمارين</h3><p class="sub">غيّر التمارين والمجموعات وأسماء الأيام في برنامجك.</p><div class="rowbtns"><button type="button" class="btn" data-pe="open">عدّل التمارين والمجموعات</button><button type="button" class="btn ghost" data-act="mnprog">كل البرامج والأدوات</button><button type="button" class="btn ghost" data-pe="reset">ارجع لنظام كريم</button></div>';
 }
 function renderTrn(){
   var h=['<div class="fx st"><div class="ad-top"><button type="button" class="sm-gh" data-act="trnback">رجوع</button><h2>تعديل التمرين</h2></div>'];
   var cp=S.plan||3, cs=S.weekStart===undefined?5:S.weekStart, mn=!!(S.mine&&S.mine.days);
-  var top=mn?mnTrnHtml():('<h3 class="st-q">كام يوم بتتمرن في الأسبوع؟</h3><p class="sub">دوس على النظام وشوف أيام تمرينك على طول.</p>'+wkLegend()+
+  var top=mn?mnTrnHtml():('<div class="rowbtns"><button type="button" class="btn ghost" data-act="mnprog">شوف كل البرامج الجاهزة</button></div><h3 class="st-q">كام يوم بتتمرن في الأسبوع؟</h3><p class="sub">دوس على النظام وشوف أيام تمرينك على طول.</p>'+wkLegend()+
     '<div class="wz-plans">'+[2,3,4,5].map(function(n){ var w=WPLAN[n], sel=(cp===n), ds=sel?DAYS:buildDays00(n);
       return '<button type="button" class="wz-plan wk-pl" data-act="setplan" data-n="'+n+'" aria-pressed="'+sel+'"><span class="wk-hd"><b>'+n+'</b><span class="wz-pt"><strong>'+w[0]+(sel?' ✓':'')+'</strong><small>'+w[1]+'</small><em>'+w[2]+'</em></span></span>'+wkStrip(ds)+(sel?'<span class="wk-nm">'+wkNames(ds)+'</span>':'')+(n===3?'<u>الأنسب</u>':'')+'</button>'; }).join("")+'</div>'+wkQuizHtml());
   h.push('<section class="fx-card">'+stHead(SETI.dumb,"التمرين")+top+
@@ -7754,7 +7754,8 @@ document.addEventListener("click", function(ev){
   else if(a==="adtap") adTap(+b.getAttribute("data-i"));
   else if(a==="trnopen"){ view="trn"; renderAll(); window.scrollTo(0,0); }
   else if(a==="trnback"){ view="set"; renderAll(); window.scrollTo(0,0); }
-  else if(a==="mnprog"){ view="lab"; renderAll(); window.scrollTo(0,0); }
+  else if(a==="trnopen"){ view="trn"; renderAll(); window.scrollTo(0,0); }
+  else if(a==="mnprog"){ if(S.prefs) S.prefs.lb="prog"; view="lab"; renderAll(); window.scrollTo(0,0); }
   else if(a==="ibback"){ view="ibd"; renderAll(); window.scrollTo(0,0); }
   else if(a==="qopen"){ QS.l=!!b.getAttribute("data-l"); QS.q=""; view="qlist"; renderAll(); window.scrollTo(0,0); }
   else if(a==="qres"){ if(S.qbm){ QS.n=S.qbm.n; if(S.prefs.qm==="p"){ qIdx(function(){ qPages(function(ok){ if(ok) qGoPage(qPageOf(S.qbm.n,S.qbm.v)); }); }); } else { view="qsura"; renderAll(); window.scrollTo(0,0); setTimeout(function(){ var e=document.querySelector(".q-v.bm"); if(e) e.scrollIntoView({block:"center"}); },400); } } }
@@ -8731,6 +8732,7 @@ function lbProgTab(){
   } else {
     h+='<section class="card lb-act"><h2>برنامجك الحالي: نظام كريم ('+(S.plan||3)+' أيام)</h2><p class="sub">اختار برنامج جاهز من تحت لو عايز تجرب حاجة تانية.</p></section>';
   }
+  h+='<div class="rowbtns"><button type="button" class="btn" data-act="trnopen">عدّل تمرينك (الأيام والتمارين)</button></div>';
   h+=dlSettings();
   if(LB.pick) h+=lbPickCard();
   var ks=!(S.mine&&S.mine.days), cpn=S.plan||3;
