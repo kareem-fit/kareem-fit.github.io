@@ -13,7 +13,7 @@ const KINDS=[
  {k:"g",t:600,len:120,ttl:7200, title:"🏟️ اشتراك الجيم", ok:c=>{ if(!c.d.gym) return false; const l=diff(c.d.gym,c.date); c.gl=l; return l===3||l===1||l===0; }, body:c=>c.gl===0?"اشتراك الجيم بيخلص النهارده، جدّده.":"اشتراك الجيم فاضل عليه "+(c.gl===1?"يوم واحد":"٣ أيام")+"."},
  {k:"q",t:630,len:60,ttl:3600, title:"💬 رسالة اليوم", body:c=>QUOTES[c.day%QUOTES.length]},
  {k:"w",t:960,len:90,ttl:5400, title:"🏋️ تمرين النهارده", ok:c=>!c.restToday&&c.d.trained!==c.date, body:c=>"تمرين النهارده مستنيك"+c.nm+". ابدأ قبل ما اليوم يخلص 💪"},
- {k:"cm",g:"f",t:1170,len:30,ttl:3600,title:"👥 المجتمع",body:c=>CMQ[c.day%CMQ.length]},
+ {k:"cm",g:"f",t:1170,len:30,ttl:3600,title:"👥 المجتمع",ok:c=>c.d.trained===c.date,body:c=>CMQ[c.day%CMQ.length]},
  {k:"f",t:930,len:60,ttl:3600,title:c=>c.day%2===0?"💡 هل تعرف؟":"💪 تشجيع", body:c=>c.day%2===0?TIPSF[Math.floor(c.day/2)%TIPSF.length]:ENC[Math.floor(c.day/2)%ENC.length]},
  {k:"e",t:1050,len:60,ttl:3600,title:"🌙 أذكار المساء", body:c=>"أذكار المساء"+c.nm+"، ما تنساهاش."},
  {k:"r",t:1200,len:60,ttl:3600,title:"⏰ لسه فيه وقت", ok:c=>!c.restToday&&c.d.trained!==c.date, body:c=>(c.d.streak>=3?"سلسلتك "+c.d.streak+" أيام 🔥 ما تكسرهاش النهارده":"لسه فيه وقت")+"، 20 دقيقة تكفي."},
@@ -67,8 +67,7 @@ function decide(d,nowMs){
     for(const [id,nm] of PRAYERS){
       const t=d.pt[id]; if(typeof t!=="number") continue;
       const left=Math.round(t-mins);
-      if(left>=3&&left<=14){ const k="s_"+id; if(sent[k]!==date) pr.push({k,date,ttl:Math.max(60,left*60),title:"🕌 اقترب أذان "+nm,body:"جهّز نفسك للصلاة."}); }
-      else if(left>=-10&&left<=2){ const k="t_"+id; if(sent[k]!==date) pr.push({k,date,ttl:120,title:"🕌 حان وقت صلاة "+nm,body:"حان الآن موعد صلاة "+nm+". الصلاة في وقتها أحسن 🤍"}); }
+      if(left>=-10&&left<=5){ const k="t_"+id; if(sent[k]!==date) pr.push({k,date,ttl:Math.max(120,Math.min(left,5)*60),title:"🕌 حان موعد صلاة "+nm,body:"الأذان بعد دقايق، جهّز نفسك. الصلاة في وقتها أحسن 🤍"}); }
     }
   }
   // إشعار واحد بس في كل فحص لكل مستخدم: الصلاة الأول، وبعدها بالأولوية. الباقي بيستنى الفحص اللي بعده (لو شباكه لسه مفتوح).
