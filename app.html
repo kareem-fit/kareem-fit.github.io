@@ -3222,6 +3222,51 @@ function decodeCode(c){
   return (o && Array.isArray(o.ops)) ? o : null;
 }
 
+/* KFIT-KS2: كود برنامج كامل من لوحة المدرب (بيحل محل برنامج المتدرب) */
+function decodeCode2(c){
+  c=String(c||"").replace(/\s+/g,"");
+  var m=c.match(/^KS2-([A-Za-z0-9_-]+)-([a-z0-9]+)$/);
+  if(!m || ksChk(m[1])!==m[2]) return null;
+  var o; try{ o=JSON.parse(b64d(m[1])); }catch(e){ return null; }
+  return (o && o.k===2 && Array.isArray(o.d) && o.d.length===7) ? o : null;
+}
+function validCode2(o){
+  if(!o || !Array.isArray(o.d) || o.d.length!==7) return false;
+  if(o.n!==undefined && !(typeof o.n==="string" && o.n.length<=40)) return false;
+  var X=o.x||{}; if(typeof X!=="object" || Array.isArray(X)) return false;
+  var xk=Object.keys(X); if(xk.length>60) return false;
+  if(!xk.every(function(k){ return /^x_[A-Za-z0-9_-]{1,60}$/.test(k) && cxOk(X[k]); })) return false;
+  var tot=0, any=false;
+  var ok=o.d.every(function(D){
+    if(D===null) return true;
+    if(!D || typeof D!=="object" || !Array.isArray(D.e) || D.e.length<1 || D.e.length>16) return false;
+    if(D.n!==undefined && !(typeof D.n==="string" && D.n.length<=40)) return false;
+    any=true;
+    return D.e.every(function(r){
+      tot++;
+      if(!Array.isArray(r) || typeof r[0]!=="string") return false;
+      if(!((LIB[r[0]] && LIB[r[0]].lo) || (X[r[0]] && /^x_/.test(r[0])))) return false;
+      if(!(r[1]>=1 && r[1]<=6 && r[1]%1===0)) return false;
+      var lo=r[2]||0, hi=r[3]||0;
+      if(lo||hi){ if(!(lo>=1 && hi>=lo && hi<=100 && lo%1===0 && hi%1===0)) return false; }
+      if(r[4]!==undefined && r[4]!==null && r[4]!=="" && !/^[A-Za-z0-9]{1,3}$/.test(String(r[4]))) return false;
+      return true;
+    });
+  });
+  return ok && any && tot<=100;
+}
+function applyCode2(o){
+  var lib={};
+  Object.keys(o.x||{}).forEach(function(k){ var en=coachX({b:k,x:o.x[k],s:3}); if(en) lib[k]=en; });
+  var days=[];
+  for(var i=0;i<7;i++){
+    var D=o.d[WDS[i][1]];
+    if(!D){ days.push({rest:true}); continue; }
+    days.push({rest:false,name:(D.n||"").trim().slice(0,40),ex:D.e.map(function(r){ var e={id:r[0],s:r[1]}; if(r[2]>0 && r[3]>=r[2]){ e.lo=r[2]; e.hi=r[3]; } if(r[4]) e.ss=String(r[4]); return e; })});
+  }
+  S.mine={days:days,lib:lib,prog:undefined};
+  mineRegister(); initDay(); rebuildMap(); persist(); view="train"; renderAll(); window.scrollTo(0,0); toast("اتثبّت برنامجك المخصوص");
+}
 function validCode(o){
   if(!o || !Array.isArray(o.ops) || o.ops.length>60) return false;
   if(o.w!==undefined && !(Array.isArray(o.w) && o.w.length===7 && o.w.every(wkOne))) return false;
@@ -6410,6 +6455,12 @@ document.addEventListener("click", function(ev){
   else if(a==="delno"){ window.__DELARM=false; renderAll(); }
   else if(a==="delacc2"){ if(window.__deleteAccount) window.__deleteAccount(); }
   else if(a==="logout"){ try{ if(pushPrefs().on) pushOff(); }catch(e){} setTimeout(function(){ if(window.__logout) window.__logout(); },500); }
+  else if(a==="codeapply" && /^\s*KS2-/.test(($("codein")||{}).value||"")){
+    var o2=decodeCode2(($("codein")||{}).value);
+    if(!o2 || !validCode2(o2) || (o2.i && window.__SID && o2.i!==window.__SID)){ $("codemsg").textContent="الكود ده مش صح. اتأكد إنك نسخته كامل من رسالة المدرب."; return; }
+    if(S.mine && S.mine.days && !confirm("الكود ده هيستبدل برنامجك الحالي. تكمّل؟")) return;
+    applyCode2(o2);
+  }
   else if(a==="codeapply"){
     var o=decodeCode(($("codein")||{}).value);
     if(!o || !validCode(o) || (o.i && window.__SID && o.i!==window.__SID)){ $("codemsg").textContent="الكود ده مش صح. اتأكد إنك نسخته كامل من رسالة المدرب."; return; }
