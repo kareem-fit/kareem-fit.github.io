@@ -4326,7 +4326,7 @@ function saveSession(){
     S.sessions.unshift({id:Date.now(), date:k2, day:day.id, sets:{}, done:done});
     S.sessions.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:b.id-a.id; });
     delete S.draft[day.id];
-    EDITDAY=null; justSaved = day.id; persist(); stopRest(); toast("اتحفظ اليوم"); renderAll(); window.scrollTo(0,0); return;
+    EDITDAY=null; justSaved = day.id; persist(); stopRest(); toast("اتحفظ اليوم"); renderAll(); window.scrollTo(0,0); pnFirstMaybe(); return;
   }
   visibleEx(day).forEach(function(e){
     var arr = [];
@@ -4352,7 +4352,7 @@ function saveSession(){
   delete S.draft[day.id];
   EDITDAY=null; justSaved = day.id; persist(); stopRest();
   toast(prs.length ? "اتحفظ. رقم قياسي جديد في "+prs.map(function(i){ return AR[i]||i; }).join("، ") : "اتحفظ التمرين ("+n+" مجموعة)");
-  renderAll(); window.scrollTo(0,0);
+  renderAll(); window.scrollTo(0,0); pnFirstMaybe();
 }
 
 /* ================= v2: اليوم، الجسم، الأكل، الملخص ================= */
@@ -6400,10 +6400,23 @@ function wzBody(){
       '<div class="wz-nav"><button type="button" class="btn ghost" data-act="wback">رجوع</button><button type="button" class="btn" data-act="wnext">التالي</button></div>';
   }
   var on=false; try{ on=!!pushPrefs().on; }catch(e){}
-  return '<h2 class="wz-q">🔔 فعّل التنبيهات</h2><p class="wz-h" style="line-height:1.9">علشان نفكّرك بالأذكار وتمرينك، ونشجّعك، وننبّهك قبل الصلاة. تقدر تقفل أي نوع منها أو كلها من الإعدادات في أي وقت.</p>'+
-    (on?'<p class="wz-sum"><b>✓ التنبيهات شغّالة</b></p>':'<button type="button" class="btn xl" data-act="wzpush">فعّل الإشعارات</button>')+
-    '<div class="wz-nav"><button type="button" class="btn ghost" data-act="wback">رجوع</button><button type="button" class="btn'+(on?'':' ghost')+'" data-act="enter">ادخل دفتر التمرين</button></div>'+
+  return wzPushBlock(on)+     '<div class="wz-nav"><button type="button" class="btn ghost" data-act="wback">رجوع</button><button type="button" class="btn" data-act="enter">ادخل دفتر التمرين</button></div>'+
     '<div class="soc2">'+socialLinks(true)+'</div>';
+}
+/* KFIT-PN2: آخر خطوة في التعريف: توجيه للتثبيت بدل طلب إذن الإشعارات في أول دقيقة */
+function wzPushBlock(on){
+  var UA=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/i.test(UA)&&navigator.maxTouchPoints>1);
+  var iab=false; try{ iab=KS.inApp(); }catch(e){}
+  var std=false; try{ std=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true; }catch(e){}
+  var can=("Notification" in window)&&("serviceWorker" in navigator);
+  var later='<p class="wz-h" style="line-height:1.9">بعد ما تخلّص أول تمرين هنقترح عليك تفعّل التذكير.</p>';
+  if(on) return '<h2 class="wz-q">🔔 التنبيهات شغّالة</h2><p class="wz-sum"><b>✓ هتوصلك تذكيرات الأذكار والتمرين والصلاة</b></p>';
+  if(iab) return '<h2 class="wz-q">📲 افتح الدفتر في المتصفح الأساسي</h2><p class="wz-h" style="line-height:1.9">إنت فاتح من جوه تطبيق تاني (إنستجرام أو تيك توك أو فيسبوك)، والإشعارات والتثبيت مش بيشتغلوا من هنا. انسخ الرابط وافتحه في <b>'+(ios?'Safari':'Chrome')+'</b>، وبعدها ثبّت التطبيق عشان التذكيرات توصلك.</p><button type="button" class="btn xl" data-kf-copy="1">انسخ رابط التطبيق</button><p class="sub ik-m" id="kf-inst-msg" role="status"></p>';
+  if(ios&&!std) return '<h2 class="wz-q">📲 ثبّت التطبيق الأول</h2><p class="wz-h" style="line-height:1.9">على الآيفون الإشعارات بتشتغل بس بعد ما تضيف التطبيق للشاشة الرئيسية من <b>Safari</b>. الخطوات:</p>'+(window.KF_IOS||'')+later;
+  var h=std?'<h2 class="wz-q">✅ التطبيق متثبّت</h2><p class="wz-h" style="line-height:1.9">تمام كده. التذكيرات هتوصلك في وقتها لما تفعّلها.</p>':'<h2 class="wz-q">📲 ثبّت التطبيق على موبايلك</h2><p class="wz-h" style="line-height:1.9">التثبيت بيخلّي التطبيق يفتح بضغطة وبيساعد التذكيرات توصلك في وقتها.</p><button type="button" class="btn xl" data-kf-install="1">ثبّت التطبيق دلوقتي</button><p class="sub ik-m" id="kf-inst-msg" role="status"></p>';
+  h+=later;
+  if(can) h+='<button type="button" class="btn ghost" data-act="wzpush">أو فعّل الإشعارات دلوقتي</button>';
+  return h;
 }
 function renderWelcome(){
   document.body.classList.add("v-welcome");
@@ -7112,6 +7125,21 @@ function popMaybe(){
   wn3Maybe(); if(document.getElementById("wnm")) return;
   wn4Maybe(); if(document.getElementById("wnm")) return;
   tipMaybe();
+}
+/* KFIT-PN1: طلب تفعيل الإشعارات بعد أول تمرين يتحفظ */
+function pnFirstMaybe(){
+  try{
+    if(S.prefs.pnFirst||S.sessions.length!==1) return;
+    if(!("Notification" in window)||!("serviceWorker" in navigator)) return;
+    if(Notification.permission==="denied"||pushPrefs().on||!cmUser()) return;
+    setTimeout(function(){
+      if(document.querySelector("#pnm,#wnm,#tpm")||pushPrefs().on) return;
+      S.prefs.pnFirst=1; persist();
+      var m=document.createElement("div"); m.id="pnm"; m.className="q-sh"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label","تفعيل الإشعارات");
+      m.innerHTML='<div class="qs-b wn-b"><i class="qs-g"></i><h3>🔥 عاش على أول تمرين!</h3><p class="sub" style="text-align:center;line-height:1.9">فعّل التذكير عشان ما تفوتش تمرينك الجاي وتحافظ على سلسلتك. تقدر تقفل أي نوع منها أو كلها من الإعدادات في أي وقت.</p><button type="button" class="btn" data-act="pnyes">فعّل التذكير</button><button type="button" class="sm-gh wide" data-act="pnlater">مش دلوقتي</button></div>';
+      document.body.appendChild(m);
+    },1600);
+  }catch(e){}
 }
 function pnMaybe(){
   if(!pnDue()) return false;
