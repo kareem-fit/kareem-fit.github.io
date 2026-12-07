@@ -1,4 +1,4 @@
-var V="ks-v120";
+var V="ks-v121";
 var SHELL=["./","index.html","app.html","fb.js","manifest.webmanifest","icon-192.png","icon-512.png","icons/apple-touch-icon-180.png","icons/badge-96.png","avatar.jpg","hero.jpg","home-hero.jpg","fonts/amiri-quran.woff2"];
 self.addEventListener("install",function(e){ e.waitUntil(caches.open(V).then(function(c){ return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); })); });
 self.addEventListener("activate",function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k!==V&&k!=="ks-diag"; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); })); });
@@ -41,8 +41,9 @@ self.addEventListener("push",function(e){
 self.addEventListener("notificationclick",function(e){
   e.notification.close();
   var u=(e.notification.data&&e.notification.data.url)||"./app.html";
+  var full=new URL(u,self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(function(l){
-    for(var i=0;i<l.length;i++){ if("focus" in l[i]) return l[i].focus(); }
-    return self.clients.openWindow(u);
+    for(var i=0;i<l.length;i++){ if("focus" in l[i]){ var c=l[i]; return c.focus().then(function(w){ return (w||c).navigate(full).catch(function(){}); }).catch(function(){ return self.clients.openWindow(full); }); } }
+    return self.clients.openWindow(full);
   }));
 });

@@ -24,6 +24,17 @@ const ENC=["كل تمرين بتعمله النهارده بيفرق معاك ب
 const OPT_IN={d:true}; // KFIT-HB3: المية مقفولة لحد ما المستخدم يفتحها
 const PRAYERS=[["fajr","الفجر"],["dhuhr","الظهر"],["asr","العصر"],["maghrib","المغرب"],["isha","العشاء"]]; // الأنواع اللي مقفولة لحد ما المستخدم يفتحها
 const PRIO=["p","c","r","w","e","m","z","q","f","g","a","d1","d2","d3"]; // لو أكتر من واحد وقته جه: الصلاة الأول، وبعدها بالترتيب ده
+// KFIT-GO: الصفحة اللي الإشعار بيفتحها لما المستخدم يدوس عليه (go= في اللينك). اللي مش هنا بيفتح الرئيسية.
+const TIPGO=["comm","ibd","share","set","train","body","ibd"]; // بنفس ترتيب TIPSF
+function goFor(k,c){
+  if(k==="m") return "adhk&t=m";
+  if(k==="e") return "adhk&t=e";
+  if(k==="w"||k==="r"||k==="a") return "train";
+  if(k==="c") return "share";
+  if(k==="p") return "log";
+  if(k==="f"&&c.day%2===0) return TIPGO[Math.floor(c.day/2)%TIPSF.length]||"";
+  return "";
+}
 // دالة صافية: بتقرر مين ياخد إيه دلوقتي (عشان نقدر نختبرها)
 function decide(d,nowMs){
   const out=[]; if(!d||!d.tok) return out;
@@ -34,7 +45,7 @@ function decide(d,nowMs){
     const len=K.len||120; if(mins<K.t||mins>=K.t+len) continue;
     const key=K.key?K.key(c):date; if(sent[K.k]===key) continue;
     if(K.ok&&!K.ok(c)) continue;
-    out.push({k:K.k,sticky:!!K.sticky,date:key,ttl:K.ttl,title:typeof K.title==="function"?K.title(c):K.title,body:K.body(c)});
+    out.push({k:K.k,go:goFor(K.k,c),sticky:!!K.sticky,date:key,ttl:K.ttl,title:typeof K.title==="function"?K.title(c):K.title,body:K.body(c)});
   }
   // تذكير العادات: لكل عادة مفعّل لها تذكير، ولسه ما اتأكدتش النهارده، من ساعة التذكير وبعدها 90 دقيقة
   if(Array.isArray(d.hb)){
@@ -83,7 +94,7 @@ if(require.main===module){
       const sentNow={};
       for(const m of list){
         try{
-          await admin.messaging().send({token:d.tok,data:{title:m.title,body:m.body,url:(m.k==="z"||String(m.k).startsWith("hb_"))?"./app.html?go=hab":"./app.html",tag:m.k,sticky:m.sticky?"1":"",sent:String(Date.now())},webpush:{headers:{Urgency:"high",TTL:String(m.ttl||7200)}}});
+          await admin.messaging().send({token:d.tok,data:{title:m.title,body:m.body,url:(m.k==="z"||String(m.k).startsWith("hb_"))?"./app.html?go=hab":(m.go?"./app.html?go="+m.go:"./app.html"),tag:m.k,sticky:m.sticky?"1":"",sent:String(Date.now())},webpush:{headers:{Urgency:"high",TTL:String(m.ttl||7200)}}});
           await doc.ref.set({sent:{[m.k]:m.date}},{merge:true}); sentN++; sentNow[m.k]=m.date;
           try{ // سجل للوحة الأدمن: آخر إشعار لكل مستخدم، وعدّاد يومي لكل نوع
             const inc=admin.firestore.FieldValue.increment(1), dd=String(m.date||"").slice(0,10);
