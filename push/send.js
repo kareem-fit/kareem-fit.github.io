@@ -63,8 +63,8 @@ function decide(d,nowMs){
     for(const [id,nm] of PRAYERS){
       const t=d.pt[id]; if(typeof t!=="number") continue;
       const left=Math.round(t-mins);
-      if(left>=2&&left<=14){ const k="s_"+id; if(sent[k]!==date) pr.push({k,date,ttl:Math.max(60,left*60),title:"🕌 اقترب أذان "+nm,body:"جهّز نفسك للصلاة."}); }
-      else if(left>=-10&&left<=1){ const k="t_"+id; if(sent[k]!==date) pr.push({k,date,ttl:120,title:"🕌 حان وقت صلاة "+nm,body:"حان الآن موعد صلاة "+nm+". الصلاة في وقتها أحسن 🤍"}); }
+      if(left>=3&&left<=14){ const k="s_"+id; if(sent[k]!==date) pr.push({k,date,ttl:Math.max(60,left*60),title:"🕌 اقترب أذان "+nm,body:"جهّز نفسك للصلاة."}); }
+      else if(left>=-10&&left<=2){ const k="t_"+id; if(sent[k]!==date) pr.push({k,date,ttl:120,title:"🕌 حان وقت صلاة "+nm,body:"حان الآن موعد صلاة "+nm+". الصلاة في وقتها أحسن 🤍"}); }
     }
   }
   // إشعار واحد بس في كل فحص لكل مستخدم: الصلاة الأول، وبعدها بالأولوية. الباقي بيستنى الفحص اللي بعده (لو شباكه لسه مفتوح).
