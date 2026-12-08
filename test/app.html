@@ -5961,10 +5961,11 @@ function drawQuote(txt,logo,sz,ss){
   var bgm=S.share.bg||"default", BI=null;
   BI=qtBI();
   if(BI){ var g0=qtGeo(BI,W,H); x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high"; x.drawImage(BI,g0.px,g0.py,g0.iw,g0.ih); }
-  if(BI){ x.fillStyle="rgba("+TH.gl+",.08)"; x.fillRect(0,0,W,H); }
-  var oa=BI?[0,.14,.38]:[.45,.72,.88];
-  x.fillStyle=cvGr(x,0,0,0,H,[[0,"rgba("+TH.ov+","+oa[0]+")"],[.38,"rgba("+TH.ov2+","+oa[1]+")"],[.62,"rgba("+TH.ov2+","+oa[2]+")"],[1,TH.end]]); x.fillRect(0,0,W,H);
-  var gl=x.createRadialGradient(W/2,H*.5,10,W/2,H*.5,Math.max(W,H)*.45); gl.addColorStop(0,"rgba("+TH.gl+",.20)"); gl.addColorStop(1,"rgba("+TH.gl+",0)"); x.fillStyle=gl; x.fillRect(0,0,W,H);
+  var PURE=!!(BI&&S.share.qpure);
+  if(BI&&!PURE){ x.fillStyle="rgba("+TH.gl+",.08)"; x.fillRect(0,0,W,H); }
+  var oa=PURE?[0,0,0]:BI?[0,.14,.38]:[.45,.72,.88];
+  x.fillStyle=cvGr(x,0,0,0,H,[[0,"rgba("+TH.ov+","+oa[0]+")"],[.38,"rgba("+TH.ov2+","+oa[1]+")"],[.62,"rgba("+TH.ov2+","+oa[2]+")"],[1,PURE?"rgba("+TH.ov2+",0)":TH.end]]); x.fillRect(0,0,W,H);
+  var gl=x.createRadialGradient(W/2,H*.5,10,W/2,H*.5,Math.max(W,H)*.45); if(PURE) gl=x.createRadialGradient(0,0,1,0,0,2); gl.addColorStop(0,"rgba("+TH.gl+",.20)"); gl.addColorStop(1,"rgba("+TH.gl+",0)"); x.fillStyle=gl; x.fillRect(0,0,W,H);
   x.strokeStyle="rgba("+TH.ac+",.38)"; x.lineWidth=3; cvPath(x,24,24,W-48,H-48,46); x.stroke();
   x.save(); x.lineCap="round"; for(var i=0;i<3;i++){ x.strokeStyle=cvGr(x,24,0,200,0,[[0,"rgba("+TH.ac2+","+(0.95-i*.25)+")"],[1,"rgba("+TH.ac2+",0)"]]); x.lineWidth=4; x.beginPath(); x.moveTo(24,150+i*22); x.lineTo(150+i*22,24); x.stroke(); } x.restore();
   /* header */
@@ -5982,7 +5983,7 @@ function drawQuote(txt,logo,sz,ss){
   var T=qtT(sz||qtSize), cyb=y0+block/2;
   x.save(); x.translate(W/2+(T.tx||0),cyb+(T.ty||0)); x.scale(T.ts||1,T.ts||1); x.translate(-W/2,-cyb);
   if(QL===1){ x.save(); cvPath(x,56,y0-34,W-112,block+64,42); x.fillStyle="rgba("+TH.ov+",.62)"; x.fill(); x.strokeStyle="rgba("+TH.ac+",.45)"; x.lineWidth=3; x.stroke(); x.restore(); }
-  if(BI&&QL!==1){ var sy=y0-90, sh=block+180, sg=x.createLinearGradient(0,sy,0,sy+sh); sg.addColorStop(0,"rgba("+TH.ov+",0)"); sg.addColorStop(.25,"rgba("+TH.ov+",.52)"); sg.addColorStop(.75,"rgba("+TH.ov+",.52)"); sg.addColorStop(1,"rgba("+TH.ov+",0)"); x.fillStyle=sg; x.fillRect(0,sy,W,sh); }
+  if(BI&&!PURE&&QL!==1){ var sy=y0-90, sh=block+180, sg=x.createLinearGradient(0,sy,0,sy+sh); sg.addColorStop(0,"rgba("+TH.ov+",0)"); sg.addColorStop(.25,"rgba("+TH.ov+",.52)"); sg.addColorStop(.75,"rgba("+TH.ov+",.52)"); sg.addColorStop(1,"rgba("+TH.ov+",0)"); x.fillStyle=sg; x.fillRect(0,sy,W,sh); }
   var showDate=H>=1000, dt=pk(tk).toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
   x.font="800 50px "+CV.AR; var qh=qtHdr||"رسالة اليوم", lw=x.measureText(qh).width;
   cvText(x,qh,W/2,y0+44,"800 50px "+CV.AR,GOLD,"center");
@@ -5990,7 +5991,7 @@ function drawQuote(txt,logo,sz,ss){
   if(showDate) cvText(x,dt,W/2,y0+96,"600 34px "+CV.AR,"rgba(255,255,255,.62)","center");
   var ty=y0+lab+qm;
   if(qm) cvText(x,"“",W/2,y0+lab+qm+20,"800 230px "+CV.AR,"rgba("+TH.gr+",.5)","center");
-  x.save(); x.shadowColor="rgba(0,0,0,.55)"; x.shadowBlur=22;
+  x.save(); x.shadowColor=PURE?"rgba(0,0,0,.9)":"rgba(0,0,0,.55)"; x.shadowBlur=PURE?30:22;
   lines.forEach(function(ln,i){ cvText(x,ln,W/2,ty+fs+i*lh,"800 "+fs+"px "+CV.AR,"#FFFFFF","center"); });
   x.restore();
   x.fillStyle=cvGr(x,W/2-80,0,W/2+80,0,[[0,TH.bar[0]],[1,TH.bar[1]]]); cvPath(x,W/2-80,ty+tot+24,160,9,5); x.fill();
@@ -6027,7 +6028,8 @@ function qtPaint(fast){
   var bgr=document.getElementById("qtbg");
   if(bgr&&fast!==true){ var cb=S.share.bg||"default", ok=hasStory();
     function qb(v,l,on){ return '<button type="button" data-act="sbg" data-v="'+v+'" aria-pressed="'+(on===undefined?cb===v:on)+'">'+l+'</button>'; }
-    bgr.innerHTML=qb("none","بدون صورة")+(ok?qb("mine","صورتي",cb!=="none"):'<label class="sm-up">صورتي<input type="file" id="sbg-file" accept="image/*"></label>');
+    var pu=!!S.share.qpure;
+    bgr.innerHTML=qb("none","بدون صورة")+(ok?'<button type="button" data-act="qtpure" data-v="0" aria-pressed="'+(cb!=="none"&&!pu)+'">صورتي</button><button type="button" data-act="qtpure" data-v="1" aria-pressed="'+(cb!=="none"&&pu)+'">صورتي الأصلية</button>':'<label class="sm-up">صورتي<input type="file" id="sbg-file" accept="image/*"></label>');
   }
   var thr=document.getElementById("qtth");
   if(thr&&fast!==true){ var ct=(S.share&&S.share.qth)||"auto";
@@ -6050,7 +6052,7 @@ function openQuoteShare(ov,hdr){
     var m=document.getElementById("qtm"); if(m) m.remove();
     m=document.createElement("div"); m.id="qtm"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label","مشاركة رسالة اليوم");
     var seg=Object.keys(QSZ).map(function(n){ return '<button type="button" data-act="qtsz" data-v="'+n+'" aria-pressed="'+(n===qtSize)+'">'+QSZ[n].l+'</button>'; }).join("");
-    m.innerHTML='<div class="qtb"><div class="seg2 qtz">'+seg+'</div><div class="qtbgh">خلفية الصورة</div><div class="seg2" id="qtbg"></div><div class="qtbgh">الشكل</div><div class="seg2 three" id="qtth"></div><div class="qtbgh">مكان الكلام</div><div class="seg2 three" id="qtly"></div><style>#qtm .qtadj{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.8rem}#qtm .qth{opacity:.75;flex:1 1 100%}#qtm .qtz2{display:flex;align-items:center;gap:6px;flex:1}#qtm .qtz2 input{flex:1}#qtimg{touch-action:none;cursor:grab}</style><div class="qtadj" id="qtadj"></div><div class="qtimgw"><img id="qtimg" alt="رسالة اليوم" draggable="false"></div><div class="qtr"><button type="button" class="btn" data-act="qtgo">مشاركة</button><button type="button" class="btn ghost" data-act="qtdl">تحميل الصورة</button><button type="button" class="btn ghost" data-act="qtx">إغلاق</button></div></div>';
+    m.innerHTML='<div class="qtb"><div class="seg2 qtz">'+seg+'</div><div class="qtbgh">خلفية الصورة</div><div class="seg2 three" id="qtbg"></div><div class="qtbgh">الشكل</div><div class="seg2 three" id="qtth"></div><div class="qtbgh">مكان الكلام</div><div class="seg2 three" id="qtly"></div><style>#qtm .qtadj{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.8rem}#qtm .qth{opacity:.75;flex:1 1 100%}#qtm .qtz2{display:flex;align-items:center;gap:6px;flex:1}#qtm .qtz2 input{flex:1}#qtimg{touch-action:none;cursor:grab}</style><div class="qtadj" id="qtadj"></div><div class="qtimgw"><img id="qtimg" alt="رسالة اليوم" draggable="false"></div><div class="qtr"><button type="button" class="btn" data-act="qtgo">مشاركة</button><button type="button" class="btn ghost" data-act="qtdl">تحميل الصورة</button><button type="button" class="btn ghost" data-act="qtx">إغلاق</button></div></div>';
     document.body.appendChild(m); qtPaint(); qtBind(m);
   }); });
 }
@@ -6513,6 +6515,7 @@ document.addEventListener("click", function(ev){
   else if(a==="wn4go"){ var w6=document.getElementById("wnm"); if(w6) w6.remove(); S.prefs.wn4=1; persist(); view=b.getAttribute("data-v")||"home"; renderAll(); window.scrollTo(0,0); }
   else if(a==="qtgo"){ qtOut(true); }
   else if(a==="qtdl"){ qtOut(false); }
+  else if(a==="qtpure"){ S.share.qpure=b.getAttribute("data-v")==="1"; S.share.bg="mine"; persist(); renderAll(); qtPaint(); }
   else if(a==="qtly"){ S.share.qly=b.getAttribute("data-v"); persist(); qtPaint(); }
   else if(a==="qtth"){ S.share.qth=b.getAttribute("data-v"); persist(); qtPaint(); }
   else if(a==="qtsz"){ qtSize=b.getAttribute("data-v")||"story"; qtPaint(); }
