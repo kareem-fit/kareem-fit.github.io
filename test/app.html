@@ -5317,7 +5317,7 @@ function qRgStart(){ var s=QRG.s, N=QD.idx[s-1][2];
   if(t<f){ var x=f; f=t; t=x; }
   QRG.f=f; QRG.t=t; QRG.g=g; QRG.e=e;
   var o=document.getElementById("qrgm"); if(o) o.remove();
-  rcInit(); QA.open=false; QA.done=0; QA.rg={s:s,from:f,to:t,grp:g,each:e,gc:0,ec:0}; qPlayAy(s,f,view==="qpage"); }
+  rcInit(); QA.open=false; QA.done=0; QA.rg={s:s,from:f,to:t,grp:g,each:e,gc:0,ec:0}; qPlayAy(s,f,view==="qpage"); qRgPrefetch(s,f,t); }
 function qVClose(){ var o=document.getElementById("qvm"); if(o) o.remove(); }
 function qCopy(t){ function fb(){ var ta=document.createElement("textarea"); ta.value=t; ta.style.cssText="position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} ta.remove(); toast("اتنسخت الآية"); }
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ toast("اتنسخت الآية"); },fb); else fb(); }
@@ -5427,6 +5427,12 @@ function qAyNext(s,v,fol){
   qPlayAy(s,v,fol);
 }
 function qGl(s,v){ var g=v; for(var i=0;i<s-1;i++) g+=QD.idx[i][2]; return g; }
+function qAyKey(s,v){ return "ay:"+RECITER.id+":"+s+":"+v; }
+function qRgPrefetch(s,f,t){ var tk=QA.pfT=(QA.pfT||0)+1, list=[], v; for(v=f;v<=t&&list.length<80;v++) list.push(v); var miss=0, i=0;
+  function next(){ if(tk!==QA.pfT||i>=list.length){ if(tk===QA.pfT&&miss>0) toast("الآيات اتحمّلت وهتشتغل من غير نت ✓"); return; }
+    var vv=list[i++], ky=qAyKey(s,vv), u=qAyUrl(s,vv);
+    kvGet(ky).catch(function(){ return null; }).then(function(cb){ if(cb) return; if(navigator.onLine===false) return; if(!miss) toast("بحمّل الآيات علشان تشتغل من غير نت…"); miss++; return fetch(u).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(bl){ return kvSet(ky,bl); }); }).catch(function(){}).then(next); }
+  next(); }
 function qAyUrl(s,v){ var r=RECITER;
   if(r.id==="ar.alafasy") return "https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+qGl(s,v)+".mp3";
   return "https://everyayah.com/data/"+(r.id==="maher"?"Maher_AlMuaiqly_64kbps":"Minshawy_Murattal_128kbps")+"/"+("00"+s).slice(-3)+("00"+v).slice(-3)+".mp3"; }
@@ -5441,14 +5447,14 @@ function qAyHi(){ var o=document.querySelectorAll(".pl"); for(var i=0;i<o.length
   if(es[0]){ try{ var r=es[0].getBoundingClientRect(); if(r.top<130||r.bottom>window.innerHeight-130) es[0].scrollIntoView({block:"center",behavior:"smooth"}); }catch(x){} } }
 function qAyPre(s_,v_){ if(!QD.idx) return; QA.pre=QA.pre||{};
   for(var k=1;k<=2;k++){ var ns=s_, nv=v_+k; if(nv>QD.idx[ns-1][2]){ nv-=QD.idx[ns-1][2]; ns++; } if(ns>114) break;
-    (function(u,ks,kv,kk){ if(QA.pre[u]){ if(kk===1&&QA.pre[u].indexOf("blob:")===0&&!(QA.nx&&QA.nx.s===ks&&QA.nx.v===kv)) qNxSet(ks,kv,u,QA.pre[u]); return; } QA.pre[u]="p"; try{ fetch(u).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(bl){ QA.pre[u]=URL.createObjectURL(bl); if(kk===1) qNxSet(ks,kv,u,QA.pre[u]); }).catch(function(){ QA.pre[u]="x"; }); }catch(e){ QA.pre[u]="x"; } })(qAyUrl(ns,nv),ns,nv,k); } }
+    (function(u,ks,kv,kk){ if(QA.pre[u]){ if(kk===1&&QA.pre[u].indexOf("blob:")===0&&!(QA.nx&&QA.nx.s===ks&&QA.nx.v===kv)) qNxSet(ks,kv,u,QA.pre[u]); return; } QA.pre[u]="p"; try{ var ky=qAyKey(ks,kv); kvGet(ky).catch(function(){ return null; }).then(function(cb){ if(cb) return cb; return fetch(u).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(bl){ try{ kvSet(ky,bl).catch(function(){}); }catch(e){} return bl; }); }).then(function(bl){ QA.pre[u]=URL.createObjectURL(bl); if(kk===1) qNxSet(ks,kv,u,QA.pre[u]); }).catch(function(){ QA.pre[u]="x"; }); }catch(e){ QA.pre[u]="x"; } })(qAyUrl(ns,nv),ns,nv,k); } }
 function qPlayAy(s,v,fol){
   if(!QD.idx) return; rcInit(); var a=qAudio(); QA.n=s; QA.av=v; QA.fb=0; QA.rc=RECITER.id; QA.tk++; QA.nx=null;
   if(QA.url){ try{ URL.revokeObjectURL(QA.url); }catch(e){} QA.url=""; }
   var u=qAyUrl(s,v), pb=QA.pre&&QA.pre[u]; if(QA.ab){ try{ URL.revokeObjectURL(QA.ab); }catch(e){} QA.ab=""; }
-  if(pb&&pb.indexOf("blob:")===0){ QA.ab=pb; a.src=pb; delete QA.pre[u]; } else a.src=u;
-  try{ a.defaultPlaybackRate=a.playbackRate=qSpd(); }catch(e){}
-  var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){ qBar(); });
+  var tkA=QA.tk;
+  function startAy(src,isB){ if(tkA!==QA.tk) return; if(isB) QA.ab=src; a.src=src; try{ a.defaultPlaybackRate=a.playbackRate=qSpd(); }catch(e){} var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){ qBar(); }); }
+  if(pb&&pb.indexOf("blob:")===0){ delete QA.pre[u]; startAy(pb,1); } else kvGet(qAyKey(s,v)).then(function(cb){ if(cb) startAy(URL.createObjectURL(cb),1); else startAy(u,0); }).catch(function(){ startAy(u,0); });
   try{ if("mediaSession" in navigator){ navigator.mediaSession.metadata=new MediaMetadata({title:"سورة "+QD.idx[s-1][1]+" · آية "+v,artist:RECITER.name,album:"Kareem-Fit"}); } }catch(e){}
   qBar(); qAyPre(s,v);
   if(fol&&view==="qpage"){ var pg=qPgOf(s,v); if(pg&&pg!==QS.pg){ QS.pg=pg; renderQpage(); window.scrollTo(0,0); return; } }
