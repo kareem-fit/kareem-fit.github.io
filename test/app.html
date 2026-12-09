@@ -2827,6 +2827,13 @@ html[data-v3="light"] .exmodal-box .btn.ghost{color:#FDBA74;border-color:#FB923C
 html[data-v3="light"] .lb-ch.g,html[data-v3="calm"] .lb-ch.g{color:#047857;border-color:rgba(4,120,87,.5)}
 html[data-v3="light"] .lb-ch.b,html[data-v3="calm"] .lb-ch.b{color:#1D4ED8;border-color:rgba(29,78,216,.5)}
 html[data-v3="calm"] .kf-fit{color:#C2410C}
+.hx-chip.ok{border-color:var(--t-ok,#3DDC97);color:var(--t-ok,#3DDC97);white-space:nowrap}
+html[data-v3="light"] .hx-chip.ok,html[data-v3="calm"] .hx-chip.ok{border-color:#047857;color:#047857}
+html body .hx .hx-go.done{background:transparent!important;color:var(--t-ok,#3DDC97)!important;border:1.5px solid var(--t-ok,#3DDC97)!important;box-shadow:none!important;text-shadow:none!important;padding:0 20px!important;min-height:50px;font-size:1.05rem}
+html[data-v3="light"] body .hx .hx-go.done,html[data-v3="calm"] body .hx .hx-go.done{color:#047857!important;border-color:#047857!important}
+.hx-nx{margin:8px 0 0;text-align:center;font-size:.85rem;color:var(--t-muted)}
+.hx-wk.ok .prog i{background:var(--t-ok,#3DDC97)}
+html[data-v3="light"] .hx-wk.ok .prog i,html[data-v3="calm"] .hx-wk.ok .prog i{background:#059669}
 html body .tabs .tab.restday[aria-pressed="true"]{background:linear-gradient(180deg,#FFA25A,#EA5A1E)}
 /* زرار «قائمة/تركيز»: كان أبيض على برتقالي (2.6) وبرتقالي على فاتح (2.4) */
 .pgseg button[aria-pressed="true"]{color:#1A1005}
@@ -4895,19 +4902,20 @@ function hxTrain(tk,pi){
     (day.rest?'<p class="hx-meta">'+esc(day.note||"")+'</p>':'<p class="hx-meta"><span>'+vis.length+' تمارين</span><span>'+sets+' مجموعة</span></p>')+
     '<button type="button" class="hx-go" data-act="gotrain" data-i="'+pi+'">'+(day.rest?"افتح اليوم":(done?"افتح تمرين النهارده":"ابدأ التمرين"))+'<span class="hx-arr">'+HXI.chev+'</span></button></div></section>';
 }
-function hxAch(){
+function hxNext(tk){ var nd=DAYS[planIdx(addD(tk,1))]; return nd.rest?"بكرة: يوم راحة، ارتاح كويس 💤":"تمرين بكرة: "+esc(nd.name); }
+function hxAch(ok){
   var seen={}, n=0; S.sessions.forEach(function(x){ var d=dayOf(x.day); if(d && !d.rest && !seen[x.date]){ seen[x.date]=1; n++; } });
   var g=30; while(n>=g) g+=30;
-  return '<div class="hx-wk"><span>إنجاز · '+g+' يوم تمرين</span><div class="prog"><i style="width:'+Math.round(n/g*100)+'%"></i></div><b>'+n+'/'+g+'</b></div>';
+  return '<div class="hx-wk'+(ok?' ok':'')+'"><span>إنجاز · '+g+' يوم تمرين</span><div class="prog"><i style="width:'+Math.round(n/g*100)+'%"></i></div><b>'+n+'/'+g+'</b></div>';
 }
 function hxTop(tk,pi,nm){
   var day=DAYS[pi], done=planDoneOn(tk), vis=day.rest?[]:visibleEx(day), sets=0; vis.forEach(function(e){ sets+=e.s||0; });
   var ws=weekStartKey(tk), wk=weekTrainCount(ws), pc=Math.min(100,Math.round(wk/TARGET*100));
-  return '<section class="hx-top"><div class="hx-ph"><div class="hx-tp"><h2 class="hx-gr">'+hxGreet()+' يا '+(nm?esc(nm):"بطل")+'</h2><div class="hx-date">'+fmtDate(tk)+'</div></div><div class="hx-bt"><p>'+TAG+'</p></div></div>'+
-    '<div class="hx-panel"><div class="hx-prow">'+((!day.rest&&lbStreakN()>0)?'':'<span class="hx-chip">'+(day.rest?(day.act?"نشاط النهارده":"النهارده راحة"):"تمرين اليوم")+'</span>')+lbStreakChip()+
+  return '<section class="hx-top"><div class="hx-ph"><div class="hx-tp"><h2 class="hx-gr">'+hxGreet()+' يا '+(nm?esc(nm):"بطل")+'</h2><div class="hx-date">'+fmtDate(tk)+'</div></div><div class="hx-bt"><p>'+((done&&!day.rest)?'✅ خلّصت تمرين النهارده، عاش يا '+(nm?esc(nm):"بطل"):TAG)+'</p></div></div>'+
+    '<div class="hx-panel"><div class="hx-prow">'+((done&&!day.rest)?'<span class="hx-chip ok">✅ تم</span>':'')+((!day.rest&&lbStreakN()>0)?'':'<span class="hx-chip">'+(day.rest?(day.act?"نشاط النهارده":"النهارده راحة"):"تمرين اليوم")+'</span>')+lbStreakChip()+
     (day.rest?'':'<p class="hx-meta"><span>'+vis.length+' تمارين</span><span>'+sets+' مجموعة</span></p>')+'</div>'+
     '<h2>'+esc(day.rest?day.name:"تمرين "+day.name)+'</h2>'+(day.rest?'<p class="sub">'+esc(day.note||"")+'</p>':'')+
-    '<button type="button" class="hx-go" data-act="gotrain" data-i="'+pi+'">'+(day.rest?"افتح اليوم":(done?"افتح تمرين النهارده":"ابدأ التمرين"))+'<span class="hx-pb">'+HXI.play+'</span></button>'+hxAch()+'</div></section>';
+    ''+(done&&!day.rest?'<button type="button" class="hx-go done" data-act="gotrain" data-i="'+pi+'">راجع تمرين النهارده</button><p class="hx-nx">'+hxNext(tk)+'</p>':'<button type="button" class="hx-go" data-act="gotrain" data-i="'+pi+'">'+(day.rest?"افتح اليوم":(done?"افتح تمرين النهارده":"ابدأ التمرين"))+'<span class="hx-pb">'+HXI.play+'</span></button>')+hxAch(done&&!day.rest)+'</div></section>';
 }
 function hxMsg(tk){
   var h="", ls=lastTrainDate(), gap=ls?diffD(tk,ls):0, m=(S.mood||{})[tk];
@@ -5428,10 +5436,10 @@ function qAyNext(s,v,fol){
 }
 function qGl(s,v){ var g=v; for(var i=0;i<s-1;i++) g+=QD.idx[i][2]; return g; }
 function qAyKey(s,v){ return "ay:"+RECITER.id+":"+s+":"+v; }
-function qRgPrefetch(s,f,t){ var tk=QA.pfT=(QA.pfT||0)+1, list=[], v; for(v=f;v<=t&&list.length<80;v++) list.push(v); var miss=0, i=0;
+function qRgPrefetch(s,f,t){ QA.offT=0; var tk=QA.pfT=(QA.pfT||0)+1, list=[], v; for(v=f;v<=t&&list.length<80;v++) list.push(v); var miss=0, i=0;
   function next(){ if(tk!==QA.pfT||i>=list.length){ if(tk===QA.pfT&&miss>0) toast("الآيات اتحمّلت وهتشتغل من غير نت ✓"); return; }
     var vv=list[i++], ky=qAyKey(s,vv), u=qAyUrl(s,vv);
-    kvGet(ky).catch(function(){ return null; }).then(function(cb){ if(cb) return; if(navigator.onLine===false) return; if(!miss) toast("بحمّل الآيات علشان تشتغل من غير نت…"); miss++; return fetch(u).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(bl){ return kvSet(ky,bl); }); }).catch(function(){}).then(next); }
+    kvGet(ky).catch(function(){ return null; }).then(function(cb){ if(cb) return; if(navigator.onLine===false){ if(!QA.offT){ QA.offT=1; toast("الآيات دي مش متحمّلة. افتح النت مرة واحدة وكرّر تاني"); } return; } if(!miss) toast("بحمّل الآيات علشان تشتغل من غير نت…"); miss++; return fetch(u).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(bl){ return kvSet(ky,bl); }); }).catch(function(){}).then(next); }
   next(); }
 function qAyUrl(s,v){ var r=RECITER;
   if(r.id==="ar.alafasy") return "https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+qGl(s,v)+".mp3";
