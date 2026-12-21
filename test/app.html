@@ -9555,5 +9555,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});})
   setTimeout(off,15000);
 })();
 </script>
+<script>/* KFIT-EXPRE: بعد ما التطبيق يفتح بنت، حمّل صور التمارين في الخلفية (حوالي ٢ ميجا) */
+try{ if("serviceWorker" in navigator){ navigator.serviceWorker.ready.then(function(reg){ setTimeout(function(){ try{ var c=navigator.connection; if(navigator.onLine===false||(c&&c.saveData)) return; if(reg.active) reg.active.postMessage({t:"ex"}); }catch(e){} },9000); }).catch(function(){}); } }catch(e){}
+</script>
 </body>
 </html>
