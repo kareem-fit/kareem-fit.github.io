@@ -4928,11 +4928,11 @@ function hxAch(ok){
 function hxTop(tk,pi,nm){
   var day=DAYS[pi], done=planDoneOn(tk), vis=day.rest?[]:visibleEx(day), sets=0; vis.forEach(function(e){ sets+=e.s||0; });
   var ws=weekStartKey(tk), wk=weekTrainCount(ws), pc=Math.min(100,Math.round(wk/TARGET*100));
-  return '<section class="hx-top"><div class="hx-ph"><div class="hx-tp"><h2 class="hx-gr">'+hxGreet()+' يا '+(nm?esc(nm):"بطل")+'</h2><div class="hx-date">'+fmtDate(tk)+'</div></div><div class="hx-bt"><p>'+((done&&!day.rest)?'✅ خلّصت تمرين النهارده، عاش يا '+(nm?esc(nm):"بطل"):TAG)+'</p></div></div>'+
-    '<div class="hx-panel"><div class="hx-prow">'+((done&&!day.rest)?'<span class="hx-chip ok">✅ تم</span>':'')+((!day.rest&&lbStreakN()>0)?'':'<span class="hx-chip">'+(day.rest?(day.act?"نشاط النهارده":"النهارده راحة"):"تمرين اليوم")+'</span>')+lbStreakChip()+
+  return '<section class="hx-top"><div class="hx-ph"><div class="hx-tp"><h2 class="hx-gr">'+hxGreet()+' يا '+(nm?esc(nm):"بطل")+'</h2><div class="hx-date">'+fmtDate(tk)+'</div></div><div class="hx-bt"><p>'+(done?'✅ خلّصت '+(day.rest?(day.name==="راحة"?'مهام النهارده':esc(day.name)):'تمرين النهارده')+'، عاش يا '+(nm?esc(nm):"بطل"):TAG)+'</p></div></div>'+
+    '<div class="hx-panel"><div class="hx-prow">'+(done?'<span class="hx-chip ok">✅ تم</span>':'')+(((done||!day.rest)&&lbStreakN()>0)?'':'<span class="hx-chip">'+(day.rest?(day.act?"نشاط النهارده":"النهارده راحة"):"تمرين اليوم")+'</span>')+lbStreakChip()+
     ((day.rest||done)?'':'<p class="hx-meta"><span>'+vis.length+' تمارين</span><span>'+sets+' مجموعة</span></p>')+'</div>'+
     '<h2>'+esc(day.rest?day.name:"تمرين "+day.name)+'</h2>'+(day.rest?'<p class="sub">'+esc(day.note||"")+'</p>':'')+
-    ''+(done&&!day.rest?'<button type="button" class="hx-go done" data-act="gotrain" data-i="'+pi+'">راجع تمرين النهارده</button><p class="hx-nx">'+hxNext(tk)+'</p>':'<button type="button" class="hx-go" data-act="gotrain" data-i="'+pi+'">'+(day.rest?"افتح اليوم":(done?"افتح تمرين النهارده":"ابدأ التمرين"))+'<span class="hx-pb">'+HXI.play+'</span></button>')+hxAch(done&&!day.rest)+'</div></section>';
+    ''+(done?'<button type="button" class="hx-go done" data-act="gotrain" data-i="'+pi+'">'+(day.rest?'راجع اليوم':'راجع تمرين النهارده')+'</button><p class="hx-nx">'+hxNext(tk)+'</p>':'<button type="button" class="hx-go" data-act="gotrain" data-i="'+pi+'">'+(day.rest?"افتح اليوم":"ابدأ التمرين")+'<span class="hx-pb">'+HXI.play+'</span></button>')+hxAch(done)+'</div></section>';
 }
 function hxMsg(tk){
   var h="", ls=lastTrainDate(), gap=ls?diffD(tk,ls):0, m=(S.mood||{})[tk];
