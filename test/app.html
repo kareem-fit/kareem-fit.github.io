@@ -2846,8 +2846,10 @@ html body .hx .hx-prow{flex-wrap:wrap}
 html body .hx .hx-prow .hx-chip.st{flex:1 0 100%;justify-content:center;white-space:nowrap}
 html body .hx .hx-prow .hx-chip.st{background:linear-gradient(90deg,#A3180A,#C2410C,#A3180A);border:1px solid #FFB347;color:#fff;font-size:.95rem;padding:8px 14px;box-shadow:0 0 18px rgba(249,82,5,.6)}
 html body .hx .hx-prow .hx-chip.ok~.hx-chip.st{flex:0 0 auto;font-size:.8rem;padding:5px 9px}
-html body .hx .hx-go.done{background:transparent!important;color:var(--t-ok,#3DDC97)!important;border:1.5px solid var(--t-ok,#3DDC97)!important;box-shadow:none!important;text-shadow:none!important;padding:0 20px!important;min-height:50px;font-size:1.05rem}
-html[data-v3="light"] body .hx .hx-go.done,html[data-v3="calm"] body .hx .hx-go.done{color:#047857!important;border-color:#047857!important}
+html body .hx .hx-go.done{color:#fff!important;text-shadow:0 1px 2px rgba(0,60,35,.6)!important;border:0!important;min-height:58px;font-size:1.15rem;background:linear-gradient(180deg,#27B97C 0%,#128A5A 45%,#0A6B46 100%)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,50,30,.4),0 8px 22px rgba(39,185,124,.4)!important}
+html body .hx .hx-go.done .hx-pb{background:radial-gradient(circle at 35% 28%,#6EE7B7,#149C66 70%,#0A6B46)!important;color:#fff!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,50,30,.4),0 2px 8px rgba(0,50,30,.35)!important}
+html body .hx .hx-go.done .hx-pb svg{margin:0;filter:drop-shadow(0 1px 1px rgba(0,50,30,.5))!important}
+@media (max-width:350px){ html body .hx .hx-go.done{font-size:.95rem;white-space:nowrap;padding-inline:62px 6px} }
 .hx-nx{margin:8px 0 0;text-align:center;font-size:.85rem;color:var(--t-muted)}
 .hx-wk.ok .prog i{background:var(--t-ok,#3DDC97)}
 html[data-v3="light"] .hx-wk.ok .prog i,html[data-v3="calm"] .hx-wk.ok .prog i{background:#059669}
@@ -4932,7 +4934,7 @@ function hxTop(tk,pi,nm){
     '<div class="hx-panel"><div class="hx-prow">'+(done?'<span class="hx-chip ok">✅ تم</span>':'')+(((done||!day.rest)&&lbStreakN()>0)?'':'<span class="hx-chip">'+(day.rest?(day.act?"نشاط النهارده":"النهارده راحة"):"تمرين اليوم")+'</span>')+lbStreakChip()+
     ((day.rest||done)?'':'<p class="hx-meta"><span>'+vis.length+' تمارين</span><span>'+sets+' مجموعة</span></p>')+'</div>'+
     '<h2>'+esc(day.rest?day.name:"تمرين "+day.name)+'</h2>'+(day.rest?'<p class="sub">'+esc(day.note||"")+'</p>':'')+
-    ''+(done?'<button type="button" class="hx-go done" data-act="gotrain" data-i="'+pi+'">'+(day.rest?'راجع اليوم':'راجع تمرين النهارده')+'</button><p class="hx-nx">'+hxNext(tk)+'</p>':'<button type="button" class="hx-go" data-act="gotrain" data-i="'+pi+'">'+(day.rest?"افتح اليوم":"ابدأ التمرين")+'<span class="hx-pb">'+HXI.play+'</span></button>')+hxAch(done)+'</div></section>';
+    ''+(done?'<button type="button" class="hx-go done" data-act="gotrain" data-i="'+pi+'">'+(day.rest?'راجع اليوم':'راجع تمرين النهارده')+'<span class="hx-pb"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><p class="hx-nx">'+hxNext(tk)+'</p>':'<button type="button" class="hx-go" data-act="gotrain" data-i="'+pi+'">'+(day.rest?"افتح اليوم":"ابدأ التمرين")+'<span class="hx-pb">'+HXI.play+'</span></button>')+hxAch(done)+'</div></section>';
 }
 function hxMsg(tk){
   var h="", ls=lastTrainDate(), gap=ls?diffD(tk,ls):0, m=(S.mood||{})[tk];
