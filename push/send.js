@@ -92,6 +92,7 @@ if(require.main===module){
     const snap=full?await db.collection("push").get():await db.collection("push").where("nx","<=",now0).get();
     let sentN=0;
     for(const doc of snap.docs){
+      try{ // مستخدم بياناته بايظة مايوقفش الإرسال للباقيين
       const d=doc.data(), list=decide(d,Date.now());
       if(d.dbg===1){ try{ await doc.ref.set({dbgRun:{t:Date.now(),pick:list.map(x=>x.k)}},{merge:true}); }catch(e){} } // تشخيص اختياري: بيتفعّل من التطبيق
       const sentNow={};
@@ -105,11 +106,12 @@ if(require.main===module){
             await db.collection("stats").doc("p_"+dd+"__"+m.k).set({n:inc},{merge:true});
           }catch(e){}
         }catch(e){
-          console.log("fail",doc.id,m.k,e.code||e.message);
+          console.log("fail",m.k,e.code||e.name);
           if(e.code==="messaging/registration-token-not-registered"||e.code==="messaging/invalid-registration-token"){ d.tok=""; await doc.ref.set({tok:"",bad:Date.now()},{merge:true}); }
         }
       }
       try{ const nx=nextDue(Object.assign({},d,{sent:Object.assign({},d.sent||{},sentNow)}),Date.now()); if(d.nx==null||Math.abs(nx-d.nx)>60000||Object.keys(sentNow).length||d.nx<=now0) await doc.ref.set({nx},{merge:true}); }catch(e){}
+      }catch(e){ console.log("skip bad record:",e.name); }
     }
     let total=snap.size; try{ const ct=await db.collection("push").count().get(); total=ct.data().count; }catch(e){}
     if(full){ try{ await db.collection("stats").doc("r_full").set({d:today0,n:snap.size}); }catch(e){} }

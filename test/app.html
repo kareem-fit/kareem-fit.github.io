@@ -6750,7 +6750,7 @@ function loadBoard(){
   cloudDb.collection("board").get().then(function(q){
     var ws=weekStartKey(todayKey()), rows=q.docs.map(function(d){
       var x=d.data()||{}, cur=x.week===ws;
-      return {id:d.id,name:x.name||"بطل",tg:x.tg||4,wk:cur?(x.wk||0):0,sets:cur?(x.sets||0):0,streak:x.streak||0};
+      return {id:d.id,name:x.name||"بطل",tg:Number(x.tg)||4,wk:cur?(Number(x.wk)||0):0,sets:cur?(Number(x.sets)||0):0,streak:Number(x.streak)||0};
     });
     rows.sort(function(a,b){ return b.wk-a.wk || b.sets-a.sets || b.streak-a.streak; });
     var el2=$("board"); if(!el2) return;

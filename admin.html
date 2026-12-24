@@ -75,7 +75,7 @@ if(typeof KS==="undefined" || !KS.auth){
 }
 var $=function(i){return document.getElementById(i)}, users=[], stats={}, statsF={};
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
-function ts(v){ return v&&v.toDate?v.toDate():null; }
+function ts(v){ return v&&typeof v.toDate==="function"?v.toDate():null; }
 function day(d){ return d?d.toLocaleDateString("ar-EG",{day:"numeric",month:"short"}):"-"; }
 $("gb").onclick=function(){ KS.signIn().catch(function(e){ $("gm").textContent=KS.signInMsg(e)||"اتلغى الدخول."; }); };
 $("lo").onclick=function(){ KS.auth.signOut(); };
@@ -223,7 +223,7 @@ function draw(){
   $("ut").innerHTML='<tr><th>الاسم</th><th>الإيميل</th><th>رقم التعريف</th><th>الخطة</th><th>تمارين</th><th>آخر ظهور</th><th>سجّل</th><th>المصدر</th><th>إشعارات</th><th>آخر إشعار</th><th>واتساب</th></tr>'+l.slice(0,500).map(function(u){
     var msg="أهلًا "+(u.name||"يا بطل")+"! أنا كريم سامي. شفتك سجّلت في دفتر التمرين، لو محتاج أي مساعدة في برنامجك قولي.";
     var wa=u.phone?'<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+esc(u.phone)+'?text='+encodeURIComponent(msg)+'">رسالة ترحيب</a>':"-";
-    return '<tr><td>'+esc(u.name)+'</td><td dir="ltr">'+esc(u.email)+'</td><td dir="ltr">'+esc(u.sid)+'</td><td class="n">'+esc(u.plan||"-")+'</td><td class="n">'+(u.workouts||0)+'</td><td>'+day(ts(u.lastSeen))+'</td><td>'+day(ts(u.createdAt))+'</td><td dir="ltr">'+esc(u.src||"direct")+'</td><td>'+(u.pushOn?'✓ ('+(Object.keys(u.pushK||{}).filter(function(k){ return u.pushK[k]===false; }).length?'فيه أنواع مقفولة':'كلها')+')':'—')+'</td><td dir="ltr">'+(u.pushLast?esc(u.pushLast.k)+' · '+new Date(u.pushLast.t).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):'-')+'</td><td>'+wa+'</td></tr>';
+    return '<tr><td>'+esc(u.name)+'</td><td dir="ltr">'+esc(u.email)+'</td><td dir="ltr">'+esc(u.sid)+'</td><td class="n">'+esc(u.plan||"-")+'</td><td class="n">'+(Number(u.workouts)||0)+'</td><td>'+day(ts(u.lastSeen))+'</td><td>'+day(ts(u.createdAt))+'</td><td dir="ltr">'+esc(u.src||"direct")+'</td><td>'+(u.pushOn?'✓ ('+(Object.keys(u.pushK||{}).filter(function(k){ return u.pushK[k]===false; }).length?'فيه أنواع مقفولة':'كلها')+')':'—')+'</td><td dir="ltr">'+(u.pushLast?esc(u.pushLast.k)+' · '+new Date(u.pushLast.t).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):'-')+'</td><td>'+wa+'</td></tr>';
   }).join("");
 }
 $("q").oninput=draw;
