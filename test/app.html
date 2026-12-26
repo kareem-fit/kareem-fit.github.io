@@ -5436,7 +5436,9 @@ function qGoPage(pg){ QS.pg=Math.max(1,Math.min(604,+pg||1)); view="qpage"; rend
 })();
 var QSPD=[0.5,0.75,1,1.25,1.5], QREP=["كمّل للتالية","مرة واحدة","كرّر ٢","كرّر ٣","كرّر دايمًا"];
 function qSpd(){ var v=+(S.prefs&&S.prefs.qsp)||1; return QSPD.indexOf(v)>-1?v:1; }
-function qRepMode(){ var m=+(S.prefs&&S.prefs.qrp)||0; return (m>=0&&m<=4)?m:0; }
+/* التكرار مؤقت ومابيتحفظش: الافتراضي دايمًا «كمّل للتالية» */
+var QRM=0;
+function qRepMode(){ return QRM; }
 var QPOS_K="kf_qpos", QPT2=0;
 function qposGet(){ try{ return JSON.parse(localStorage.getItem(QPOS_K)||"null"); }catch(e){ return null; } }
 function qposSet(v){ try{ if(v) localStorage.setItem(QPOS_K,JSON.stringify(v)); else localStorage.removeItem(QPOS_K); }catch(e){} }
@@ -5457,12 +5459,16 @@ function qAudio(){
 }
 function qMk(){
   var el=new Audio(); el.preload="none";
-  el.addEventListener("ended",function(){ if(el!==AU) return;
+  function fin(){ if(el!==AU) return; el.fk=QA.tk;
     if(QA.av){ if(QA.rg&&QA.rg.s===QA.n){ qAyTick(true); return; } if(QA.n<114) qAdv(); else { QA.av=0; qAyHi(); qBar(); } return; }
     qposSet(null); var m=qRepMode(); QA.done=(QA.done||0)+1;
     if(m===4||(m>=2&&QA.done<m)){ qPlay(QA.n,true,true); return; }
     if(m>=1){ QA.done=0; qBar(); return; }
-    if(QA.n<114) qAdv(); else qBar(); });
+    if(QA.n<114) qAdv(); else qBar(); }
+  el.addEventListener("ended",fin);
+  /* KFIT-ENDGUARD: لو الصوت وصل لآخره والموبايل مابلّغش إنه خلص، ننقل برضه */
+  el.addEventListener("timeupdate",function(){ function end(){ return el.duration>0&&el.duration-el.currentTime<0.3; } if(el!==AU||!end()) return; var tk=QA.tk, u=el.src; clearTimeout(el.eT);
+    el.eT=setTimeout(function(){ if(el===AU&&QA.n&&!QA.upz&&!QA.rg&&el.fk!==tk&&QA.tk===tk&&el.src===u&&end()) fin(); },2500); });
   el.addEventListener("play",function(){ if(el===AU){ qTicker(true); qBar(); } }); el.addEventListener("pause",function(){ if(el===AU){ qTicker(false); qBar(); }
     if(el===AU&&QA.n&&!QA.upz&&!el.ended){ QA.rs=(QA.rs||0)+1; if(QA.rs<=30) setTimeout(function(){ if(AU===el&&QA.n&&!QA.upz&&el.paused&&!el.ended){ var q=el.play(); if(q&&q.catch) q.catch(function(){}); } },1500); } });
   el.addEventListener("playing",function(){ QA.er=0; QA.upz=0; if(el===AU) qPre(); if(!el.rsT) el.rsT=setTimeout(function(){ el.rsT=0; if(el===AU&&!el.paused) QA.rs=0; },30000); });
@@ -5487,7 +5493,7 @@ function qPre(){
 function qAdv(){
   rcInit(); var a=AU, r=RECITER, n=QA.n+1, key="a:"+r.k+":"+n, ay=!!QA.av, tk=++QA.tk;
   function go(u){
-    if(tk!==QA.tk) return;
+    if(tk!==QA.tk||!QA.n) return;
     if(QA.url&&QA.url!==u){ try{ URL.revokeObjectURL(QA.url); }catch(e){} }
     var blob=u.indexOf("blob:")===0, tm=ay?QTM[qTmKey(r,n)]:null;
     QA.url=blob?u:""; QA.n=n; QA.rc=r.id; QA.rg=null; QA.wait=0; QA.fb=0; QA.er=0; QA.rs=0; QA.done=0; QA.upz=0; QA.t0=Date.now(); QA.tm=tm||null; QA.av=tm?1:0;
@@ -8058,7 +8064,7 @@ document.addEventListener("click", function(ev){
   else if(a==="qaopen"){ QA.open=!QA.open; qBar(); }
   else if(a==="qnext"){ if(QA.n<114) qPlay(QA.n+1,true); }
   else if(a==="qprev"){ if(QA.n>1) qPlay(QA.n-1,true); }
-  else if(a==="qstop"){ QA.rg=null; QA.upz=1; if(AU){ AU.pause(); } QA.n=0; QA.open=false; qBar(); if(view==="qsura") renderQsura(); }
+  else if(a==="qstop"){ QRM=0; QA.rg=null; QA.upz=1; if(AU){ AU.pause(); } QA.n=0; QA.open=false; qBar(); if(view==="qsura") renderQsura(); }
   else if(a==="qbm"){ qVMenu(+b.getAttribute("data-s")||QS.n,+b.getAttribute("data-v")); }
   else if(a==="qvbm"&&QVM){ var qv=QVM.v, qs=QVM.s; var had=S.qbm&&S.qbm.n===qs&&S.qbm.v===qv; if(had) S.qbm=null; else S.qbm={n:qs,v:qv}; persist(); qVClose(); var ys=window.scrollY; if(view==="qpage") renderQpage(); else renderQsura(); window.scrollTo(0,ys); toast(had?"شلت العلامة":"علّمت آية "+qv.toLocaleString("ar-EG")); }
   else if(a==="qvpl"&&QVM){ var ps=QVM.s, pv=QVM.v; qVClose(); QA.rg=null; qPlayAy(ps,pv); }
@@ -8072,7 +8078,7 @@ document.addEventListener("click", function(ev){
   else if(a==="qvsh"&&QVM){ var tx=QVM.x; qVClose(); if(navigator.share) navigator.share({text:tx}).catch(function(){}); else qCopy(tx); }
   else if(a==="qvx") qVClose();
   else if(a==="qsp"){ var si=QSPD.indexOf(qSpd()); S.prefs.qsp=QSPD[(si+1)%QSPD.length]; persist(); if(AU){ AU.defaultPlaybackRate=AU.playbackRate=qSpd(); } qBar(); }
-  else if(a==="qrp"){ S.prefs.qrp=(qRepMode()+1)%5; persist(); QA.done=0; qBar(); }
+  else if(a==="qrp"){ QRM=(QRM+1)%5; QA.done=0; qBar(); }
   else if(a==="qlm"){ S.prefs.qlm=b.getAttribute("data-m"); persist(); var lb=document.querySelectorAll("#qfsh [data-act=qlm]"); for(var li=0;li<lb.length;li++) lb[li].setAttribute("aria-pressed",String(lb[li]===b)); if(view==="qpage"){ var ys2=window.scrollY; renderQpage(); window.scrollTo(0,ys2); } }
   else if(a==="qth"){ S.prefs.qth=b.getAttribute("data-t"); persist(); qThApply(); var tb=document.querySelectorAll("#qfsh [data-act=qth]"); for(var ti=0;ti<tb.length;ti++) tb[ti].setAttribute("aria-pressed",String(tb[ti]===b)); }
   else if(a==="khgo"){ var lp=Math.min(604,((S.kh&&S.kh.l)||0)+1); qIdx(function(){ qPages(function(ok){ if(ok) qGoPage(lp); }); }); }
