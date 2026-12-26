@@ -5100,7 +5100,8 @@ var QD={idx:null,err:false,v:{}}, QS={n:1,q:""}, AU=null, QA={n:0,tk:0,rc:"",url
 var RECS=[
  {id:"ar.alafasy",k:"alafasy-mq",rid:118,name:"مشاري العفاسي",u:function(n){ return "https://server8.mp3quran.net/afs/"+("00"+n).slice(-3)+".mp3"; }},
  {id:"maher",k:"maher",rid:97,name:"ماهر المعيقلي",u:function(n){ return "https://server12.mp3quran.net/maher/"+("00"+n).slice(-3)+".mp3"; }},
- {id:"minshawi",k:"minshawi",rid:107,name:"محمد صديق المنشاوي",u:function(n){ return "https://server10.mp3quran.net/minsh/"+("00"+n).slice(-3)+".mp3"; }}
+ {id:"minshawi",k:"minshawi",rid:107,name:"محمد صديق المنشاوي",u:function(n){ return "https://server10.mp3quran.net/minsh/"+("00"+n).slice(-3)+".mp3"; }},
+ {id:"dosari",k:"dosari",rid:89,name:"ياسر الدوسري",u:function(n){ return "https://server11.mp3quran.net/yasser/"+("00"+n).slice(-3)+".mp3"; }}
 ];
 var RECITER=RECS[0];
 function rcInit(){ var id=S.prefs&&S.prefs.rc; RECITER=RECS.filter(function(r){ return r.id===id; })[0]||RECS[0]; }
@@ -5112,7 +5113,7 @@ function kvGet(k){ return idbOp("readonly",function(s){ return s.get(k); }); }
 function kvSet(k,v){ return idbOp("readwrite",function(s){ return s.put(v,k); }); }
 function kvDel(k){ return idbOp("readwrite",function(s){ return s.delete(k); }); }
 function kvKeys(){ return idbOp("readonly",function(s){ return s.getAllKeys(); }); }
-function qdlLoad(cb){ kvKeys().then(function(ks){ QDL.keys={}; (ks||[]).forEach(function(k){ QDL.keys[k]=1; }); QDL.loaded=true; if(cb) cb(); qTmFill(); }).catch(function(){ QDL.loaded=true; if(cb) cb(); }); }
+function qdlLoad(cb){ kvKeys().then(function(ks){ QDL.keys={}; (ks||[]).forEach(function(k){ QDL.keys[k]=1; }); QDL.loaded=true; if(cb) cb(); qAyClean(); qTmFill(); }).catch(function(){ QDL.loaded=true; if(cb) cb(); }); }
 function qdlTxtDone(){ for(var i=1;i<=114;i++) if(!QDL.keys["t:quran/"+i+".json"]) return false; return !!(QDL.keys["t:quran/index.json"]&&QDL.keys["t:quran/pages.json"]); }
 function qdlCount(rid){ var c=0; for(var i=1;i<=114;i++) if(QDL.keys["a:"+rid+":"+i]) c++; return c; }
 function qLoad(path,cb){
@@ -5150,6 +5151,8 @@ function qTm(r,n){
   });
 }
 var QTMF=0;
+/* KFIT-AYCLEAN: مسح ملفات الآيات القديمة (ay:) لتوفير المساحة */
+function qAyClean(){ var l=Object.keys(QDL.keys).filter(function(k){ return k.indexOf("ay:")===0; }); l.forEach(function(k){ delete QDL.keys[k]; kvDel(k).catch(function(){}); }); }
 function qTmFill(){ if(QTMF||navigator.onLine===false) return; QTMF=1; var l=[]; RECS.forEach(function(r){ for(var n=1;n<=114;n++) if(QDL.keys["a:"+r.k+":"+n]&&!QDL.keys[qTmKey(r,n)]) l.push([r,n]); }); var i=0; (function nx(){ if(i>=l.length){ qdlPaint(); return; } var x=l[i++]; qTm(x[0],x[1]).then(nx,nx); })(); }
 function qdlTxtAll(){ var p=["quran/index.json","quran/pages.json","quran/lines.json"]; for(var i=1;i<=114;i++) p.push("quran/"+i+".json"); var k=0; (function nx(){ if(k>=p.length) return; var pth=p[k++]; if(QDL.keys["t:"+pth]) return nx(); fetch(pth).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ return kvSet("t:"+pth,j); }).then(function(){ QDL.keys["t:"+pth]=1; nx(); }).catch(function(){}); })(); }
 function qdlOne(n,done){
@@ -5423,6 +5426,7 @@ function qAlt(){ var n=QA.n; if(!n||!QD.idx) return ""; var id=QA.rc||RECITER.id
   if(QA.av) return "";
   if(id==="ar.alafasy") return "https://server8.mp3quran.net/afs/"+n3+".mp3";
   if(id==="maher") return "https://download.quranicaudio.com/qdc/maher_al_muaiqly/murattal/"+n+".mp3";
+  if(id!=="minshawi") return "";
   return "https://download.quranicaudio.com/qdc/mohamed_siddiq_el-minshawi/murattal/"+n+".mp3"; }
 function qAudio(){
   if(AU) return AU;
@@ -5443,7 +5447,8 @@ function qMk(){
     if(QA.n<114) qPlay(QA.n+1,true); else qBar(); });
   el.addEventListener("play",function(){ if(el===AU){ qTicker(true); qBar(); } }); el.addEventListener("pause",function(){ if(el===AU){ qTicker(false); qBar(); }
     if(el===AU&&QA.n&&!QA.upz&&!el.ended){ QA.rs=(QA.rs||0)+1; if(QA.rs<=30) setTimeout(function(){ if(AU===el&&QA.n&&!QA.upz&&el.paused&&!el.ended){ var q=el.play(); if(q&&q.catch) q.catch(function(){}); } },1500); } });
-  el.addEventListener("playing",function(){ QA.er=0; QA.upz=0; });
+  el.addEventListener("playing",function(){ QA.er=0; QA.upz=0; if(!el.rsT) el.rsT=setTimeout(function(){ el.rsT=0; if(el===AU&&!el.paused) QA.rs=0; },30000); });
+  el.addEventListener("pause",function(){ clearTimeout(el.rsT); el.rsT=0; });
   el.addEventListener("timeupdate",function(){ if(el!==AU) return; if(QA.n&&!QA.av&&AU.currentTime>3&&Date.now()-QPT2>4000){ QPT2=Date.now(); qposSet({n:QA.n,rc:QA.rc,t:Math.floor(AU.currentTime)}); } qAyTick(false); if((QA.av?Date.now()-(QA.t0||0)>60000:AU.currentTime>60)&&!AU.paused&&!(S.qday&&S.qday[todayKey()])) qMark(); });
   el.addEventListener("error",function(){ if(el!==AU) return; try{ if(QA.av&&navigator.onLine===false&&String(el.currentSrc||el.src).indexOf("blob:")!==0&&Date.now()-(QA.offN||0)>15000){ QA.offN=Date.now(); toast("النت مقطوع والآيات دي مش متحمّلة. اختار الآيات وسيبها تتحمّل وانت على النت، وبعدها تشتغل من غير نت"); } }catch(e){} if(!QA.fb){ QA.fb=1; var u2=qAlt(); if(u2){ AU.src=u2; var pp=AU.play(); if(pp&&pp.catch) pp.catch(function(){}); return; } } if((QA.er||0)<6){ QA.er=(QA.er||0)+1; var t0=AU.currentTime||0, u0=AU.currentSrc||AU.src; setTimeout(function(){ if(AU!==el||!QA.n||QA.upz) return; try{ el.src=u0; el.addEventListener("loadedmetadata",function f(){ el.removeEventListener("loadedmetadata",f); try{ if(t0>1) el.currentTime=t0; }catch(e){} }); var q2=el.play(); if(q2&&q2.catch) q2.catch(function(){}); }catch(e){} },3000*QA.er); return; }
     toast("ماقدرتش أشغّل التلاوة. اتأكد من النت."); qBar(); });
@@ -5545,6 +5550,20 @@ function qBar(){ qRb();
   try{ if("mediaSession" in navigator) navigator.mediaSession.playbackState=pl?"playing":"paused"; }catch(e){}
   if(view==="qlist") qRows();
 }
+/* KFIT-BACK: زرار الرجوع جوه القرآن أو أثناء التشغيل بيرجع خطوة بدل ما يقفل التطبيق */
+var QBV={qsura:"qlist",qpage:"qlist",qlist:"ibd",qdl:"ibd",qib:"ibd",adhk:"ibd",ibd:"home"};
+function qBkNeed(){ return view==="ibd"||view==="qlist"||view==="qsura"||view==="qpage"||view==="qdl"||!!(QA.n&&!QA.upz); }
+function qBkArm(){ try{ if(qBkNeed()&&!(history.state&&history.state.kfq)) history.pushState({kfq:1},""); }catch(e){} }
+document.addEventListener("click",function(){ setTimeout(qBkArm,0); });
+window.addEventListener("popstate",function(){
+  if(history.state&&history.state.kfq) return;
+  var o=document.getElementById("qvm")||document.getElementById("qrgm")||document.getElementById("qrcs")||document.getElementById("qfsh");
+  if(o) o.remove();
+  else if(view!=="home"){ if(view==="qib"){ try{ lbQibStop(); }catch(e){} } view=QBV[view]||"home"; renderAll(); window.scrollTo(0,0); }
+  else if(QA.n&&!QA.upz){ toast("القرآن شغال. للخروج دوس زرار الشاشة الرئيسية، أو اقفل المشغّل الأول."); }
+  else { history.back(); return; }
+  qBkArm();
+});
 /* KFIT-FW: كارت أول تمرين للمستخدم الجديد (لسه ماسجّلش أي تمرين) */
 function fwCard(){
   if(S.sessions.length||(S.mine&&S.mine.days)||(S.prefs&&(S.prefs.fwx||S.prefs.where==="gym"))) return "";
