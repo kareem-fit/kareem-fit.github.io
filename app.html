@@ -5149,8 +5149,8 @@ function qTm(r,n){
   });
 }
 var QTMF=0;
-/* KFIT-AYCLEAN: مسح ملفات الآيات القديمة (ay:) لتوفير المساحة */
-function qAyClean(){ var l=Object.keys(QDL.keys).filter(function(k){ return k.indexOf("ay:")===0; }); l.forEach(function(k){ delete QDL.keys[k]; kvDel(k).catch(function(){}); }); }
+/* KFIT-AYCLEAN: مسح ملفات الآيات (ay:) وتحميلات العفاسي القديمة (a:ar.alafasy:) لتوفير المساحة */
+function qAyClean(){ var l=Object.keys(QDL.keys).filter(function(k){ return k.indexOf("ay:")===0||k.indexOf("a:ar.alafasy:")===0; }); l.forEach(function(k){ delete QDL.keys[k]; kvDel(k).catch(function(){}); }); }
 function qTmFill(){ if(QTMF||navigator.onLine===false) return; QTMF=1; var l=[]; RECS.forEach(function(r){ for(var n=1;n<=114;n++) if(QDL.keys["a:"+r.k+":"+n]&&!QDL.keys[qTmKey(r,n)]) l.push([r,n]); }); var i=0; (function nx(){ if(i>=l.length){ qdlPaint(); return; } var x=l[i++]; qTm(x[0],x[1]).then(nx,nx); })(); }
 function qdlTxtAll(){ var p=["quran/index.json","quran/pages.json","quran/lines.json"]; for(var i=1;i<=114;i++) p.push("quran/"+i+".json"); var k=0; (function nx(){ if(k>=p.length) return; var pth=p[k++]; if(QDL.keys["t:"+pth]) return nx(); fetch(pth).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ return kvSet("t:"+pth,j); }).then(function(){ QDL.keys["t:"+pth]=1; nx(); }).catch(function(){}); })(); }
 function qdlOne(n,done){
