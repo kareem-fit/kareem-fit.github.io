@@ -239,6 +239,8 @@ main{display:flex;flex-direction:column;gap:14px;padding-top:16px}
 .demo{align-self:flex-start;font-size:.85rem;color:var(--accent);text-underline-offset:3px}
 
 .savebar{display:flex;justify-content:center;padding-top:6px}
+.savebar.kf-save.on{position:sticky;bottom:calc(var(--v3-nav-h,0px) + env(safe-area-inset-bottom,0px) + var(--kf-resth,0px) + 8px);z-index:24}
+html[data-design="3"] .savebar.kf-save.on,html[data-d3f] .savebar.kf-save.on{position:static}
 .btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:12px 28px;font-weight:800;font-size:1.05rem}
 .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);padding:4px 12px;font-size:.82rem;font-weight:600}
 .btn.danger{color:var(--accent);border-color:var(--accent)}
@@ -3191,7 +3193,8 @@ function applyWeek(list,n,ovr){
 function buildDays0(n){ return applyWeek(applyWeek(buildDays00(n),n),n,(typeof S!=="undefined" && S)?S.uweek:null); }
 function buildDays00(n){
   if(n===4) return BASE_DAYS.map(function(d,i){ return Object.assign({},d,{wd:WDS[i][0],dow:WDS[i][1]}); });
-  return ((WS===5&&SCHF[n])?SCHF[n]:SCH[n]).map(function(k,i){ if(k==="d1" || k==="d2"){ var bd=BASE_DAYS[k==="d1"?0:1]; return Object.assign({},bd,{wd:WDS[i][0],dow:WDS[i][1]}); } return TPL[k] ? mkDay("p"+k,TPL[k][0],i,TPL[k][1]) : mkRest(k,i,n); });
+  return (((WS===5||(typeof S!=="undefined"&&S&&S.prefs&&S.prefs.tf))&&SCHF[n])?SCHF[n]:SCH[n]).map( /* KFIT-FIRST: tf = المستخدم الجديد، أول يوم في أسبوعه تمرين */
+    function(k,i){ if(k==="d1" || k==="d2"){ var bd=BASE_DAYS[k==="d1"?0:1]; return Object.assign({},bd,{wd:WDS[i][0],dow:WDS[i][1]}); } return TPL[k] ? mkDay("p"+k,TPL[k][0],i,TPL[k][1]) : mkRest(k,i,n); });
 }
 /* KFIT-GP: تعديلات البرامج الأساسية من لوحة المدرب (ملف programs.json) */
 var GP=null, GP0=null;
@@ -3997,6 +4000,7 @@ function updateProgress(){
   else { visibleEx(day).forEach(function(e){ exN++; d[e.id].forEach(function(x){ tot++; if(x.d) done++; }); }); }
   $("prog").innerHTML = view==="train" ? '<b>'+done+'</b> / '+tot+(day.rest?' مهمة':' مجموعة') : S.sessions.length+' تمرين محفوظ';
   renderHero(day,done,tot,exN);
+  kfStick();
 }
 
 function grpCls(e){
@@ -4055,7 +4059,7 @@ function renderTrain(){
     '</article>');
   });
   h.push(coachEnd(day)); h.push(xtHtml(day));
-  h.push('<div class="savebar"><button type="button" class="btn" data-act="save">حفظ تمرين اليوم</button></div>');
+  h.push('<div class="savebar kf-save"><button type="button" class="btn" data-act="save">حفظ تمرين اليوم</button></div>');
   h.push('<section class="card tnote"><h2>ملاحظات التمرين</h2><textarea id="tnote" rows="3" placeholder="اكتب ملاحظاتك عن تمرين النهارده، زي الإحساس بالعضلة أو أي وجع أو وزن عايز تزوّده...">'+esc((S.dnote||{})[day.id]||"")+'</textarea></section>');
   h.push(perfCard(day));
   $("app").innerHTML = h.join("");
@@ -4335,7 +4339,7 @@ document.addEventListener("click", function(ev){
   else if(a==="legsafe"){ S.prefs.legSafe = !S.prefs.legSafe; persist(); renderAll(); }
   else if(a==="check"){
     var d = draftFor(DAYS[dayIdx]), x = d[b.getAttribute("data-ex")][+b.getAttribute("data-i")];
-    x.d = !x.d; persist();
+    x.d = !x.d; kfFill(b,x); persist();
     b.setAttribute("aria-pressed", x.d);
     b.closest(".set").classList.toggle("done", x.d);
     updateProgress();
@@ -4359,10 +4363,32 @@ document.addEventListener("input", function(ev){
   if(t.getAttribute("data-f")==="r") v = v.replace(/\./g,"");
   if(v!==t.value) t.value = v;
   var d = draftFor(DAYS[dayIdx]);
-  d[t.getAttribute("data-ex")][+t.getAttribute("data-i")][t.getAttribute("data-f")] = v;
+  var cur = d[t.getAttribute("data-ex")][+t.getAttribute("data-i")]; cur[t.getAttribute("data-f")] = v;
+  delete cur[t.getAttribute("data-f")==="r"?"ar":"aw"];
   persist();
 });
 
+/* KFIT-TICK: علامة ✓ لوحدها تكفي. نملى الخانة الفاضية بالهدف (والوزن الرمادي لو موجود)، ولو شال العلامة نمسح اللي ملّيناه بس */
+function kfFill(b,x){
+  var id=b.getAttribute("data-ex"), i=+b.getAttribute("data-i"), e=null; DAYS[dayIdx].ex.forEach(function(q){ if(q.id===id) e=q; });
+  var wi=$("w-"+id+"-"+i), ri=$("r-"+id+"-"+i);
+  if(x.d){
+    if(x.r==="" && e && e.lo){ x.r=String(e.lo); x.ar=1; }
+    var lw=kfLastW(id,i); if(x.w==="" && lw>0){ x.w=String(lw); x.aw=1; }
+  } else {
+    if(x.ar){ x.r=""; delete x.ar; }
+    if(x.aw){ x.w=""; delete x.aw; }
+  }
+  if(wi) wi.value=x.w; if(ri) ri.value=x.r;
+}
+function kfLastW(id,i){ var l=lastFor(id); if(!l) return 0; var z=l.sets[i]||l.sets[0]; return z?z.w:0; }
+/* KFIT-STICKY: زرار الحفظ يثبت تحت بعد أول ✓ */
+function kfStick(){
+  var bar=document.querySelector(".savebar.kf-save"); if(!bar) return;
+  var day=DAYS[dayIdx], d=draftFor(day);
+  bar.classList.toggle("on", !day.rest && visibleEx(day).some(function(e){ return (d[e.id]||[]).some(function(x){ return x.d; }); }));
+}
+(function(){ var r=document.getElementById("rest"); if(!r||!window.ResizeObserver) return; new ResizeObserver(function(){ document.documentElement.style.setProperty("--kf-resth", r.offsetHeight+"px"); }).observe(r); })(); /* الزرار يطلع فوق عداد الراحة */
 function saveSession(){
   var day = DAYS[dayIdx], d = draftFor(day), sets = {}, n = 0;
   if(day.rest){
@@ -4379,6 +4405,7 @@ function saveSession(){
     var arr = [];
     d[e.id].forEach(function(x){
       var w = parseFloat(x.w), r = parseInt(x.r,10);
+      if(x.d && isNaN(r) && e.lo) r = e.lo;
       if((x.d || x.w!=="" || x.r!=="") && (w>0 || r>0)){ arr.push({w:isNaN(w)?0:w, r:isNaN(r)?0:r}); n++; }
     });
     if(arr.length) sets[e.id] = arr;
@@ -6500,7 +6527,7 @@ function showDhikr(on){
   dkI=(dkI+1)%DHIKR.length; $("dktxt").textContent=DHIKR[dkI]; el.hidden=false;
 }
 function needWelcome(){ return !S.welcomed && !(S.profile.name); }
-var TAG = "النهارده بتبني نسختك الأقوى", selPlan = 3, selStart = 5;
+var TAG = "النهارده بتبني نسختك الأقوى", selPlan = 3, selStart = new Date().getDay(); /* KFIT-FIRST */
 function wkVal(d){ if(d.act) return "x"; if(!d.rest) return d.id; return d.name===BASE_DAYS[4].name?"cardio":(d.name===BASE_DAYS[6].name?"mob":"rest"); }
 function wkShort(d){ if(d.act) return "نشاط"; if(!d.rest) return d.name.replace("فول بودي ",""); var v=wkVal(d); return v==="cardio"?"كارديو":v==="mob"?"مرونة":"راحة"; }
 function wkLegend(){ return '<div class="wk-lg"><span><i class="t"></i>تمرين</span><span><i class="c"></i>كارديو / مرونة</span><span><i></i>راحة</span></div>'; }
@@ -6609,7 +6636,7 @@ document.addEventListener("keydown", function(ev){ if(ev.key==="Enter" && ev.tar
 document.addEventListener("click", function(ev){
   var b=ev.target.closest("[data-act]"); if(!b) return;
   var a=b.getAttribute("data-act"), k=todayKey();
-  if(a==="enter"){ wzGrab(); S.profile.name=(selName||"").trim(); S.plan=selPlan; S.weekStart=selStart; initDay(); S.welcomed=true;
+  if(a==="enter"){ wzGrab(); S.profile.name=(selName||"").trim(); S.plan=selPlan; S.weekStart=selStart; S.prefs=S.prefs||{}; S.prefs.tf=1; initDay(); S.welcomed=true;
     S.prefs=S.prefs||{}; S.prefs.where=selWhere; S.prefs.lvl=selLvl; S.prefs.joinAt=Date.now(); S.prefs.wn="w2"; S.prefs.wn3=1; S.prefs.wn4=1; S.prefs.pnAt=Date.now(); S.prefs.fwx=1;
     var hp=wzHomeProg(), hpp=hp&&lbProg(hp);
     if(hpp){ var n0=hpp.days.length; LB.pick=hp; LB.sel=(n0===2?[selStart,(selStart+3)%7]:(n0===3?[selStart,(selStart+2)%7,(selStart+4)%7]:[selStart,(selStart+1)%7,(selStart+3)%7,(selStart+4)%7])); lbStart(); }
@@ -6629,7 +6656,7 @@ document.addEventListener("click", function(ev){
   else if(a==="wback"){ wzGrab(); wStep=Math.max(1,wStep-1); renderWelcome(); window.scrollTo(0,0); }
   else if(a==="wday"){ selStart=+b.getAttribute("data-d"); renderWelcome(); }
   else if(a==="mood"){ S.mood=S.mood||{}; S.mood[todayKey()]=b.getAttribute("data-m"); persist(); renderAll(); }
-  else if(a==="firstok"){ S.firstSeen=true; persist(); renderAll(); }
+  else if(a==="firstok"){ S.firstSeen=true; var fi=planIdx(todayKey()); for(var fn=0;fn<DAYS.length && DAYS[fi].rest;fn++) fi=(fi+1)%DAYS.length; dayIdx=fi; S.prefs.day=fi; persist(); view="train"; renderAll(); window.scrollTo(0,0); }
   else if(a==="favsave"){
     function fnum(id){ var v=parseFloat(($(id).value||"").replace(",",".")); return v>0?r1(v):0; }
     var fm={n:($("ml-n").value||"").trim()||"وجبة مفضلة", c:fnum("ml-c"), p:fnum("ml-p"), k:fnum("ml-k"), f:fnum("ml-f")};
