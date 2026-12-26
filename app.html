@@ -5134,19 +5134,35 @@ function qdlText(){
   })();
 }
 /* KFIT-TIMINGS: ملف سورة واحد + توقيتات الآيات (mp3quran v4) */
-var QTM={};
+var QTM={}, QTMP={};
 function qTmKey(r,n){ return "tm:"+r.k+":"+n; }
 function qTmOk(a,n){ if(!Array.isArray(a)||!QD.idx||a.length!==QD.idx[n-1][2]) return false; for(var i=0;i<a.length;i++){ var x=a[i]; if(!x||x[0]!==i+1||!(x[2]>x[1])||(i&&x[1]<a[i-1][1])) return false; } return true; }
+/* KFIT-TMRETRY: مهلة 15 ثانية، وإعادة محاولة لو العيب مؤقت (نت/مهلة/429/5xx) */
+function qTmFetch(url,tries,i){
+  var ac=window.AbortController?new AbortController():null, to=0, late=false;
+  var req=fetch(url,ac?{signal:ac.signal}:{}).then(function(x){ if(!x.ok) throw {why:"السيرفر رد بخطأ "+x.status,temp:x.status===408||x.status===425||x.status===429||x.status>=500}; return x.json(); });
+  var lim=new Promise(function(res,rej){ to=setTimeout(function(){ late=true; rej({why:"السيرفر اتأخر في الرد",temp:true}); if(ac) ac.abort(); },15000); });
+  return Promise.race([req,lim]).then(function(j){ clearTimeout(to); return j; },function(e){
+    clearTimeout(to);
+    var er=late?{why:"السيرفر اتأخر في الرد",temp:true}:(e&&e.why?e:{why:"الاتصال بالسيرفر فشل",temp:true});
+    if(!er.temp||i+1>=tries||navigator.onLine===false) throw er;
+    return new Promise(function(res){ setTimeout(res,i?4000:1500); }).then(function(){ return qTmFetch(url,tries,i+1); });
+  });
+}
 function qTm(r,n){
   var key=qTmKey(r,n);
   if(QTM[key]) return Promise.resolve(QTM[key]);
-  return new Promise(function(res){ qIdx(res); }).then(function(){ return kvGet(key).catch(function(){ return null; }); }).then(function(c){
+  if(QTMP[key]) return QTMP[key];
+  var p=new Promise(function(res){ qIdx(res); }).then(function(){ return kvGet(key).catch(function(){ return null; }); }).then(function(c){
     if(qTmOk(c,n)){ QDL.keys[key]=1; return (QTM[key]=c); }
-    return fetch("https://api.mp3quran.net/v4/recitations/"+r.rid+"/surahs/"+n+"/ayah-timings").then(function(x){ if(!x.ok) throw 0; return x.json(); }).then(function(j){
+    return qTmFetch("https://api.mp3quran.net/v4/recitations/"+r.rid+"/surahs/"+n+"/ayah-timings",3,0).then(function(j){
       var a=((j&&j.data&&j.data.ayahs)||[]).filter(function(x){ return x[0]>0; }).sort(function(p,q){ return p[0]-q[0]; });
-      if(!qTmOk(a,n)) throw 0;
+      if(!qTmOk(a,n)) throw {why:"التوقيت اللي راجع من السيرفر ناقص أو مش مظبوط",temp:false};
       QTM[key]=a; kvSet(key,a).then(function(){ QDL.keys[key]=1; }).catch(function(){}); return a; });
   });
+  QTMP[key]=p;
+  p.then(function(){ delete QTMP[key]; },function(){ delete QTMP[key]; });
+  return p;
 }
 var QTMF=0;
 /* KFIT-AYCLEAN: مسح ملفات الآيات (ay:) وتحميلات العفاسي القديمة (a:ar.alafasy:) لتوفير المساحة */
@@ -5155,8 +5171,10 @@ function qTmFill(){ if(QTMF||navigator.onLine===false) return; QTMF=1; var l=[];
 function qdlTxtAll(){ var p=["quran/index.json","quran/pages.json","quran/lines.json"]; for(var i=1;i<=114;i++) p.push("quran/"+i+".json"); var k=0; (function nx(){ if(k>=p.length) return; var pth=p[k++]; if(QDL.keys["t:"+pth]) return nx(); fetch(pth).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ return kvSet("t:"+pth,j); }).then(function(){ QDL.keys["t:"+pth]=1; nx(); }).catch(function(){}); })(); }
 function qdlOne(n,done){
   var r=RECITER, key="a:"+r.k+":"+n;
-  qdlTxtAll(); qTm(r,n).catch(function(){ toast("السورة هتتحمّل، بس توقيت الآيات ماجاش. افتحها والنت شغال علشان يتحفظ."); });
-  return fetch(r.u(n)).then(function(res){ if(!res.ok) throw 0; return res.blob(); }).then(function(b){ if(!b||b.size<20000) throw 0; return kvSet(key,b); }).then(function(){ QDL.keys[key]=1; });
+  qdlTxtAll(); var tm=qTm(r,n).then(function(){ return true; },function(){ return false; });
+  return fetch(r.u(n)).then(function(res){ if(!res.ok) throw 0; return res.blob(); }).then(function(b){ if(!b||b.size<20000) throw 0; return kvSet(key,b); }).then(function(){ QDL.keys[key]=1;
+    /* محاولة أخيرة للتوقيت بعد ما الصوت خلص تحميل والنت فضي */
+    tm.then(function(ok){ if(!ok) qTm(r,n).catch(function(e){ toast("السورة اتحمّلت، بس توقيت الآيات ماجاش ("+((e&&e.why)||"سبب غير معروف")+"). افتحها والنت شغال علشان يتحفظ."); }); }); });
 }
 /* KFIT-AUTOSAVE: أي سورة بتتسمع بالنت بتتحفظ لوحدها (مرة واحدة، بدون ما تشغّل تحميل) */
 function qdlAuto(n,rc){
@@ -5438,20 +5456,50 @@ function qAudio(){
 function qMk(){
   var el=new Audio(); el.preload="none";
   el.addEventListener("ended",function(){ if(el!==AU) return;
-    if(QA.av){ if(QA.rg&&QA.rg.s===QA.n){ qAyTick(true); return; } var an=QA.n; QA.av=0; if(an<114) qPlayAy(an+1,1,view==="qpage"); else qBar(); return; }
+    if(QA.av){ if(QA.rg&&QA.rg.s===QA.n){ qAyTick(true); return; } if(QA.n<114) qAdv(); else { QA.av=0; qAyHi(); qBar(); } return; }
     qposSet(null); var m=qRepMode(); QA.done=(QA.done||0)+1;
     if(m===4||(m>=2&&QA.done<m)){ qPlay(QA.n,true,true); return; }
     if(m>=1){ QA.done=0; qBar(); return; }
-    if(QA.n<114) qPlay(QA.n+1,true); else qBar(); });
+    if(QA.n<114) qAdv(); else qBar(); });
   el.addEventListener("play",function(){ if(el===AU){ qTicker(true); qBar(); } }); el.addEventListener("pause",function(){ if(el===AU){ qTicker(false); qBar(); }
     if(el===AU&&QA.n&&!QA.upz&&!el.ended){ QA.rs=(QA.rs||0)+1; if(QA.rs<=30) setTimeout(function(){ if(AU===el&&QA.n&&!QA.upz&&el.paused&&!el.ended){ var q=el.play(); if(q&&q.catch) q.catch(function(){}); } },1500); } });
-  el.addEventListener("playing",function(){ QA.er=0; QA.upz=0; if(!el.rsT) el.rsT=setTimeout(function(){ el.rsT=0; if(el===AU&&!el.paused) QA.rs=0; },30000); });
+  el.addEventListener("playing",function(){ QA.er=0; QA.upz=0; if(el===AU) qPre(); if(!el.rsT) el.rsT=setTimeout(function(){ el.rsT=0; if(el===AU&&!el.paused) QA.rs=0; },30000); });
   el.addEventListener("pause",function(){ clearTimeout(el.rsT); el.rsT=0; });
   el.addEventListener("timeupdate",function(){ if(el!==AU) return; if(QA.n&&!QA.av&&AU.currentTime>3&&Date.now()-QPT2>4000){ QPT2=Date.now(); qposSet({n:QA.n,rc:QA.rc,t:Math.floor(AU.currentTime)}); } qAyTick(false); if((QA.av?Date.now()-(QA.t0||0)>60000:AU.currentTime>60)&&!AU.paused&&!(S.qday&&S.qday[todayKey()])) qMark(); });
   el.addEventListener("error",function(){ if(el!==AU) return; try{ if(QA.av&&navigator.onLine===false&&String(el.currentSrc||el.src).indexOf("blob:")!==0&&Date.now()-(QA.offN||0)>15000){ QA.offN=Date.now(); toast("النت مقطوع والآيات دي مش متحمّلة. اختار الآيات وسيبها تتحمّل وانت على النت، وبعدها تشتغل من غير نت"); } }catch(e){} if(!QA.fb){ QA.fb=1; var u2=qAlt(); if(u2){ AU.src=u2; var pp=AU.play(); if(pp&&pp.catch) pp.catch(function(){}); return; } } if((QA.er||0)<6){ QA.er=(QA.er||0)+1; var t0=AU.currentTime||0, u0=AU.currentSrc||AU.src; setTimeout(function(){ if(AU!==el||!QA.n||QA.upz) return; try{ el.src=u0; el.addEventListener("loadedmetadata",function f(){ el.removeEventListener("loadedmetadata",f); try{ if(t0>1) el.currentTime=t0; }catch(e){} }); var q2=el.play(); if(q2&&q2.catch) q2.catch(function(){}); }catch(e){} },3000*QA.er); return; }
     toast("ماقدرتش أشغّل التلاوة. اتأكد من النت."); qBar(); });
   if(!window.__qOn){ window.__qOn=1; window.addEventListener("online",function(){ if(AU&&QA.n&&!QA.upz&&AU.paused&&!AU.ended){ var q=AU.play(); if(q&&q.catch) q.catch(function(){}); } }); }
   return el;
+}
+/* KFIT-AUTONEXT: السورة اللي بعدها بتتجهّز من دلوقتي، علشان تشتغل فوراً والشاشة مقفولة */
+var QNX=null;
+function qPre(){
+  var n=QA.n+1; if(!QA.n||n>114) return;
+  var r=RECITER, key="a:"+r.k+":"+n;
+  if(QA.av) qTm(r,n).catch(function(){});
+  if(QNX&&QNX.key===key&&(QNX.url||!QDL.keys[key])) return;
+  if(QNX&&QNX.url&&QNX.url!==QA.url){ try{ URL.revokeObjectURL(QNX.url); }catch(e){} }
+  var x=QNX={key:key,url:""};
+  kvGet(key).then(function(b){ if(b&&QNX===x) x.url=URL.createObjectURL(b); }).catch(function(){});
+}
+function qAdv(){
+  rcInit(); var a=AU, r=RECITER, n=QA.n+1, key="a:"+r.k+":"+n, ay=!!QA.av, tk=++QA.tk;
+  function go(u){
+    if(tk!==QA.tk) return;
+    if(QA.url&&QA.url!==u){ try{ URL.revokeObjectURL(QA.url); }catch(e){} }
+    var blob=u.indexOf("blob:")===0, tm=ay?QTM[qTmKey(r,n)]:null;
+    QA.url=blob?u:""; QA.n=n; QA.rc=r.id; QA.rg=null; QA.wait=0; QA.fb=0; QA.er=0; QA.rs=0; QA.done=0; QA.upz=0; QA.t0=Date.now(); QA.tm=tm||null; QA.av=tm?1:0;
+    qposSet(null); a.src=u;
+    try{ a.defaultPlaybackRate=a.playbackRate=qSpd(); }catch(e){}
+    var p=a.play(); if(p&&p.catch) p.catch(function(){ qBar(); });
+    try{ if("mediaSession" in navigator){ navigator.mediaSession.metadata=new MediaMetadata({title:"سورة "+(QD.idx?QD.idx[n-1][1]:n),artist:r.name,album:"Kareem-Fit"}); } }catch(e){}
+    if(tm) qAyShow(1,view==="qpage"); else { qAyHi(); qBar(); }
+    if(!blob) qdlAuto(n,r);
+    if(ay&&!tm) qTm(r,n).then(function(t){ if(tk!==QA.tk) return; QA.tm=t; QA.av=1; qAyShow(1,view==="qpage"); qAyTick(false); }).catch(function(){});
+  }
+  if(QNX&&QNX.key===key&&QNX.url&&QDL.keys[key]){ var u0=QNX.url; QNX=null; go(u0); }
+  else if(QDL.loaded&&!QDL.keys[key]) go(r.u(n));
+  else kvGet(key).then(function(b){ go(b?URL.createObjectURL(b):r.u(n)); }).catch(function(){ go(r.u(n)); });
 }
 /* الآيات بتتشغّل من نفس ملف السورة باستخدام التوقيتات */
 var QTK=null;
