@@ -5466,10 +5466,15 @@ function qMk(){
     if(m>=1){ QA.done=0; qBar(); return; }
     if(QA.n<114) qAdv(); else qBar(); }
   el.addEventListener("ended",fin);
+  el.addEventListener("timeupdate",function(){
+    if(el!==AU||!QA.n||QA.n>=114||el.paused||QA.upz||QA.rg||QA.wait||qRepMode()!==0) return;
+    var left=el.duration-el.currentTime; if(!(left>=0)) return;
+    if(left<30) qSbPrep();
+    if(left<0.5&&qSbReadyFor("a:"+RECITER.k+":"+(QA.n+1))) qAdv(); });
   /* KFIT-ENDGUARD: لو الصوت وصل لآخره والموبايل مابلّغش إنه خلص، ننقل برضه */
   el.addEventListener("timeupdate",function(){ function end(){ return el.duration>0&&el.duration-el.currentTime<0.3; } if(el!==AU||!end()) return; var tk=QA.tk, u=el.src; clearTimeout(el.eT);
     el.eT=setTimeout(function(){ if(el===AU&&QA.n&&!QA.upz&&!QA.rg&&el.fk!==tk&&QA.tk===tk&&el.src===u&&end()) fin(); },2500); });
-  el.addEventListener("play",function(){ if(el===AU){ qTicker(true); qBar(); } }); el.addEventListener("pause",function(){ if(el===AU){ qTicker(false); qBar(); }
+  el.addEventListener("play",function(){ if(el===AU){ qTicker(true); qBar(); } }); el.addEventListener("pause",function(){ if(el===AU){ qTicker(false); if(!el.ended) qBar(); }
     if(el===AU&&QA.n&&!QA.upz&&!el.ended){ QA.rs=(QA.rs||0)+1; if(QA.rs<=30) setTimeout(function(){ if(AU===el&&QA.n&&!QA.upz&&el.paused&&!el.ended){ var q=el.play(); if(q&&q.catch) q.catch(function(){}); } },1500); } });
   el.addEventListener("playing",function(){ QA.er=0; QA.upz=0; if(el===AU) qPre(); if(!el.rsT) el.rsT=setTimeout(function(){ el.rsT=0; if(el===AU&&!el.paused) QA.rs=0; },30000); });
   el.addEventListener("pause",function(){ clearTimeout(el.rsT); el.rsT=0; });
@@ -5479,34 +5484,46 @@ function qMk(){
   if(!window.__qOn){ window.__qOn=1; window.addEventListener("online",function(){ if(AU&&QA.n&&!QA.upz&&AU.paused&&!AU.ended){ var q=AU.play(); if(q&&q.catch) q.catch(function(){}); } }); }
   return el;
 }
-/* KFIT-AUTONEXT: السورة اللي بعدها بتتجهّز من دلوقتي، علشان تشتغل فوراً والشاشة مقفولة */
-var QNX=null;
-function qPre(){
-  var n=QA.n+1; if(!QA.n||n>114) return;
-  var r=RECITER, key="a:"+r.k+":"+n;
-  if(QA.av) qTm(r,n).catch(function(){});
-  if(QNX&&QNX.key===key&&(QNX.url||!QDL.keys[key])) return;
-  if(QNX&&QNX.url&&QNX.url!==QA.url){ try{ URL.revokeObjectURL(QNX.url); }catch(e){} }
-  var x=QNX={key:key,url:""};
-  kvGet(key).then(function(b){ if(b&&QNX===x) x.url=URL.createObjectURL(b); }).catch(function(){});
+/* KFIT-AUTONEXT: السورة اللي بعدها بتتحمّل في مشغّل احتياطي وبتبدأ قبل ما الحالية تخلص،
+   علشان الصوت مايقفش ولا لحظة والشاشة مقفولة */
+var QSB=null;
+function qRel(el,u){ try{ el.removeAttribute("src"); el.load(); }catch(e){} if(u&&u.indexOf("blob:")===0){ try{ URL.revokeObjectURL(u); }catch(e){} } }
+function qSbDrop(){ var x=QSB; QSB=null; if(x) qRel(x.el,x.url); }
+function qPre(){ var n=QA.n+1; if(QA.n&&n<=114&&QA.av) qTm(RECITER,n).catch(function(){}); }
+function qSbPrep(){
+  var n=QA.n+1, r=RECITER, key="a:"+r.k+":"+n; if(!QA.n||n>114||(QSB&&QSB.key===key)) return;
+  qSbDrop(); var x=QSB={key:key,url:"",el:qMk()};
+  kvGet(key).catch(function(){ return null; }).then(function(bl){ if(QSB!==x) return; x.url=bl?URL.createObjectURL(bl):r.u(n); x.el.preload="auto"; x.el.src=x.url; x.el.load(); });
 }
+function qSbReadyFor(key){ return !!(QSB&&QSB.key===key&&QSB.url&&QSB.el.readyState>=3&&!QSB.el.error&&(QSB.url.indexOf("blob:")===0||navigator.onLine!==false)); }
 function qAdv(){
-  rcInit(); var a=AU, r=RECITER, n=QA.n+1, key="a:"+r.k+":"+n, ay=!!QA.av, tk=++QA.tk;
+  rcInit(); var a=AU, r=RECITER, n=QA.n+1, key="a:"+r.k+":"+n, ay=!!QA.av, tk=++QA.tk, sb=null;
   function go(u){
     if(tk!==QA.tk||!QA.n) return;
-    if(QA.url&&QA.url!==u){ try{ URL.revokeObjectURL(QA.url); }catch(e){} }
+    var old=a, oldUrl=QA.url;
+    if(sb){ a=AU=sb.el; } else if(oldUrl&&oldUrl!==u){ try{ URL.revokeObjectURL(oldUrl); }catch(e){} }
     var blob=u.indexOf("blob:")===0, tm=ay?QTM[qTmKey(r,n)]:null;
     QA.url=blob?u:""; QA.n=n; QA.rc=r.id; QA.rg=null; QA.wait=0; QA.fb=0; QA.er=0; QA.rs=0; QA.done=0; QA.upz=0; QA.t0=Date.now(); QA.tm=tm||null; QA.av=tm?1:0;
-    qposSet(null); a.src=u;
+    qposSet(null); if(!sb) a.src=u;
     try{ a.defaultPlaybackRate=a.playbackRate=qSpd(); }catch(e){}
-    var p=a.play(); if(p&&p.catch) p.catch(function(){ qBar(); });
+    var p=a.play();
+    if(p&&p.then) p.then(function(){
+      if(!sb) return;
+      /* المشغّل القديم يكمّل آخر جزء من الثانية وبعدين يتقفل */
+      function rel(){ qRel(old,oldUrl); } if(old.ended||old.paused) rel(); else old.addEventListener("ended",rel,{once:true});
+    },function(){
+      if(!sb||tk!==QA.tk){ qBar(); return; }
+      /* لو المشغّل الاحتياطي اترفض: نرجع للمشغّل الأساسي */
+      try{ old.pause(); }catch(e){} qRel(a,""); AU=old; old.src=u; var q=old.play(); if(q&&q.catch) q.catch(function(){ qBar(); });
+    });
     try{ if("mediaSession" in navigator){ navigator.mediaSession.metadata=new MediaMetadata({title:"سورة "+(QD.idx?QD.idx[n-1][1]:n),artist:r.name,album:"Kareem-Fit"}); } }catch(e){}
     if(tm) qAyShow(1,view==="qpage"); else { qAyHi(); qBar(); }
     if(!blob) qdlAuto(n,r);
     if(ay&&!tm) qTm(r,n).then(function(t){ if(tk!==QA.tk) return; QA.tm=t; QA.av=1; qAyShow(1,view==="qpage"); qAyTick(false); }).catch(function(){});
   }
-  if(QNX&&QNX.key===key&&QNX.url&&QDL.keys[key]){ var u0=QNX.url; QNX=null; go(u0); }
-  else if(QDL.loaded&&!QDL.keys[key]) go(r.u(n));
+  if(qSbReadyFor(key)){ sb=QSB; QSB=null; go(sb.url); return; }
+  qSbDrop();
+  if(QDL.loaded&&!QDL.keys[key]) go(r.u(n));
   else kvGet(key).then(function(b){ go(b?URL.createObjectURL(b):r.u(n)); }).catch(function(){ go(r.u(n)); });
 }
 /* الآيات بتتشغّل من نفس ملف السورة باستخدام التوقيتات */
@@ -8064,7 +8081,7 @@ document.addEventListener("click", function(ev){
   else if(a==="qaopen"){ QA.open=!QA.open; qBar(); }
   else if(a==="qnext"){ if(QA.n<114) qPlay(QA.n+1,true); }
   else if(a==="qprev"){ if(QA.n>1) qPlay(QA.n-1,true); }
-  else if(a==="qstop"){ QRM=0; QA.rg=null; QA.upz=1; if(AU){ AU.pause(); } QA.n=0; QA.open=false; qBar(); if(view==="qsura") renderQsura(); }
+  else if(a==="qstop"){ qSbDrop(); QRM=0; QA.rg=null; QA.upz=1; if(AU){ AU.pause(); } QA.n=0; QA.open=false; qBar(); if(view==="qsura") renderQsura(); }
   else if(a==="qbm"){ qVMenu(+b.getAttribute("data-s")||QS.n,+b.getAttribute("data-v")); }
   else if(a==="qvbm"&&QVM){ var qv=QVM.v, qs=QVM.s; var had=S.qbm&&S.qbm.n===qs&&S.qbm.v===qv; if(had) S.qbm=null; else S.qbm={n:qs,v:qv}; persist(); qVClose(); var ys=window.scrollY; if(view==="qpage") renderQpage(); else renderQsura(); window.scrollTo(0,ys); toast(had?"شلت العلامة":"علّمت آية "+qv.toLocaleString("ar-EG")); }
   else if(a==="qvpl"&&QVM){ var ps=QVM.s, pv=QVM.v; qVClose(); QA.rg=null; qPlayAy(ps,pv); }
