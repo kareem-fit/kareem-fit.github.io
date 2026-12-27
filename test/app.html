@@ -5175,7 +5175,10 @@ function qdlText(){
 /* KFIT-TIMINGS: ملف سورة واحد + توقيتات الآيات (mp3quran v4) */
 var QTM={}, QTMP={};
 function qTmKey(r,n){ return "tm:"+r.k+":"+n; }
-function qTmOk(a,n){ if(!Array.isArray(a)||!QD.idx||a.length!==QD.idx[n-1][2]) return false; for(var i=0;i<a.length;i++){ var x=a[i]; if(!x||x[0]!==i+1||!(x[2]>x[1])||(i&&x[1]<a[i-1][1])) return false; } return true; }
+function qTmWhy(a,n){ if(!Array.isArray(a)||!a.length||!QD.idx) return "السيرفر مارجّعش توقيت"; var c=QD.idx[n-1][2]; if(a.length!==c) return "عدد الآيات "+a.length+" بدل "+c; for(var i=0;i<a.length;i++){ var x=a[i]; if(!x||x[0]!==i+1||!(x[2]>x[1])||(i&&x[1]<a[i-1][1])) return "توقيت الآية "+(i+1)+" مش مظبوط"; } return ""; }
+function qTmOk(a,n){ return !qTmWhy(a,n); }
+/* آية نهايتها مش بعد بدايتها: ناخد بداية اللي بعدها كنهاية، بدل ما نرفض السورة كلها */
+function qTmFix(a){ for(var i=0;i<a.length;i++){ var x=a[i], nx=a[i+1]; if(x&&!(x[2]>x[1])){ if(!nx) x[2]=x[1]+600000; else if(nx[1]>x[1]) x[2]=nx[1]; } } return a; }
 /* KFIT-TMRETRY: مهلة 15 ثانية، وإعادة محاولة لو العيب مؤقت (نت/مهلة/429/5xx) */
 function qTmFetch(url,tries,i){
   var ac=window.AbortController?new AbortController():null, to=0, late=false;
@@ -5196,7 +5199,7 @@ function qTm(r,n){
     if(qTmOk(c,n)){ QDL.keys[key]=1; return (QTM[key]=c); }
     return qTmFetch("https://api.mp3quran.net/v4/recitations/"+r.rid+"/surahs/"+n+"/ayah-timings",3,0).then(function(j){
       var a=((j&&j.data&&j.data.ayahs)||[]).filter(function(x){ return x[0]>0; }).sort(function(p,q){ return p[0]-q[0]; });
-      if(!qTmOk(a,n)) throw {why:"التوقيت اللي راجع من السيرفر ناقص أو مش مظبوط",temp:false};
+      var why=qTmWhy(qTmFix(a),n); if(why) throw {why:why,temp:false};
       QTM[key]=a; kvSet(key,a).then(function(){ QDL.keys[key]=1; }).catch(function(){}); return a; });
   });
   QTMP[key]=p;
@@ -5208,12 +5211,17 @@ var QTMF=0;
 function qAyClean(){ var l=Object.keys(QDL.keys).filter(function(k){ return k.indexOf("ay:")===0||k.indexOf("a:ar.alafasy:")===0; }); l.forEach(function(k){ delete QDL.keys[k]; kvDel(k).catch(function(){}); }); }
 function qTmFill(){ if(QTMF||navigator.onLine===false) return; QTMF=1; var l=[]; RECS.forEach(function(r){ for(var n=1;n<=114;n++) if(QDL.keys["a:"+r.k+":"+n]&&!QDL.keys[qTmKey(r,n)]) l.push([r,n]); }); var i=0; (function nx(){ if(i>=l.length){ qdlPaint(); return; } var x=l[i++]; qTm(x[0],x[1]).then(nx,nx); })(); }
 function qdlTxtAll(){ var p=["quran/index.json","quran/pages.json","quran/lines.json"]; for(var i=1;i<=114;i++) p.push("quran/"+i+".json"); var k=0; (function nx(){ if(k>=p.length) return; var pth=p[k++]; if(QDL.keys["t:"+pth]) return nx(); fetch(pth).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ return kvSet("t:"+pth,j); }).then(function(){ QDL.keys["t:"+pth]=1; nx(); }).catch(function(){}); })(); }
-function qdlOne(n,done){
+function qSn(n){ return QD.idx?QD.idx[n-1][1]:n; }
+/* السور اللي صوتها اتحمّل من غير توقيت (بتتعرض في صفحة التحميل) */
+function qTmFails(){ try{ return JSON.parse(localStorage.getItem("kf_tmfail")||"[]"); }catch(e){ return []; } }
+function qTmFailAdd(r,n,why){ var l=qTmFails().filter(function(x){ return !(x.k===r.k&&x.n===n); }); l.push({k:r.k,n:n,w:why}); try{ localStorage.setItem("kf_tmfail",JSON.stringify(l.slice(-114))); }catch(e){} }
+/* بيرجّع null لو كله تمام، أو سبب فشل التوقيت لو الصوت اتحمّل من غيره */
+function qdlOne(n){
   var r=RECITER, key="a:"+r.k+":"+n;
   qdlTxtAll(); var tm=qTm(r,n).then(function(){ return true; },function(){ return false; });
   return fetch(r.u(n)).then(function(res){ if(!res.ok) throw 0; return res.blob(); }).then(function(b){ if(!b||b.size<20000) throw 0; return kvSet(key,b); }).then(function(){ QDL.keys[key]=1;
     /* محاولة أخيرة للتوقيت بعد ما الصوت خلص تحميل والنت فضي */
-    tm.then(function(ok){ if(!ok) qTm(r,n).catch(function(e){ toast("السورة اتحمّلت، بس توقيت الآيات ماجاش ("+((e&&e.why)||"سبب غير معروف")+"). افتحها والنت شغال علشان يتحفظ."); }); }); });
+    return tm.then(function(ok){ if(ok) return null; return qTm(r,n).then(function(){ return null; },function(e){ var why=(e&&e.why)||"سبب غير معروف"; qTmFailAdd(r,n,why); return why; }); }); });
 }
 /* KFIT-AUTOSAVE: أي سورة بتتسمع بالنت بتتحفظ لوحدها (مرة واحدة، بدون ما تشغّل تحميل) */
 function qdlAuto(n,rc){
@@ -5231,18 +5239,18 @@ function qdlSura(n){
   if(QDL.busy) return;
   if(QDL.auto&&QDL.auto["a:"+RECITER.k+":"+n]){ toast("السورة دي بتتحفظ لوحدها وانت بتسمع"); return; } QDL.busy=true; QDL.cancel=false; QDL.cur=n; QDL.done=0; QDL.total=1; QDL.msg="بينزّل سورة "+(QD.idx?QD.idx[n-1][1]:n)+"…"; qdlPaint();
   try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
-  qdlOne(n).then(function(){ toast("اتحمّلت ✓"); }).catch(function(){ toast("ماقدرتش أنزّلها. جرّب تاني أو اتأكد من النت والمساحة."); }).then(function(){ QDL.busy=false; QDL.cur=0; QDL.msg=""; qdlPaint(); });
+  qdlOne(n).then(function(why){ toast(why?"سورة "+qSn(n)+" اتحمّلت، بس من غير توقيت الآيات ("+why+")":"سورة "+qSn(n)+" اتحمّلت ✓"); }).catch(function(){ toast("ماقدرتش أنزّلها. جرّب تاني أو اتأكد من النت والمساحة."); }).then(function(){ QDL.busy=false; QDL.cur=0; QDL.msg=""; qdlPaint(); });
 }
 function qdlAll(){
   if(QDL.busy) return; var rid=RECITER.k, todo=[]; for(var i=1;i<=114;i++) if(!QDL.keys["a:"+rid+":"+i]) todo.push(i);
   if(!todo.length) return;
   QDL.busy=true; QDL.cancel=false; QDL.done=0; QDL.total=todo.length; QDL.msg="بينزّل التلاوة…"; qdlPaint();
   try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
-  var k=0, fails=0;
+  var k=0, fails=0, noTm=0;
   (function next(){
-    if(QDL.cancel||k>=todo.length||fails>=3){ var ok=!QDL.cancel&&fails<3; QDL.busy=false; QDL.cur=0; QDL.msg=""; toast(ok?"التلاوة كلها اتحمّلت ✓":(QDL.cancel?"وقفت التحميل":"التحميل وقف. اتأكد من النت والمساحة.")); qdlPaint(); return; }
+    if(QDL.cancel||k>=todo.length||fails>=3){ var ok=!QDL.cancel&&fails<3; QDL.busy=false; QDL.cur=0; QDL.msg=""; toast(ok?(noTm?"التلاوة اتحمّلت. "+noTm+" سورة من غير توقيت، أساميها في صفحة التحميل":"التلاوة كلها اتحمّلت ✓"):(QDL.cancel?"وقفت التحميل":"التحميل وقف. اتأكد من النت والمساحة.")); qdlPaint(); return; }
     var n=todo[k]; QDL.cur=n; qdlPaint();
-    qdlOne(n).then(function(){ k++; QDL.done=k; fails=0; next(); }).catch(function(){ fails++; if(fails>=3) next(); else setTimeout(next,1500); });
+    qdlOne(n).then(function(why){ if(why) noTm++; k++; QDL.done=k; fails=0; next(); }).catch(function(){ fails++; if(fails>=3) next(); else setTimeout(next,1500); });
   })();
 }
 function qdlDel(n){ var key="a:"+RECITER.k+":"+n, tm=qTmKey(RECITER,n); delete QTM[tm]; kvDel(tm).then(function(){ delete QDL.keys[tm]; return kvDel(key); }).then(function(){ delete QDL.keys[key]; qdlPaint(); }); }
@@ -5341,6 +5349,20 @@ function renderQsura(){
   }
 }
 function qMB(b){ return Math.round(b/1048576).toLocaleString("ar-EG"); }
+function qTmFailBox(){ var l=qTmFails().filter(function(x){ return x.k===RECITER.k&&!QDL.keys["tm:"+x.k+":"+x.n]; }); if(!l.length||!QD.idx) return ""; return '<div class="q-card"><h3>⚠️ سور من غير توقيت آيات</h3><p>الصوت متحمّل وشغال. افتح السورة والنت شغال علشان التوقيت يتحفظ.</p>'+l.map(function(x){ return '<p>سورة '+esc(qSn(x.n))+' — '+esc(x.w)+'</p>'; }).join("")+'</div>'; }
+function qLogCopy(){ var t="";  try{ t=JSON.parse(localStorage.getItem("kf_qlog")||"[]").join("\n"); }catch(e){} if(!t){ toast("السجل لسه فاضي"); return; } var no=function(){ prompt("انسخ السجل:",t); }; try{ navigator.clipboard.writeText(t).then(function(){ toast("السجل اتنسخ ✓ ابعته في الشات"); },no); }catch(e){ no(); } }
+/* ---- 2) تحذير المساحة قبل تحميل القرآن كله ---- */
+function qdlAllAsk(){
+  rcInit(); var rid=RECITER.k, left=0; for(var i=1;i<=114;i++) if(!QDL.keys["a:"+rid+":"+i]) left+=QD.idx?QD.idx[i-1][2]:55;
+  var need=Math.max(100,Math.round(1500*left/6236));
+  function ask(free){
+    var low=free!==null&&free<need+500;
+    var m=(low?"⚠️ المساحة قليلة! المتاح للمتصفح حوالي "+Math.round(free)+" ميجا بس.\nلو المساحة خلصت، أندرويد ممكن يمسح المصحف المحمّل ويخرجك من حسابك.\n\n":"")+
+      "هتنزّل القرآن كله بصوت "+RECITER.name+". محتاج تقريبًا "+need+" ميجا.\nاتأكد من إعدادات الموبايل إن فيه على الأقل "+(Math.ceil((need+500)/100)/10)+" جيجا فاضية، والأفضل تكون على الواي فاي وتسيب التطبيق مفتوح.\n\n"+(low?"تكمّل برضه؟":"تبدأ؟");
+    if(confirm(m)) qdlAll();
+  }
+  try{ navigator.storage.estimate().then(function(e){ ask(e&&e.quota?Math.max(0,(e.quota-(e.usage||0))/1048576):null); },function(){ ask(null); }); }catch(e){ ask(null); }
+}
 function renderQdl(){
   rcInit(); if(!QDL.loaded){ qdlLoad(function(){ if(view==="qdl") renderQdl(); }); }
   if(!QD.idx) qIdx(function(){ if(view==="qdl") renderQdl(); });
@@ -5349,17 +5371,17 @@ function renderQdl(){
   var h='<div class="fx ib"><div class="ad-top"><button type="button" class="sm-gh" data-act="ibback">رجوع</button><h2>التحميل بدون نت</h2></div>'+
    '<div class="q-card"><h3>📖 نص المصحف</h3><p>النص كله صغير (حوالي ٢ ميجا). حمّله مرة واحدة والمصحف يشتغل من غير نت ويفتح أسرع.</p>'+
    (txt?'<div class="q-ok">✓ النص متحمّل ومتاح من غير نت</div>':'<button type="button" class="btn" data-act="qdlt"'+(bz?' disabled':'')+'>نزّل نص المصحف كله</button>')+'</div>'+
-   '<div class="q-card"><h3>🎧 التلاوة</h3><p>التلاوة بتتحمّل لكل قارئ لوحده. السورة الواحدة من ٢ لـ ٣٠ ميجا، والقرآن كله بيوصل لـ ٦٠٠ ميجا أو أكتر. يفضّل تنزّل على الواي فاي. ومش لازم تنزّل حاجة: أي سورة بتسمعها بالنت بتتحفظ لوحدها وتشتغل بعد كده من غير نت.</p>'+
+   '<div class="q-card"><h3>🎧 التلاوة</h3><p>التلاوة بتتحمّل لكل قارئ لوحده. السورة الواحدة من ٢ لـ ٣٠ ميجا، والقرآن كله ممكن يوصل لـ ١٫٥ جيجا. يفضّل تنزّل على الواي فاي. ومش لازم تنزّل حاجة: أي سورة بتسمعها بالنت بتتحفظ لوحدها وتشتغل بعد كده من غير نت.</p>'+
    '<button type="button" class="ib-row q-rc" data-act="qrcs"><span class="ib-ic">🎙️</span><span class="ib-tx"><b>'+esc(RECITER.name)+'</b><small>'+cnt.toLocaleString("ar-EG")+' من ١١٤ سورة محمّلة · دوس لتغيير القارئ</small></span><span class="ib-ch">‹</span></button>'+
    (cnt<114?'<button type="button" class="btn" data-act="qdla"'+(bz?' disabled':'')+'>نزّل القرآن كله بصوت '+esc(RECITER.name)+'</button>':'<div class="q-ok">✓ كل السور محمّلة لهذا القارئ</div>')+
    (cnt?'<button type="button" class="sm-gh" data-act="qdlx"'+(bz?' disabled':'')+'>امسح تحميلات '+esc(RECITER.name)+'</button>':'')+'</div>'+pr+
-   '<p class="q-us" id="qdlu"></p><h3 class="ib-h">السور</h3>';
+   '<p class="q-us" id="qdlu"></p>'+qTmFailBox()+'<h3 class="ib-h">السور</h3>';
   (QD.idx||[]).forEach(function(r){
     var on=QDL.keys["a:"+RECITER.k+":"+r[0]];
     h+='<div class="q-row"><div class="q-rd" style="cursor:default"><span class="q-no">'+r[0].toLocaleString("ar-EG")+'</span><span class="ib-tx"><b>سورة '+esc(r[1])+'</b><small>'+(on?"محمّلة ✓":"مش محمّلة")+'</small></span></div>'+
       (on?'<button type="button" class="q-pl" data-act="qdld" data-n="'+r[0]+'" aria-label="امسح">🗑</button>':'<button type="button" class="q-pl q-dl" data-act="qdls" data-n="'+r[0]+'" aria-label="نزّل"'+(bz?' disabled':'')+'>'+(bz&&QDL.cur===r[0]?"…":"⬇")+'</button>')+'</div>';
   });
-  h+='<p class="disc">التحميل بيتخزّن على موبايلك بس. لو الموبايل مسح بيانات المتصفح، هتحتاج تنزّل تاني.</p></div>';
+  h+='<p class="disc">التحميل بيتخزّن على موبايلك بس. لو الموبايل مسح بيانات المتصفح، هتحتاج تنزّل تاني.</p><button type="button" class="sm-gh" data-act="qlog">📋 انسخ سجل الصوت</button></div>';
   var y=window.scrollY; $("app").innerHTML=h; window.scrollTo(0,y);
   try{ if(navigator.storage&&navigator.storage.estimate) navigator.storage.estimate().then(function(e){ var u=document.getElementById("qdlu"); if(u&&e&&e.usage!=null) u.textContent="المساحة المستخدمة على الموبايل: "+qMB(e.usage)+" ميجا"; }); }catch(e){}
 }
@@ -5494,8 +5516,14 @@ function qAudio(){
     ms.setActionHandler("stop",function(){ QA.upz=1; AU.pause(); }); } }catch(e){}
   return AU;
 }
+/* KFIT-ALOG: سجل صغير لأحداث الصوت على الموبايل، علشان لو كتم نعرف حصل إيه قبلها */
+function qLog(ev){ try{ var l=JSON.parse(localStorage.getItem("kf_qlog")||"[]"), d=new Date();
+  l.push(d.toTimeString().slice(0,8)+" "+(document.hidden?"H ":"V ")+ev+" s"+QA.n+" t"+Math.floor((AU&&AU.currentTime)||0)+(AU&&String(AU.src).indexOf("blob:")===0?" local":" net"));
+  localStorage.setItem("kf_qlog",JSON.stringify(l.slice(-80))); }catch(e){} }
+document.addEventListener("visibilitychange",function(){ if(QA.n) qLog(document.hidden?"hidden":"visible"); });
 function qMk(){
   var el=new Audio(); el.preload="none";
+  ["play","playing","pause","waiting","stalled","ended","error"].forEach(function(t){ el.addEventListener(t,function(){ if(el===AU&&QA.n) qLog(t+(t==="pause"?(QA.upz?" user":(el.ended?" end":" system")):"")); }); });
   function fin(){ if(el!==AU) return; el.fk=QA.tk;
     if(QA.av){ if(QA.rg&&QA.rg.s===QA.n){ qAyTick(true); return; } if(QA.n<114) qAdv(); else { QA.av=0; qAyHi(); qBar(); } return; }
     qposSet(null); var m=qRepMode(); QA.done=(QA.done||0)+1;
@@ -5512,13 +5540,14 @@ function qMk(){
   el.addEventListener("timeupdate",function(){ function end(){ return el.duration>0&&el.duration-el.currentTime<0.3; } if(el!==AU||!end()) return; var tk=QA.tk, u=el.src; clearTimeout(el.eT);
     el.eT=setTimeout(function(){ if(el===AU&&QA.n&&!QA.upz&&!QA.rg&&el.fk!==tk&&QA.tk===tk&&el.src===u&&end()) fin(); },2500); });
   el.addEventListener("play",function(){ if(el===AU){ qTicker(true); qBar(); } }); el.addEventListener("pause",function(){ if(el===AU){ qTicker(false); if(!el.ended) qBar(); }
-    if(el===AU&&QA.n&&!QA.upz&&!el.ended){ QA.rs=(QA.rs||0)+1; if(QA.rs<=30) setTimeout(function(){ if(AU===el&&QA.n&&!QA.upz&&el.paused&&!el.ended){ var q=el.play(); if(q&&q.catch) q.catch(function(){}); } },1500); } });
+    /* والشاشة مقفولة مانشغّلش بالعافية: أندرويد بيسيب العدّاد ماشي ويكتم الصوت */
+    if(el===AU&&QA.n&&!QA.upz&&!el.ended&&!document.hidden){ QA.rs=(QA.rs||0)+1; if(QA.rs<=30) setTimeout(function(){ if(AU===el&&QA.n&&!QA.upz&&el.paused&&!el.ended&&!document.hidden){ var q=el.play(); if(q&&q.catch) q.catch(function(){}); } },1500); } });
   el.addEventListener("playing",function(){ QA.er=0; QA.upz=0; if(el===AU) qPre(); if(!el.rsT) el.rsT=setTimeout(function(){ el.rsT=0; if(el===AU&&!el.paused) QA.rs=0; },30000); });
   el.addEventListener("pause",function(){ clearTimeout(el.rsT); el.rsT=0; });
   el.addEventListener("timeupdate",function(){ if(el!==AU) return; if(QA.n&&!QA.av&&AU.currentTime>3&&Date.now()-QPT2>4000){ QPT2=Date.now(); qposSet({n:QA.n,rc:QA.rc,t:Math.floor(AU.currentTime)}); } qAyTick(false); if((QA.av?Date.now()-(QA.t0||0)>60000:AU.currentTime>60)&&!AU.paused&&!(S.qday&&S.qday[todayKey()])) qMark(); });
   el.addEventListener("error",function(){ if(el!==AU) return; try{ if(QA.av&&navigator.onLine===false&&String(el.currentSrc||el.src).indexOf("blob:")!==0&&Date.now()-(QA.offN||0)>15000){ QA.offN=Date.now(); toast("النت مقطوع والآيات دي مش متحمّلة. اختار الآيات وسيبها تتحمّل وانت على النت، وبعدها تشتغل من غير نت"); } }catch(e){} if(!QA.fb){ QA.fb=1; var u2=qAlt(); if(u2){ AU.src=u2; var pp=AU.play(); if(pp&&pp.catch) pp.catch(function(){}); return; } } if((QA.er||0)<6){ QA.er=(QA.er||0)+1; var t0=AU.currentTime||0, u0=AU.currentSrc||AU.src; setTimeout(function(){ if(AU!==el||!QA.n||QA.upz) return; try{ el.src=u0; el.addEventListener("loadedmetadata",function f(){ el.removeEventListener("loadedmetadata",f); try{ if(t0>1) el.currentTime=t0; }catch(e){} }); var q2=el.play(); if(q2&&q2.catch) q2.catch(function(){}); }catch(e){} },3000*QA.er); return; }
     toast("ماقدرتش أشغّل التلاوة. اتأكد من النت."); qBar(); });
-  if(!window.__qOn){ window.__qOn=1; window.addEventListener("online",function(){ if(AU&&QA.n&&!QA.upz&&AU.paused&&!AU.ended){ var q=AU.play(); if(q&&q.catch) q.catch(function(){}); } }); }
+  if(!window.__qOn){ window.__qOn=1; window.addEventListener("online",function(){ if(AU&&QA.n&&!QA.upz&&AU.paused&&!AU.ended&&!document.hidden){ var q=AU.play(); if(q&&q.catch) q.catch(function(){}); } }); }
   return el;
 }
 /* KFIT-AUTONEXT: السورة اللي بعدها بتتحمّل في مشغّل احتياطي وبتبدأ قبل ما الحالية تخلص،
@@ -5538,7 +5567,7 @@ function qAdv(){
   function go(u){
     if(tk!==QA.tk||!QA.n) return;
     var old=a, oldUrl=QA.url;
-    if(sb){ a=AU=sb.el; } else if(oldUrl&&oldUrl!==u){ try{ URL.revokeObjectURL(oldUrl); }catch(e){} }
+    if(sb){ a=AU=sb.el; qLog("handoff"); } else if(oldUrl&&oldUrl!==u){ try{ URL.revokeObjectURL(oldUrl); }catch(e){} }
     var blob=u.indexOf("blob:")===0, tm=ay?QTM[qTmKey(r,n)]:null;
     QA.url=blob?u:""; QA.n=n; QA.rc=r.id; QA.rg=null; QA.wait=0; QA.fb=0; QA.er=0; QA.rs=0; QA.done=0; QA.upz=0; QA.t0=Date.now(); QA.tm=tm||null; QA.av=tm?1:0;
     qposSet(null); if(!sb) a.src=u;
@@ -8108,7 +8137,8 @@ document.addEventListener("click", function(ev){
   else if(a==="qrc"){ S.prefs.rc=b.getAttribute("data-id"); persist(); rcInit(); var rs=document.getElementById("qrcs"); if(rs) rs.remove(); if(AU&&QA.n&&!AU.paused) qPlay(QA.n,true); renderAll(); toast("القارئ: "+RECITER.name); }
   else if(a==="qdl"){ view="qdl"; renderAll(); window.scrollTo(0,0); }
   else if(a==="qdlt") qdlText();
-  else if(a==="qdla"){ if(confirm("هتنزّل القرآن كله بصوت "+RECITER.name+". الحجم كبير (ممكن ٦٠٠ ميجا أو أكتر). الأفضل تكون على الواي فاي وتسيب التطبيق مفتوح لحد ما يخلص. (مش لازم: أي سورة بتسمعها بالنت بتتحفظ لوحدها.) نكمل؟")) qdlAll(); }
+  else if(a==="qdla") qdlAllAsk();
+  else if(a==="qlog") qLogCopy();
   else if(a==="qdlc"){ QDL.cancel=true; }
   else if(a==="qdls") qdlSura(+b.getAttribute("data-n"));
   else if(a==="qdld") qdlDel(+b.getAttribute("data-n"));
