@@ -2893,6 +2893,9 @@ html[data-design="3"] .ad-tap,html[data-design="3"] .ad-tap span,html[data-desig
 html[data-design="3"] .pgrow.ov .pgsw{color:#FFB07A!important}
 /* تابات الأيام المختارة: النص على لون التمييز (كان أبيض على برتقالي 2.4) */
 html[data-design="3"] body .tabs .tab[aria-pressed="true"],html[data-design="3"] body .tabs .tab[aria-pressed="true"] *{color:var(--d3-onacc,#fff)}
+
+html body .fx .fx-sex{margin-bottom:12px}
+html body .fx .fx-sexask{display:block;width:100%;margin:10px 0;padding:12px 14px;border:1.5px solid var(--t-accent,var(--accent));border-radius:12px;background:var(--surface);color:var(--ink,inherit);font-family:inherit;font-weight:700;font-size:.9rem;line-height:1.7;text-align:center}
 </style>
 <style id="pecss">
 .pe{position:fixed;inset:0;z-index:9990;background:var(--bg,#0f1115);color:var(--ink,#f2f2f2);overflow:auto;-webkit-overflow-scrolling:touch}
@@ -3403,8 +3406,53 @@ function cloudBackup(){
     try{ cloudDb.doc(base+"state-bk-"+addD(tk,-8)).delete().catch(function(){}); }catch(e){}
   }).catch(function(){});
 }
+/* KFIT-DELALL: قبل حذف الحساب نمسح البيانات اللي برا ملف المستخدم (الإشعارات، التحدي، المنشورات، التعليقات، الإعجابات) */
+function delWipe(uid){
+  var fs=KS.fs, P=fs.collection("posts"), fail=[];
+  function note(name,e){ var c=(e&&e.code)||"error"; if(c==="unavailable") throw e; var t=name+" ("+c+")"; if(fail.indexOf(t)<0) fail.push(t); }
+  function each(list,fn){ var i=0; function next(){ if(i>=list.length) return Promise.resolve(); var b=list.slice(i,i+10); i+=10; return Promise.all(b.map(fn)).then(next); } return next(); }
+  function delDoc(path,label){ var r=fs.doc(path); return r.get().then(function(sn){ if(sn.exists) return r.delete(); }).catch(function(e){ note(label,e); }); }
+  var seen={}, own=[];
+  function allPublic(){
+    function page(after){
+      var q=P.where("pubAt",">",0).orderBy("pubAt","desc"); if(after) q=q.startAfter(after);
+      return q.limit(100).get().then(function(r){ r.docs.forEach(function(d){ seen[d.id]=d.data()||{}; }); if(r.docs.length===100) return page(r.docs[99]); });
+    }
+    return page(null).catch(function(e){ note("posts: list",e); });
+  }
+  return delDoc("push/"+uid,"push/{uid}: delete")
+  .then(function(){ return delDoc("board/"+uid,"board/{uid}: delete"); })
+  .then(function(){ return P.where("uid","==",uid).get().then(function(r){ r.docs.forEach(function(d){ own.push(d.id); seen[d.id]=d.data()||{}; }); }).catch(function(e){ note("posts: list own",e); }); })
+  .then(allPublic)
+  .then(function(){ return each(Object.keys(seen),function(id){
+    return fs.collection("posts/"+id+"/comments").where("uid","==",uid).get().then(function(r){
+      return Promise.all(r.docs.map(function(c){ return fs.doc("posts/"+id+"/comments/"+c.id).delete().catch(function(e){ note("posts/{id}/comments/{cid}: delete",e); }); }));
+    }).catch(function(e){ note("posts/{id}/comments: list",e); });
+  }); })
+  .then(function(){ return each(Object.keys(seen).filter(function(id){ return own.indexOf(id)<0 && (seen[id].likes||[]).indexOf(uid)>=0; }),function(id){
+    return fs.doc("posts/"+id).update({likes:firebase.firestore.FieldValue.arrayRemove(uid)}).catch(function(e){ note("posts/{id}: update likes",e); });
+  }); })
+  .then(function(){ return each(own,function(id){ return fs.doc("posts/"+id).delete().catch(function(e){ note("posts/{id}: delete",e); }); }); })
+  .then(function(){ return fail; });
+}
+function delAccountAll(){
+  if(window.__DELETING || !window.__deleteAccount) return;
+  var u=cmUser();
+  if(!u || !KS.fs || navigator.onLine===false){ toast("محتاج نت عشان نحذف الحساب. جرّب تاني."); return; }
+  window.__DELETING=true; clearTimeout(cloudTimer); toast("بنحذف بياناتك… استنى شوية");
+  var timer, limit=new Promise(function(ok,no){ timer=setTimeout(function(){ no(new Error("timeout")); },60000); });
+  Promise.race([delWipe(u.uid),limit]).then(function(fail){
+    clearTimeout(timer);
+    if(fail.length) window.alert("فيه حاجات ماقدرتش أمسحها. صوّر الرسالة دي وابعتها لكريم:\n\n"+fail.join("\n"));
+    try{ localStorage.removeItem(LS+"-prev"); localStorage.removeItem(LS+"-bk"); }catch(e){}
+    window.__deleteAccount();
+  }).catch(function(){
+    clearTimeout(timer); window.__DELETING=false; window.__psk=null;
+    toast("النت فصل أو بطيء، والحساب لسه ماتحذفش. جرّب تاني.");
+  });
+}
 function cloudPush(force){
-  if(!cloudDb || !cloudReady) return;
+  if(!cloudDb || !cloudReady || window.__DELETING) return;
   cloudBackup().then(function(){
     var sp = splitState(), ops = [];
     Object.keys(written).forEach(function(n){ if(!(n in sp.docs) && written[n]!==emptyFor(n)) sp.docs[n] = emptyFor(n); });
@@ -4501,7 +4549,8 @@ function firstSessionDate(){ var m=null; S.sessions.forEach(function(s){ if(m===
 function calcFood(){
   var p=S.profile, kg=parseFloat(p.w)||latestAvg(), h=parseFloat(p.h), age=parseFloat(p.age);
   if(!(kg>0 && h>0 && age>0)) return null;
-  var act=+p.act||1.55, bmr=10*kg+6.25*h-5*age+5, tdee=bmr*act;
+  if(!p.sex && p.sexReq) return null; /* حساب جديد: لازم يختار ذكر/أنثى الأول */
+  var act=+p.act||1.55, bmr=10*kg+6.25*h-5*age+(p.sex==="f"?-161:5), tdee=bmr*act;
   var adj={gain:250,maintain:0,cut:-400}[p.goal]; if(adj===undefined) adj=0;
   var cal=Math.round((tdee+adj)/10)*10;
   var prot=Math.round(kg*(p.goal==="cut"?2.2:1.8)), fat=Math.round(kg*0.9);
@@ -5984,7 +6033,8 @@ function fxLogHtml(){
     '<div class="fx-g"><span>الهدف</span><b>'+(goal?goal.toLocaleString("en-US"):"–")+'</b></div>'+
     '<div class="fx-g'+(goal&&left<0?' bad':'')+'"><span>'+(goal&&left<0?'زيادة':'المتبقي')+'</span><b>'+(goal?Math.abs(Math.round(left)).toLocaleString("en-US"):"–")+'</b></div></div>'+
     fxRing(tot.c,goal)+'</div>'+
-    (f?'':'<p class="fx-hint">اضبط «حاسبة احتياجي» (الطول والسن) وهتظهر أهدافك اليومية.</p>')+
+    (f?'':'<p class="fx-hint">اضبط «حاسبة احتياجي» (ذكر/أنثى، الطول، السن) وهتظهر أهدافك اليومية.</p>')+
+    (f&&!S.profile.sex?'<button type="button" class="fx-sexask" data-act="ft" data-v="calc">ضفنا اختيار ذكر/أنثى للحاسبة. اضغط هنا واحسب تاني.</button>':'')+
     '<div class="fx-macros">'+bar("بروتين",tot.p,f&&f.prot,"#3DDC97")+bar("كاربوهيدرات",tot.k,f&&f.carb,"#FF9A3C")+bar("دهون",tot.f,f&&f.fat,"#4FA8FF")+'</div></section>');
   var shownMeals=meals, hid=0;
   if(meals.length>1 && !fxMO){ shownMeals=[meals[meals.length-1]]; hid=meals.length-1; }
@@ -6020,7 +6070,7 @@ function fxLogHtml(){
 }
 
 /* ===== TRIAL calc page ===== */
-var fxShown=null;
+var fxShown=null, fxSex=null; /* اختيار ذكر/أنثى لسه ماتأكدش بزرار احسب */
 var FXC={
  gain:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>',
  cut:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
@@ -6042,7 +6092,7 @@ function fxOpt(kind,val,ico,t,sub,on){
 }
 function fxResultHtml(anim){
   var f=calcFood();
-  if(!f) return '<div class="fx-empty">اكتب الوزن والطول والسن، واختار هدفك ونشاطك، وبعدين اضغط «احسب احتياجي».</div>';
+  if(!f) return '<div class="fx-empty">اختار ذكر ولا أنثى، واكتب الوزن والطول والسن، واختار هدفك ونشاطك، وبعدين اضغط «احسب احتياجي».</div>';
   var tot=f.prot*4+f.fat*9+f.carb*4||1, goal=S.profile.goal||"gain", adj={gain:"+250",maintain:"0",cut:"−400"}[goal]||"0";
   var gname=(FXGOALS.filter(function(g){ return g[0]===goal; })[0]||FXGOALS[0])[1];
   function n(v){ return '<span class="fxn" data-n="'+v+'">'+(anim?0:v.toLocaleString("en-US"))+'</span>'; }
@@ -6064,9 +6114,11 @@ function fxResultHtml(anim){
 }
 function fxCalcHtml(){
   var p=S.profile, la=latestAvg(); if(fxShown===null) fxShown=!!calcFood();
-  var act=fxActNear(p.act), goal=p.goal||"gain";
+  var act=fxActNear(p.act), goal=p.goal||"gain", sx=fxSex||p.sex||"";
+  function sb(v,l){ return '<button type="button" data-act="fxsex" data-v="'+v+'" aria-pressed="'+(sx===v)+'">'+l+'</button>'; }
   return '<div class="fx"><section class="fx-ban fb"><h2>احسب احتياجك اليومي</h2><p>من السعرات والماكروز لتحقيق هدفك</p></section>'+
-    '<section class="fx-card"><h2>معلوماتك الأساسية</h2><div class="fx-in3">'+
+    (!p.sex&&calcFood()?'<p class="fx-sexask">ضفنا اختيار ذكر/أنثى. حسابك القديم اتعمل بمعادلة الذكور، ورقمك زي ما هو لحد ما تختار وتضغط «احسب احتياجي».</p>':'')+
+    '<section class="fx-card"><h2>معلوماتك الأساسية</h2><div class="seg2 fx-sex" role="group" aria-label="ذكر ولا أنثى">'+sb("m","ذكر")+sb("f","أنثى")+'</div><div class="fx-in3">'+
       '<label class="fld">الوزن (kg)<input type="text" inputmode="decimal" id="p-w" value="'+(p.w||"")+'" placeholder="'+(la?r1(la):"72")+'"></label>'+
       '<label class="fld">الطول (cm)<input type="text" inputmode="numeric" id="p-h" value="'+(p.h||"")+'" placeholder="175"></label>'+
       '<label class="fld">السن<input type="text" inputmode="numeric" id="p-age" value="'+(p.age||"")+'" placeholder="22"></label></div></section>'+
@@ -6571,6 +6623,7 @@ document.addEventListener("input", function(ev){
   if(id==="tnote"){ S.dnote=S.dnote||{}; S.dnote[DAYS[dayIdx].id]=t.value.slice(0,600); persist(); }
   else if(id==="p-w"||id==="p-h"||id==="p-age"){
     var v=t.value.replace(",",".").replace(/[^0-9.]/g,""); if(id!=="p-w") v=v.replace(/\./g,""); if(v!==t.value) t.value=v;
+    if(!S.profile.sex && S.profile.sexReq===undefined) S.profile.sexReq=calcFood()?0:1; /* 0 = حسب قبل كده، رقمه يفضل */
     S.profile[id.slice(2)]=v; persist(); foodUpdate();
   } else if(id==="s-name"){ S.share.name=t.value; persist(); clearTimeout(shareTimer); shareTimer=setTimeout(paintShare,300); }
 });
@@ -6747,7 +6800,7 @@ document.addEventListener("click", function(ev){
   }
   else if(a==="delacc"){ window.__DELARM=true; renderAll(); }
   else if(a==="delno"){ window.__DELARM=false; renderAll(); }
-  else if(a==="delacc2"){ if(window.__deleteAccount) window.__deleteAccount(); }
+  else if(a==="delacc2"){ delAccountAll(); }
   else if(a==="logout"){ try{ if(pushPrefs().on) pushOff(); }catch(e){} setTimeout(function(){ if(window.__logout) window.__logout(); },500); }
   else if(a==="codeapply" && /^\s*KS2-/.test(($("codein")||{}).value||"")){
     var o2=decodeCode2(($("codein")||{}).value);
@@ -6826,7 +6879,8 @@ document.addEventListener("click", function(ev){
   else if(a==="fxadd"){ fxAdd=!fxAdd; editMeal=null; renderAll(); if(fxAdd){ var fa=$("fx-add"); if(fa) fa.scrollIntoView({block:"center"}); } }
   else if(a==="fxgoal"){ S.profile.goal=b.getAttribute("data-v"); persist(); renderAll(); }
   else if(a==="fxact"){ S.profile.act=+b.getAttribute("data-v"); persist(); renderAll(); }
-  else if(a==="fxcalc"){ if(!calcFood()){ toast("اكتب الوزن والطول والسن الأول"); return; } fxShown=true; renderAll(); fxCount(); var fr=$("foodres"); if(fr) fr.scrollIntoView({block:"start",behavior:"smooth"}); }
+  else if(a==="fxsex"){ fxSex=b.getAttribute("data-v"); fxShown=fxSex===S.profile.sex&&!!calcFood(); renderAll(); }
+  else if(a==="fxcalc"){ var sx=fxSex||S.profile.sex, old=S.profile.sex; if(!sx){ toast("اختار ذكر ولا أنثى الأول"); return; } S.profile.sex=sx; if(!calcFood()){ if(old) S.profile.sex=old; else delete S.profile.sex; toast("اكتب الوزن والطول والسن الأول"); return; } fxSex=null; persist(); fxShown=true; renderAll(); fxCount(); var fr=$("foodres"); if(fr) fr.scrollIntoView({block:"start",behavior:"smooth"}); }
   else if(a==="fxredo"){ fxShown=false; renderAll(); window.scrollTo(0,0); }
   else if(a==="bt"){ S.prefs.bt=b.getAttribute("data-v"); bdConf=null; persist(); renderAll(); window.scrollTo(0,0); }
   else if(a==="bdall"){ bdAll=!bdAll; renderAll(); }
@@ -6940,7 +6994,7 @@ function addPhoto(file){
 /* لوحة الأصحاب */
 function boardOn(){ return S.prefs.board===true; } /* KFIT-BOARD-ON: opt-in, off by default */
 function boardPush(){
-  if(!cloudDb) return;
+  if(!cloudDb || window.__DELETING) return;
   var ref=cloudDb.doc("board/"+cloudUid);
   if(!boardOn()){ ref.delete().catch(function(){}); return; }
   var ws=weekStartKey(todayKey());
@@ -7524,7 +7578,7 @@ var PUSHK=[["m","أذكار الصباح"],["e","أذكار المساء"],["w",
 var PUSHOPT={d:1};
 function hbSrv(){ var tk=todayKey(); return hbList().filter(function(h){ return typeof h.rm==="number"&&h.rm>=0; }).slice(0,12).map(function(h){ return {i:h.id,n:String(h.n).slice(0,30),e:h.e||"🔥",s:h.s,h:h.rm,ck:hbDone(h)?tk:""}; }); }
 function pushSync(){
-  var p=pushPrefs(), u=cmUser(); if(!p.on||!p.tok||!u||!KS.fs) return;
+  var p=pushPrefs(), u=cmUser(); if(!p.on||!p.tok||!u||!KS.fs||window.__DELETING) return;
   var rest=[]; for(var d=0;d<7;d++){ var it=null; for(var i=0;i<DAYS.length;i++){ if(DAYS[i].dow===d) it=DAYS[i]; } rest.push(!it||!!it.rest); }
   var tk=todayKey(), tr=false, last="", pr=null;
   S.sessions.forEach(function(x){ if(x.date===tk){ tr=true; if(x.pr&&x.pr.length) pr=tk; } if(x.date>last) last=x.date; });
@@ -7539,11 +7593,11 @@ function pushSync(){
   try{ if(window.__track) window.__track(S,false); }catch(e){}
 }
 /* KFIT-HEAL: لو السيرفر قال إن التوكن بتاع الموبايل مبقاش شغال، نسجّل توكن جديد لوحدنا */
-function pushHeal(){ var p=pushPrefs(), u=cmUser(); if(!p.on||!u||!KS.fs||!("Notification" in window)||Notification.permission!=="granted") return;
+function pushHeal(){ var p=pushPrefs(), u=cmUser(); if(window.__DELETING||!p.on||!u||!KS.fs||!("Notification" in window)||Notification.permission!=="granted") return;
   if(Date.now()-(p.healed||0)<3600000||window.__ph) return; window.__ph=1; setTimeout(function(){ window.__ph=0; },600000);
   KS.fs.collection("push").doc(u.uid).get().then(function(sn){ var d=sn.exists&&sn.data(); if(!d||!d.bad) return;
     return pushLoad().then(function(){ return navigator.serviceWorker.ready; }).then(function(reg){ var m=firebase.messaging(); return m.deleteToken().catch(function(){}).then(function(){ return m.getToken({serviceWorkerRegistration:reg}); }); }).then(function(tok){
-      if(!tok) return; p.tok=tok; p.healed=Date.now(); persist(); KS.fs.collection("push").doc(u.uid).set({tok:tok,bad:null,upd:Date.now()},{merge:true}).catch(function(){}); pushSync(); }); }).catch(function(){}); }
+      if(!tok||window.__DELETING) return; p.tok=tok; p.healed=Date.now(); persist(); KS.fs.collection("push").doc(u.uid).set({tok:tok,bad:null,upd:Date.now()},{merge:true}).catch(function(){}); pushSync(); }); }).catch(function(){}); }
 var PUSHERR="";
 var PDIAG=null;
 function pdiagFmt(ts){ if(!ts) return "؟"; var d=new Date(ts),z=function(x){ return (x<10?"0":"")+x; }; return z(d.getHours())+":"+z(d.getMinutes()); }
