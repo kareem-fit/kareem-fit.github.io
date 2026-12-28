@@ -4551,7 +4551,7 @@ function firstSessionDate(){ var m=null; S.sessions.forEach(function(s){ if(m===
 function calcFood(){
   var p=S.profile, kg=parseFloat(p.w)||latestAvg(), h=parseFloat(p.h), age=parseFloat(p.age);
   if(!(kg>0 && h>0 && age>0)) return null;
-  if(!p.sex && p.sexReq) return null; /* حساب جديد: لازم يختار راجل/ست الأول */
+  if(!p.sex && p.sexReq) return null; /* حساب جديد: لازم يختار ذكر/أنثى الأول */
   var act=+p.act||1.55, bmr=10*kg+6.25*h-5*age+(p.sex==="f"?-161:5), tdee=bmr*act;
   var adj={gain:250,maintain:0,cut:-400}[p.goal]; if(adj===undefined) adj=0;
   var cal=Math.round((tdee+adj)/10)*10;
@@ -6035,8 +6035,8 @@ function fxLogHtml(){
     '<div class="fx-g"><span>الهدف</span><b>'+(goal?goal.toLocaleString("en-US"):"–")+'</b></div>'+
     '<div class="fx-g'+(goal&&left<0?' bad':'')+'"><span>'+(goal&&left<0?'زيادة':'المتبقي')+'</span><b>'+(goal?Math.abs(Math.round(left)).toLocaleString("en-US"):"–")+'</b></div></div>'+
     fxRing(tot.c,goal)+'</div>'+
-    (f?'':'<p class="fx-hint">اضبط «حاسبة احتياجي» (راجل/ست، الطول، السن) وهتظهر أهدافك اليومية.</p>')+
-    (f&&!S.profile.sex?'<button type="button" class="fx-sexask" data-act="ft" data-v="calc">ضفنا اختيار راجل/ست للحاسبة. اضغط هنا واحسب تاني.</button>':'')+
+    (f?'':'<p class="fx-hint">اضبط «حاسبة احتياجي» (ذكر/أنثى، الطول، السن) وهتظهر أهدافك اليومية.</p>')+
+    (f&&!S.profile.sex?'<button type="button" class="fx-sexask" data-act="ft" data-v="calc">ضفنا اختيار ذكر/أنثى للحاسبة. اضغط هنا واحسب تاني.</button>':'')+
     '<div class="fx-macros">'+bar("بروتين",tot.p,f&&f.prot,"#3DDC97")+bar("كاربوهيدرات",tot.k,f&&f.carb,"#FF9A3C")+bar("دهون",tot.f,f&&f.fat,"#4FA8FF")+'</div></section>');
   var shownMeals=meals, hid=0;
   if(meals.length>1 && !fxMO){ shownMeals=[meals[meals.length-1]]; hid=meals.length-1; }
@@ -6072,7 +6072,7 @@ function fxLogHtml(){
 }
 
 /* ===== TRIAL calc page ===== */
-var fxShown=null, fxSex=null; /* اختيار راجل/ست لسه ماتأكدش بزرار احسب */
+var fxShown=null, fxSex=null; /* اختيار ذكر/أنثى لسه ماتأكدش بزرار احسب */
 var FXC={
  gain:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>',
  cut:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
@@ -6094,7 +6094,7 @@ function fxOpt(kind,val,ico,t,sub,on){
 }
 function fxResultHtml(anim){
   var f=calcFood();
-  if(!f) return '<div class="fx-empty">اختار راجل ولا ست، واكتب الوزن والطول والسن، واختار هدفك ونشاطك، وبعدين اضغط «احسب احتياجي».</div>';
+  if(!f) return '<div class="fx-empty">اختار ذكر ولا أنثى، واكتب الوزن والطول والسن، واختار هدفك ونشاطك، وبعدين اضغط «احسب احتياجي».</div>';
   var tot=f.prot*4+f.fat*9+f.carb*4||1, goal=S.profile.goal||"gain", adj={gain:"+250",maintain:"0",cut:"−400"}[goal]||"0";
   var gname=(FXGOALS.filter(function(g){ return g[0]===goal; })[0]||FXGOALS[0])[1];
   function n(v){ return '<span class="fxn" data-n="'+v+'">'+(anim?0:v.toLocaleString("en-US"))+'</span>'; }
@@ -6119,8 +6119,8 @@ function fxCalcHtml(){
   var act=fxActNear(p.act), goal=p.goal||"gain", sx=fxSex||p.sex||"";
   function sb(v,l){ return '<button type="button" data-act="fxsex" data-v="'+v+'" aria-pressed="'+(sx===v)+'">'+l+'</button>'; }
   return '<div class="fx"><section class="fx-ban fb"><h2>احسب احتياجك اليومي</h2><p>من السعرات والماكروز لتحقيق هدفك</p></section>'+
-    (!p.sex&&calcFood()?'<p class="fx-sexask">ضفنا اختيار راجل/ست. حسابك القديم اتعمل بمعادلة الرجالة، ورقمك زي ما هو لحد ما تختار وتضغط «احسب احتياجي».</p>':'')+
-    '<section class="fx-card"><h2>معلوماتك الأساسية</h2><div class="seg2 fx-sex" role="group" aria-label="راجل ولا ست">'+sb("m","راجل")+sb("f","ست")+'</div><div class="fx-in3">'+
+    (!p.sex&&calcFood()?'<p class="fx-sexask">ضفنا اختيار ذكر/أنثى. حسابك القديم اتعمل بمعادلة الذكور، ورقمك زي ما هو لحد ما تختار وتضغط «احسب احتياجي».</p>':'')+
+    '<section class="fx-card"><h2>معلوماتك الأساسية</h2><div class="seg2 fx-sex" role="group" aria-label="ذكر ولا أنثى">'+sb("m","ذكر")+sb("f","أنثى")+'</div><div class="fx-in3">'+
       '<label class="fld">الوزن (kg)<input type="text" inputmode="decimal" id="p-w" value="'+(p.w||"")+'" placeholder="'+(la?r1(la):"72")+'"></label>'+
       '<label class="fld">الطول (cm)<input type="text" inputmode="numeric" id="p-h" value="'+(p.h||"")+'" placeholder="175"></label>'+
       '<label class="fld">السن<input type="text" inputmode="numeric" id="p-age" value="'+(p.age||"")+'" placeholder="22"></label></div></section>'+
@@ -6882,7 +6882,7 @@ document.addEventListener("click", function(ev){
   else if(a==="fxgoal"){ S.profile.goal=b.getAttribute("data-v"); persist(); renderAll(); }
   else if(a==="fxact"){ S.profile.act=+b.getAttribute("data-v"); persist(); renderAll(); }
   else if(a==="fxsex"){ fxSex=b.getAttribute("data-v"); fxShown=fxSex===S.profile.sex&&!!calcFood(); renderAll(); }
-  else if(a==="fxcalc"){ var sx=fxSex||S.profile.sex, old=S.profile.sex; if(!sx){ toast("اختار راجل ولا ست الأول"); return; } S.profile.sex=sx; if(!calcFood()){ if(old) S.profile.sex=old; else delete S.profile.sex; toast("اكتب الوزن والطول والسن الأول"); return; } fxSex=null; persist(); fxShown=true; renderAll(); fxCount(); var fr=$("foodres"); if(fr) fr.scrollIntoView({block:"start",behavior:"smooth"}); }
+  else if(a==="fxcalc"){ var sx=fxSex||S.profile.sex, old=S.profile.sex; if(!sx){ toast("اختار ذكر ولا أنثى الأول"); return; } S.profile.sex=sx; if(!calcFood()){ if(old) S.profile.sex=old; else delete S.profile.sex; toast("اكتب الوزن والطول والسن الأول"); return; } fxSex=null; persist(); fxShown=true; renderAll(); fxCount(); var fr=$("foodres"); if(fr) fr.scrollIntoView({block:"start",behavior:"smooth"}); }
   else if(a==="fxredo"){ fxShown=false; renderAll(); window.scrollTo(0,0); }
   else if(a==="bt"){ S.prefs.bt=b.getAttribute("data-v"); bdConf=null; persist(); renderAll(); window.scrollTo(0,0); }
   else if(a==="bdall"){ bdAll=!bdAll; renderAll(); }
