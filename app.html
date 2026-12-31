@@ -3347,7 +3347,9 @@ function applyCode2(o){
     days.push({rest:false,name:(D.n||"").trim().slice(0,40),ex:D.e.map(function(r){ var e={id:r[0],s:r[1]}; if(r[2]>0 && r[3]>=r[2]){ e.lo=r[2]; e.hi=r[3]; } if(r[4]) e.ss=String(r[4]); return e; })});
   }
   S.mine={days:days,lib:lib,prog:undefined};
-  mineRegister(); initDay(); rebuildMap(); persist(); view="train"; renderAll(); window.scrollTo(0,0); toast("اتثبّت برنامجك المخصوص");
+  mineRegister(); initDay(); rebuildMap();
+  DAYS.forEach(function(day){ if(day.rest) return; var d=S.draft[day.id]; if(!d) return; day.ex.forEach(function(e){ var a=d[e.id]; if(a) while(a.length>e.s && !a[a.length-1].d) a.pop(); }); }); /* KFIT-TRIMSETS: نقص المجموعات يقص الصفوف الزيادة (اللي عليها ✓ بتفضل) */
+  persist(); view="train"; renderAll(); window.scrollTo(0,0); toast("اتثبّت برنامجك المخصوص");
 }
 function validCode(o){
   if(!o || !Array.isArray(o.ops) || o.ops.length>60) return false;
@@ -9029,7 +9031,9 @@ function peSave(){
   if(!days.some(function(x){ return !x.rest; })){ $("pe-msg").textContent="لازم يوم تمرين واحد على الأقل، وفيه تمرين واحد على الأقل."; return; }
   var used={}, lib={}; days.forEach(function(x){ (x.ex||[]).forEach(function(e){ used[e.id]=1; }); });
   Object.keys(PEs.lib).forEach(function(k){ if(used[k]) lib[k]=PEs.lib[k]; });
-  S.mine={days:days,lib:lib,prog:(S.mine&&S.mine.prog)||undefined}; mineRegister(); initDay(); rebuildMap(); persist(); peClose(); renderAll(); toast("اتحفظ برنامجك");
+  S.mine={days:days,lib:lib,prog:(S.mine&&S.mine.prog)||undefined}; mineRegister(); initDay(); rebuildMap();
+  DAYS.forEach(function(day){ if(day.rest) return; var d=S.draft[day.id]; if(!d) return; day.ex.forEach(function(e){ var a=d[e.id]; if(a) while(a.length>e.s && !a[a.length-1].d) a.pop(); }); }); /* KFIT-TRIMSETS: نقص المجموعات يقص الصفوف الزيادة (اللي عليها ✓ بتفضل) */
+  persist(); peClose(); renderAll(); toast("اتحفظ برنامجك");
 }
 document.addEventListener("input",function(ev){
   var t=ev.target; if(!PEs||!t) return;
