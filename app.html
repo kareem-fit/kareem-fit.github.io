@@ -3480,6 +3480,7 @@ function armDel(b,key){
   return false;
 }
 function persist(){
+  planMark();
   S.t = Date.now();
   try{ if(window.__track) window.__track(S); }catch(e){}
   try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){}
@@ -4337,7 +4338,8 @@ document.addEventListener("input",function(e){ var t=e.target; if(t&&t.closest&&
 document.addEventListener("click",function(e){ if(!document.documentElement.hasAttribute("data-widget")) return; var c=e.target.closest&&e.target.closest(".hb-card"); if(!c||e.target.closest("button,input,label,a")) return; location.href=location.pathname.replace(/[^\/]*$/,"app.html"); });
 var GOM=/[?&]go=([a-z]+)/.exec(location.search); if(GOM){ var GV=GOM[1]; if(GV==="adhk"){ var GT=/[?&]t=([me])(&|$)/.exec(location.search); window.KS_GOT=GT?GT[1]:"m"; view="adhk"; } else if(["hab","train","log","body","share","ibd","comm","set","food","lab","today","home"].indexOf(GV)>=0) view=GV; }
 if(/[?&]widget=habits/.test(location.search)){ document.documentElement.setAttribute("data-widget","habits"); view="hab"; }
-function renderAll(){ kfParkRest(); document.body.classList.toggle("q-full",view==="qsura"||view==="qpage"); if(view!=="qsura"&&view!=="qpage"){ var qo=document.getElementById("qrb"); if(qo) qo.remove(); }
+function renderAll(){
+  planMark(); kfParkRest(); document.body.classList.toggle("q-full",view==="qsura"||view==="qpage"); if(view!=="qsura"&&view!=="qpage"){ var qo=document.getElementById("qrb"); if(qo) qo.remove(); }
   if(needWelcome()){ renderWelcome(); return; }
   document.body.classList.remove("v-welcome");
   if(view!=="set") PKOPEN=false;
@@ -4534,8 +4536,11 @@ function planIdx(k){ var dow=pk(k).getDay(); for(var i=0;i<DAYS.length;i++){ if(
 function planLabel(i){ var d=DAYS[i]; return d.rest ? d.name : "تمرين "+d.name; }
 function r1(n){ return Math.round(n*10)/10; }
 
-function trainSessionOn(k){ return S.sessions.some(function(s){ if(s.date!==k) return false; var d=dayOf(s.day); return !!d && !d.rest; }); }
-function planDoneOn(k){ var pi=planIdx(k); return S.sessions.some(function(s){ return s.date===k && s.day===DAYS[pi].id; }); }
+function trainSessionOn(k){ return S.sessions.some(function(s){ if(s.date!==k) return false; var d=dayOf(s.day); return d ? !d.rest : /^m[0-6]$/.test(s.day); }); } /* m0..m6: يوم من برنامجي اتشال بعد ما اتسجل */
+/* KFIT-PLANFROM: لما أيام التمرين تتغير، اللي قبل التغيير ما يتحاسبش على الجدول الجديد */
+function planMark(){ var key=DAYS.filter(function(d){ return !d.rest && d.dow>=0; }).map(function(d){ return d.dow; }).sort().join(""); if(key && S.planKey!==key){ S.planKey=key; S.planFrom=todayKey(); } }
+function planDue(k){ if(k>=(S.planFrom||"")) return !DAYS[planIdx(k)].rest; var n=0; for(var w=1;w<=4;w++){ if(trainSessionOn(addD(k,-7*w))) n++; } return n>=3; }
+function planDoneOn(k){ if(k<=(S.planFrom||"")) return trainSessionOn(k); var pi=planIdx(k); return S.sessions.some(function(s){ return s.date===k && s.day===DAYS[pi].id; }); }
 function weekTrainCount(ws){ var n=0; for(var i=0;i<7;i++){ if(trainSessionOn(addD(ws,i))) n++; } return n; }
 function weekSets(ws){ var n=0; for(var i=0;i<7;i++){ var k=addD(ws,i); S.sessions.forEach(function(s){ if(s.date===k){ var d=dayOf(s.day); if(d && !d.rest){ Object.keys(s.sets||{}).forEach(function(e){ n+=s.sets[e].length; }); } } }); } return n; }
 function weekPRs(ws){ var n=0; for(var i=0;i<7;i++){ var k=addD(ws,i); S.sessions.forEach(function(s){ if(s.date===k && s.pr) n+=s.pr.length; }); } return n; }
@@ -4564,7 +4569,7 @@ function proteinText(){ var f=calcFood(); return f ? f.prot+" جم" : "حسب و
 function dayInfo(k){
   var h=S.habits[k]||{}, pi=planIdx(k), t=[];
   t.push({id:"weigh",label:"وزن الصبح",done:S.weights[k]!=null,auto:true});
-  t.push({id:"plan",label:planLabel(pi),done:(planDoneOn(k)||!!DAYS[pi].rest),auto:true});
+  t.push({id:"plan",label:planLabel(pi),done:(planDoneOn(k)||!planDue(k)),auto:true});
   t.push({id:"protein",label:"وصلت لهدف البروتين",hint:proteinText()+(mealTot(k).p>0?" · مسجّل "+Math.round(mealTot(k).p):""),done:!!h.protein||proteinMet(k)});
   t.push({id:"water",label:"ميه 3 لتر",done:!!h.water});
   if(faithOn()){ var pr0=h.prayer||{}, pn0=0; PRAYERS.forEach(function(p){ if(pr0[p[0]]) pn0++; }); t.push({id:"prayer",label:"الصلاة",hint:pn0+" / 5",done:pn0===5,auto:true}); }
@@ -4680,7 +4685,7 @@ function coachNotes(){
   var t=todayKey(), ws=weekStartKey(t), f=firstSessionDate(), out=[];
   if(f){
     var missed=[];
-    for(var i=0;i<DAYS.length;i++){ var k=addD(ws,i); if(!DAYS[i].rest && k<t && k>=f && !planDoneOn(k)) missed.push(DAYS[i].name+" ("+DAYS[i].wd+")"); }
+    for(var i=0;i<DAYS.length;i++){ var k=addD(ws,i); if(!DAYS[i].rest && k<t && k>=f && k>(S.planFrom||"") && !planDoneOn(k)) missed.push(DAYS[i].name+" ("+DAYS[i].wd+")"); }
     if(missed.length) out.push({t:"warn",x:"فاتك: "+missed.join("، ")+". ماتضاعفش التمرين اللي بعده. كمّل على الجدول وابدأ التمرين الجاي من غير ما تعوّض."});
   }
   var cw=consecWeeks();
@@ -4753,7 +4758,7 @@ function weekGrid(ws){
   var tk=todayKey(), chips="", fs=firstSessionDate();
   for(var i=0;i<7;i++){
     var k=addD(ws,i), d=DAYS[i], st;
-    if(planDoneOn(k)) st="done"; else if(k===tk) st="today"; else if(k<tk && !d.rest && fs && k>=fs) st="missed"; else st="future";
+    if(planDoneOn(k)) st="done"; else if(k===tk) st="today"; else if(k<tk && !d.rest && fs && k>=fs && k>(S.planFrom||"")) st="missed"; else st="future";
     var mark = st==="done"?"✓":(st==="missed"?"✗":(st==="today"?"•":"–"));
     if(k===tk && st==="done") st="done today";
     chips+='<div class="'+st+'">'+d.wd+'<b>'+mark+'</b></div>';
@@ -6200,7 +6205,7 @@ function drawShare(){
   cvText(x,"تمارين الأسبوع",R,720,"600 52px "+CV.AR,CV.MU);
   var tw=(W-2*PAD-6*14)/7, fs=firstSessionDate();
   for(var i=0;i<7;i++){
-    var k=addD(ws,i), d=DAYS[i], st=planDoneOn(k)?"done":(k<tk&&!d.rest&&fs&&k>=fs?"missed":"other");
+    var k=addD(ws,i), d=DAYS[i], st=planDoneOn(k)?"done":(k<tk&&!d.rest&&fs&&k>=fs&&k>(S.planFrom||"")?"missed":"other");
     var px=R-(i+1)*tw-i*14, py=800;
     cvRR(x,px,py,tw,200,18,CV.SF,st==="done"?CV.OK:(st==="missed"?CV.AC:CV.LN));
     cvText(x,d.wd,px+tw/2,py+60,"600 30px "+CV.AR,st==="other"?CV.MU:CV.INK,"center");
@@ -7171,7 +7176,7 @@ function drawShare(){
   cvRing(x,540,985,165,TARGET?done/TARGET:0,done+"/"+TARGET,150,"تمارين الأسبوع");
   var fs=firstSessionDate(), tw=(W-2*70-6*12)/7;
   for(var i=0;i<7;i++){
-    var k=addD(ws,i), d=DAYS[i], st=planDoneOn(k)?"done":(k<tk&&!d.rest&&fs&&k>=fs?"missed":"other");
+    var k=addD(ws,i), d=DAYS[i], st=planDoneOn(k)?"done":(k<tk&&!d.rest&&fs&&k>=fs&&k>(S.planFrom||"")?"missed":"other");
     var px=1010-(i+1)*tw-i*12, py=1200, col=st==="done"?"#3DDC97":(st==="missed"?"#FF7B6B":"rgba(255,255,255,.35)");
     cvPath(x,px,py,tw,104,22); x.fillStyle=st==="done"?"rgba(61,220,151,.16)":"rgba(255,255,255,.06)"; x.fill(); x.lineWidth=2.5; x.strokeStyle=col; cvPath(x,px,py,tw,104,22); x.stroke();
     cvText(x,d.wd,px+tw/2,py+38,"600 26px "+CV.AR,"rgba(255,255,255,.85)","center");
@@ -9549,7 +9554,7 @@ function lbWarm(day){
   return '<details class="wu"><summary><span>🔥</span><b>سخّن قبل ما تبدأ</b><small>٣ – ٥ دقايق</small></summary><ul>'+li+'</ul></details>';
 }
 /* streak chip for home */
-function lbStreakN(){ var tk=todayKey(), n=0, k=tk, g=0; try{ while(g++<400){ var d=DAYS[planIdx(k)]; if(d&&d.rest){ k=addD(k,-1); continue; } if(trainSessionOn(k)) n++; else if(k!==tk) break; k=addD(k,-1); } }catch(e){} return n; }
+function lbStreakN(){ var tk=todayKey(), n=0, k=tk, g=0; try{ while(g++<400){ if(trainSessionOn(k)) n++; else if(k!==tk && planDue(k)) break; k=addD(k,-1); } }catch(e){} return n; }
 function lbStreakChip(){ var n=lbStreakN(); return n>0?'<span class="hx-chip st">🔥 '+n.toLocaleString("ar-EG")+(n===1?" يوم":n===2?" يومين":n<=10?" أيام":" يوم")+' تمرين ورا بعض</span>':""; }
 /* gym subscription */
 function lbGymLeft(){ var e=S.gym&&S.gym.end; if(!e) return null; return diffD(e,todayKey()); }
