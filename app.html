@@ -7548,11 +7548,12 @@ function mnTrnHtml(){
   var D=S.mine.days, T=D.filter(function(x){ return x&&!x.rest; }), nm=mnProgName();
   var rows=D.map(function(x,i){
     var cur=(x&&!x.rest)?T.indexOf(x):-1;
-    var o=(cur<0?'<option value="r" selected>راحة</option>':'')+T.map(function(t,k){ return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+esc(t.name||("يوم "+(k+1)))+'</option>'; }).join("");
+    var v=(x&&x.t==="cardio")?"c":(x&&x.t==="mob")?"m":"r";
+    var o=(cur<0?[["r","راحة"],["c","كارديو خفيف"],["m","مرونة وبطن"]].map(function(a){ return '<option value="'+a[0]+'"'+(a[0]===v?' selected':'')+'>'+a[1]+'</option>'; }).join(""):'')+T.map(function(t,k){ return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+esc(t.name||("يوم "+(k+1)))+'</option>'; }).join("");
     return '<div class="wk-row"><b>'+WDS[i][0]+'</b><select class="wk-sel" data-mw="'+i+'" aria-label="تمرين يوم '+WDS[i][0]+'">'+o+'</select></div>';
   }).join("");
   return '<h3 class="st-q">برنامجك الحالي</h3><p class="sub"><b>'+esc(nm||"برنامجك الخاص")+'</b> · '+T.length+' أيام تمرين في الأسبوع</p>'+
-    '<h3 class="st-q">رتّب أيام تمرينك</h3><p class="sub">اختار تمرين كل يوم. لو اخترت تمرين موجود في يوم تاني، هيتبدلوا مع بعض. ولو عايز تخلي يوم راحة، اختار التمرين في اليوم اللي عايزه.</p><div class="wk-rows">'+rows+'</div>'+
+    '<h3 class="st-q">رتّب أيام تمرينك</h3><p class="sub">اختار تمرين كل يوم. لو اخترت تمرين موجود في يوم تاني، هيتبدلوا مع بعض. ولو عايز تخلي يوم راحة، اختار التمرين في اليوم اللي عايزه. وأيام الراحة تقدر تخليها راحة أو كارديو خفيف أو مرونة وبطن.</p><div class="wk-rows">'+rows+'</div>'+
     '<h3 class="st-q">عدّل التمارين</h3><p class="sub">غيّر التمارين والمجموعات وأسماء الأيام في برنامجك.</p><div class="rowbtns"><button type="button" class="btn" data-pe="open">عدّل التمارين والمجموعات</button><button type="button" class="btn ghost" data-act="mnprog">كل البرامج والأدوات</button><button type="button" class="btn ghost" data-pe="reset">ارجع لنظام كريم</button></div>';
 }
 function renderTrn(){
@@ -7572,7 +7573,11 @@ function renderTrn(){
 document.addEventListener("change",function(ev){
   var t=ev.target; if(!t||!t.hasAttribute||!t.hasAttribute("data-mw")||!(S.mine&&S.mine.days)) return;
   var i=+t.getAttribute("data-mw"), D=S.mine.days, T=D.filter(function(x){ return x&&!x.rest; });
-  if(t.value==="r") return;
+  if(t.value==="r"||t.value==="c"||t.value==="m"){
+    if(D[i]&&!D[i].rest) return;
+    D[i]=t.value==="r"?{rest:true}:{rest:true,t:t.value==="c"?"cardio":"mob"};
+    initDay(); rebuildMap(); persist(); renderAll(); toast("اتغيّر يومك"); return;
+  }
   var tgt=T[+t.value], j=D.indexOf(tgt); if(!tgt||j<0||j===i) return;
   var tmp=D[i]; D[i]=D[j]; D[j]=tmp;
   initDay(); rebuildMap(); persist(); renderAll(); toast("اتغيّر ترتيب أيامك");
@@ -8623,7 +8628,7 @@ function d3shell(){
 }
 /* KFIT-OWNER: image/banner adjust tool is for the coach only */
 document.addEventListener("click",function(){ try{ document.body.classList.toggle("kf-own",!!cmAdmin()); }catch(e){} },true);
-document.addEventListener("change",function(e){ if(e.target && e.target.id==="qfr"){ persist(); } if(e.target && e.target.id==="bk-file"){ bkRestore(e.target.files&&e.target.files[0]); e.target.value=""; return; } if(e.target && e.target.classList && e.target.classList.contains("wk-sel")){ wkApply(+e.target.getAttribute("data-dow"),e.target.value); return; } if(e.target && e.target.id==="qwd"){ S.prefs.wird=+e.target.value||0; persist(); renderQlist(); } });
+document.addEventListener("change",function(e){ if(e.target && e.target.id==="qfr"){ persist(); } if(e.target && e.target.id==="bk-file"){ bkRestore(e.target.files&&e.target.files[0]); e.target.value=""; return; } if(e.target && e.target.classList && e.target.classList.contains("wk-sel") && e.target.hasAttribute("data-dow")){ wkApply(+e.target.getAttribute("data-dow"),e.target.value); return; } if(e.target && e.target.id==="qwd"){ S.prefs.wird=+e.target.value||0; persist(); renderQlist(); } });
 document.addEventListener("input",function(e){ if(e.target && e.target.id==="qfr"){ S.prefs.qfs=+e.target.value; qFsApply(); return; } if(e.target && e.target.id==="qsrch"){ QS.q=e.target.value; qRows(); } });
 function d3sheet(){
   var sh=$("v3sheet"), box=sh&&sh.firstElementChild;
@@ -8920,7 +8925,7 @@ function mineDays(){
     var m=S.mine.days[i]||{rest:true};
     var list=(m.ex||[]).filter(function(x){ return LIB[x.id]; }).map(function(x){ var e=Object.assign({},LIB[x.id],{s:x.s||LIB[x.id].s||3}); delete e.tag; if(ro&&ro[x.id]){ e.lo=ro[x.id][0]; e.hi=ro[x.id][1]; } if(x.lo>0&&x.hi>=x.lo){ e.lo=x.lo; e.hi=x.hi; } if(x.ss) e.ss=String(x.ss); return e; });
     ssMark(list);
-    if(m.rest || !list.length){ out.push(mkRest("rest",i,"m")); continue; }
+    if(m.rest || !list.length){ out.push(mkRest((m.rest&&m.t)||"rest",i,"m")); continue; } /* KFIT-MINEREST: t = cardio | mob */
     out.push({id:"m"+i,name:m.name||("يوم "+(i+1)),wd:WDS[i][0],dow:WDS[i][1],ex:list});
   }
   return out;
@@ -9032,7 +9037,7 @@ function peComp(file,cb){
   rd.readAsDataURL(file);
 }
 function peSave(){
-  var days=PEs.d.map(function(x){ if(x.rest||!(x.ex&&x.ex.length)) return {rest:true}; return {rest:false,name:(x.name||"").trim(),ex:x.ex}; });
+  var days=PEs.d.map(function(x){ if(x.rest||!(x.ex&&x.ex.length)) return (x.rest&&x.t)?{rest:true,t:x.t}:{rest:true}; return {rest:false,name:(x.name||"").trim(),ex:x.ex}; });
   if(!days.some(function(x){ return !x.rest; })){ $("pe-msg").textContent="لازم يوم تمرين واحد على الأقل، وفيه تمرين واحد على الأقل."; return; }
   var used={}, lib={}; days.forEach(function(x){ (x.ex||[]).forEach(function(e){ used[e.id]=1; }); });
   Object.keys(PEs.lib).forEach(function(k){ if(used[k]) lib[k]=PEs.lib[k]; });
